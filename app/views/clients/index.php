@@ -6,6 +6,7 @@
     <title><?= htmlspecialchars($titre, ENT_QUOTES, 'UTF-8') ?> · Papeterie</title>
 </head>
 <body>
+    <?php require __DIR__ . '/../partials/navigation.php'; ?>
     <main>
         <p><a href="/">Accueil</a></p>
         <h1>Clients</h1>

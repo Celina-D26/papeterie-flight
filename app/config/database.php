@@ -25,6 +25,14 @@ function connexion_base(): PDO
 /** Initialise les tables et les données de démonstration à la première connexion. */
 function initialiser_base(PDO $pdo): void
 {
-    $pdo->exec(file_get_contents(dirname(__DIR__, 2) . '/database/schema.sql'));
-    $pdo->exec(file_get_contents(dirname(__DIR__, 2) . '/database/seed.sql'));
+    $dossier = dirname(__DIR__, 2) . '/database';
+    $schema = file_get_contents($dossier . '/schema.sql');
+    $jeuDonnees = file_get_contents($dossier . '/seed.sql');
+
+    if ($schema === false || $jeuDonnees === false) {
+        throw new RuntimeException('Impossible de lire les scripts SQL de la base de données.');
+    }
+
+    $pdo->exec($schema);
+    $pdo->exec($jeuDonnees);
 }

@@ -1,0 +1,1 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Page introuvable · Papeterie</title><body><?php require __DIR__ . '/partials/navigation.php'; ?><main><h1>Page introuvable</h1><p>Cette adresse ne correspond à aucune page.</p><a href="/">Retour à l’accueil</a></main></body></html>
