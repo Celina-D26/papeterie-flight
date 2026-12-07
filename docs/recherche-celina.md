@@ -16,11 +16,11 @@ Les champs ont des labels, des types adaptés et des contraintes côté navigate
 
 ## Suppression et retours
 
-La suppression client est logique (`supprime_le`) pour conserver les références historiques des commandes. Une confirmation prévient les clics accidentels. Les succès et erreurs sont textuels et utilisent `role=status` ou `role=alert`, sans dépendre de la couleur seule.
+La suppression client et produit est logique (`supprime_le`) pour conserver les références historiques. Le gestionnaire seul supprime un client ou modifie le catalogue; une confirmation prévient les clics accidentels. Une commande est annulée par changement de statut et les articles retournent au stock dans une transaction. Les succès et erreurs sont textuels et utilisent `role=status` ou `role=alert`, sans dépendre de la couleur seule.
 
 ## Accessibilité et design system
 
-Palette : bleu profond pour les titres, bleu pour les liens/actions, gris clair pour les surfaces, ambre pour le focus et rouge/vert accompagnés d’un texte pour les alertes. La feuille `public/style.css` centralise la typographie, les espacements, les contrôles, les tableaux, les états de focus visibles et l’adaptation mobile. Les formulaires associent chaque contrôle à un label; les tableaux ont des en-têtes; la navigation de pagination est nommée.
+Palette issue des maquettes : fond ivoire, encre sombre vert nuit, accent vert profond, terre cuite pour le danger, ambre pour le focus. La feuille `public/style.css` centralise la typographie, les espacements, les contrôles, les tableaux, les états de focus visibles et l’adaptation aux petites fenêtres. Les formulaires associent chaque contrôle à un label; les tableaux ont des en-têtes; la navigation de pagination est nommée.
 
 ## Scénarios de vérification manuelle
 
@@ -32,7 +32,9 @@ Palette : bleu profond pour les titres, bleu pour les liens/actions, gris clair 
 6. Ouvrir un identifiant absent : vérifier la réponse 404.
 7. Créer plus de dix clients, filtrer et trier, puis naviguer entre les pages sans perdre les critères.
 8. Au clavier, parcourir formulaires, liens et boutons; vérifier que le focus est visible et que les alertes sont compréhensibles.
-9. Filtrer les produits par texte et catégorie, puis vérifier l’ordre prix/stock/nom.
-10. Ouvrir les commandes sans donnée puis avec données de démonstration; comparer total et statut aux lignes enregistrées.
+9. Filtrer les produits par texte, catégorie et stock, vérifier l’ordre prix/stock/nom et essayer les actions du gestionnaire.
+10. Créer une commande avec plusieurs lignes, vérifier le total et la décrémentation du stock, l’annuler en gestionnaire et vérifier le restockage.
+11. Essayer d’ouvrir les routes de suppression produit et de modification produit avec un compte utilisateur; vérifier la réponse 403.
+12. Modifier le rôle d’un compte dans l’administration puis recharger sa session : les droits suivants doivent correspondre au rôle enregistré en base.
 
-Ces scénarios décrivent la recette attendue; ils ne remplacent pas encore des tests automatisés.
+Les tests automatisés des modèles et du middleware s’exécutent avec `php tests/run.php`. La recette visuelle et navigateur reste à exécuter en binôme.

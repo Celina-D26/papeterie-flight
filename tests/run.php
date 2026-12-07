@@ -1,0 +1,178 @@
+<?php
+// Tests automatiques des modèles et de la sécurité, sur une base SQLite en mémoire.
+// Lancer avec : php tests/run.php
+
+require __DIR__ . '/../app/helpers.php';
+require __DIR__ . '/../app/models/Utilisateur.php';
+require __DIR__ . '/../app/models/Client.php';
+require __DIR__ . '/../app/models/Produit.php';
+require __DIR__ . '/../app/models/Commande.php';
+
+// Faux Flight : au lieu d'envoyer une réponse, il lance une exception qu'on peut vérifier.
+class Flight
+{
+    public static $pdo;
+
+    public static function get($cle)
+    {
+        return self::$pdo;
+    }
+
+    public static function halt($code, $message)
+    {
+        throw new RuntimeException($message, $code);
+    }
+
+    public static function redirect($adresse)
+    {
+        throw new RuntimeException('redirection ' . $adresse);
+    }
+}
+require __DIR__ . '/../app/middlewares/securite.php';
+
+function verifier($condition, $message)
+{
+    if (!$condition) {
+        fwrite(STDERR, "ÉCHEC : $message\n");
+        exit(1);
+    }
+    echo "OK : $message\n";
+}
+
+// Base en mémoire avec le schéma et les données de démonstration
+require __DIR__ . '/../app/config/database.php';
+$pdo = connexion_base(':memory:');
+initialiser_base($pdo);
+Flight::$pdo = $pdo;
+
+$utilisateurs = new Utilisateur($pdo);
+$clients = new Client($pdo);
+$produits = new Produit($pdo);
+$commandes = new Commande($pdo);
+
+// ----- Données de démonstration -----
+$gestionnaire = $utilisateurs->parEmail('gestionnaire@papeterie.test');
+verifier(password_verify('PapeterieDemo!2026', $gestionnaire['mot_de_passe_hash']), 'le compte de démonstration a un mot de passe haché valide');
+$nombre = $pdo->query('SELECT COUNT(*) FROM utilisateurs')->fetchColumn();
+initialiser_base($pdo);
+verifier($pdo->query('SELECT COUNT(*) FROM utilisateurs')->fetchColumn() == $nombre, 'les données de démonstration ne sont ajoutées qu’une fois');
+
+// ----- Mots de passe -----
+verifier(mot_de_passe_valide('abcdefg1'), 'un mot de passe de 8 caractères avec lettre et chiffre est accepté');
+verifier(!mot_de_passe_valide('abcdefgh') && !mot_de_passe_valide('12345678') && !mot_de_passe_valide('abc1'), 'un mot de passe trop faible est refusé');
+
+// ----- Utilisateurs -----
+verifier($utilisateurs->creer('Test', 'test@example.test', 'MotDePasse123'), 'création d’un compte');
+verifier(!$utilisateurs->creer('Test bis', 'test@example.test', 'MotDePasse123'), 'l’e-mail utilisateur est unique');
+$test = $utilisateurs->parEmail('test@example.test');
+verifier($test['role'] === 'utilisateur', 'un nouveau compte a le rôle utilisateur');
+verifier($utilisateurs->changerRole($test['id'], 'gestionnaire'), 'attribution d’un rôle autorisé');
+verifier(!$utilisateurs->changerRole($test['id'], 'roi'), 'un rôle inconnu est refusé');
+$admin = $pdo->query("SELECT id FROM utilisateurs WHERE role = 'administrateur'")->fetchColumn();
+verifier(!$utilisateurs->changerRole($admin, 'gestionnaire'), 'le dernier administrateur ne peut pas perdre son rôle');
+
+verifier($utilisateurs->changerMotDePasse($test['id'], 'faux', 'NouveauMot123') === 'Le mot de passe actuel est incorrect.', 'ancien mot de passe incorrect refusé');
+verifier($utilisateurs->changerMotDePasse($test['id'], 'MotDePasse123', 'court') !== null, 'nouveau mot de passe trop faible refusé');
+verifier($utilisateurs->changerMotDePasse($test['id'], 'MotDePasse123', 'NouveauMot123') === null, 'changement du mot de passe');
+verifier(password_verify('NouveauMot123', $utilisateurs->parEmail('test@example.test')['mot_de_passe_hash']), 'le nouveau mot de passe est bien haché');
+verifier($utilisateurs->changerInfos($test['id'], 'Test Renommé', 'test@example.test') === null && $utilisateurs->parEmail('test@example.test')['nom'] === 'Test Renommé', 'changement du nom');
+verifier($utilisateurs->changerInfos($test['id'], 'Test', 'admin@papeterie.test') !== null, 'un e-mail déjà pris est refusé');
+
+// ----- Catégories -----
+verifier($produits->creerCategorie('Temporaire'), 'création de catégorie');
+$idTemp = $pdo->query("SELECT id FROM categories WHERE nom = 'Temporaire'")->fetchColumn();
+verifier(!$produits->creerCategorie('Temporaire'), 'nom de catégorie unique');
+verifier($produits->renommerCategorie($idTemp, 'Temporaire 2') && $produits->supprimerCategorie($idTemp), 'renommage et suppression d’une catégorie vide');
+verifier(!$produits->supprimerCategorie(1), 'une catégorie utilisée par un produit est protégée');
+
+// ----- Clients -----
+$page = $clients->page(1, 6, '', 'nom', 'ASC');
+verifier($page['total'] === 8 && count($page['items']) === 6, 'liste clients paginée');
+verifier(count($clients->page(2, 6, '', 'nom', 'ASC')['items']) === 2, 'deuxième page de clients');
+verifier($clients->page(1, 6, 'Soa', 'nom', 'ASC')['total'] === 1, 'recherche client');
+verifier($clients->page(1, 6, '', 'nom', 'DESC')['items'][0]['nom'] === 'École Les Mimosas', 'tri décroissant des clients');
+verifier($clients->page(1, 6, '', 'nom', 'ASC', 'sans_commande')['total'] === 0, 'filtre "sans commande"');
+$nouveau = ['nom' => 'Client Test', 'telephone' => null, 'email' => 'client@example.test', 'adresse' => null];
+$idClient = $clients->creer($nouveau);
+verifier($clients->page(1, 6, '', 'nom', 'ASC', 'sans_commande')['total'] === 1, 'un client sans commande est trouvé');
+$nouveau['nom'] = 'Client Modifié';
+verifier($clients->modifier($idClient, $nouveau) && $clients->trouver($idClient)['nom'] === 'Client Modifié', 'modification d’un client');
+verifier($clients->supprimer($idClient) && $clients->trouver($idClient) === null, 'suppression logique d’un client');
+verifier(count($clients->commandes(1)) === 3, 'commandes d’un client');
+
+// ----- Produits -----
+verifier($produits->page(1, 6, '', 0, '', 'prix', 'DESC')['elements'][0]['nom'] === 'Stylo bille bleu (boîte de 50)', 'tri des produits par prix');
+verifier($produits->page(1, 6, 'Crayon', 0, '', 'nom', 'ASC')['total'] === 1, 'recherche de produit');
+verifier($produits->page(1, 6, '', 2, '', 'nom', 'ASC')['total'] === 3, 'filtre par catégorie');
+verifier($produits->nombreStockBas() === 3 && $produits->page(1, 6, '', 0, 'bas', 'nom', 'ASC')['total'] === 3, 'comptage et filtre du stock bas');
+$idStylo = 2;
+
+// ----- Commandes -----
+$avant = $produits->trouver($idStylo)['stock'];
+$idCommande = $commandes->creer(1, $gestionnaire['id'], [['produit_id' => $idStylo, 'quantite' => 2]]);
+verifier($produits->trouver($idStylo)['stock'] == $avant - 2, 'une commande retire les articles du stock');
+$fiche = $commandes->trouver($idCommande);
+verifier($fiche['total'] == 36000 && count($fiche['lignes']) === 1, 'détail et total de la commande');
+
+$refus = false;
+try {
+    $commandes->creer(1, $gestionnaire['id'], [['produit_id' => $idStylo, 'quantite' => 999]]);
+} catch (Exception $e) {
+    $refus = true;
+}
+verifier($refus && $produits->trouver($idStylo)['stock'] == $avant - 2, 'un stock insuffisant refuse la commande sans rien modifier');
+
+$refus = false;
+try {
+    $commandes->creer(1, $gestionnaire['id'], []);
+} catch (Exception $e) {
+    $refus = true;
+}
+verifier($refus, 'une commande sans article est refusée');
+
+verifier($commandes->page(1, 6, '', 'en_cours', 0, '')['total'] === 5, 'filtre par statut');
+verifier($commandes->page(1, 6, 'Soa', '', 0, '')['total'] === 4, 'recherche par nom de client');
+verifier($commandes->page(1, 6, '', '', 0, date('Y-m-d', strtotime('-7 days')))['total'] > 0, 'filtre par période');
+verifier($commandes->page(1, 6, '', '', 0, '', 2)['total'] === 8 && $commandes->trouver($idCommande, 2) === null, 'un utilisateur ne voit que ses commandes');
+verifier(count($commandes->parJour(42)) === 6 && count($commandes->parJour(28)) === 4, 'données du graphique');
+
+verifier($commandes->changerStatut($idCommande, 'annulee') && $produits->trouver($idStylo)['stock'] == $avant, 'annuler une commande remet le stock');
+verifier(!$commandes->changerStatut($idCommande, 'payee'), 'une commande annulée ne peut plus être payée');
+verifier($commandes->changerStatut(9, 'payee'), 'une commande en cours peut être payée');
+
+$produits->supprimer($idStylo);
+verifier($commandes->trouver($idCommande)['lignes'][0]['nom'] === 'Stylo bille bleu (boîte de 50)', 'un produit supprimé reste visible dans l’historique');
+verifier($clients->supprimer(1) && $commandes->trouver($idCommande)['client'] === 'Librairie Soa', 'un client supprimé reste visible dans l’historique');
+
+// ----- Sécurité : le rôle est relu dans la base -----
+$utilisateurs->changerRole($test['id'], 'utilisateur');
+$_SESSION['utilisateur'] = ['id' => $test['id'], 'nom' => 'Test', 'email' => 'test@example.test', 'role' => 'gestionnaire'];
+$refuse = false;
+try {
+    exiger_roles(['gestionnaire']);
+} catch (RuntimeException $e) {
+    $refuse = ($e->getCode() === 403);
+}
+verifier($refuse, 'une page de gestionnaire est refusée même si la session garde un ancien rôle');
+
+$utilisateurs->changerRole($test['id'], 'gestionnaire');
+$_SESSION['utilisateur']['role'] = 'utilisateur';
+exiger_roles(['gestionnaire']);
+verifier($_SESSION['utilisateur']['role'] === 'gestionnaire', 'le rôle de la session est rechargé depuis la base');
+
+$_SESSION = [];
+$redirige = false;
+try {
+    exiger_connexion();
+} catch (RuntimeException $e) {
+    $redirige = ($e->getMessage() === 'redirection /connexion');
+}
+verifier($redirige, 'un visiteur est renvoyé vers la connexion');
+
+$_SESSION = ['csrf' => 'abc'];
+$_POST = ['_csrf' => 'abc'];
+verifier(verifier_csrf(), 'jeton CSRF valide accepté');
+$_POST = ['_csrf' => 'faux'];
+verifier(!verifier_csrf(), 'jeton CSRF invalide refusé');
+
+echo "Tous les tests ont réussi.\n";

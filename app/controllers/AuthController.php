@@ -1,34 +1,127 @@
 <?php
-declare(strict_types=1);
+// Inscription, connexion et déconnexion.
 
-final class AuthController
+class AuthController
 {
-    public function __construct(private Utilisateur $utilisateurs) {}
-    public function connexion(): void { Flight::render('auth/connexion.php', ['erreur'=>null]); }
-    public function traiterConnexion(): void
+    private $utilisateurs;
+
+    public function __construct($utilisateurs)
     {
-        if (!verifier_csrf()) { Flight::halt(400, 'Formulaire expiré.'); }
-        $u=$this->utilisateurs->parEmail((string)($_POST['email']??''));
-        if (!$u || !password_verify((string)($_POST['mot_de_passe']??''),$u['mot_de_passe_hash'])) {
-            Flight::render('auth/connexion.php',['erreur'=>'Adresse e-mail ou mot de passe incorrect.']); return;
+        $this->utilisateurs = $utilisateurs;
+    }
+
+    public function connexion()
+    {
+        Flight::render('auth/connexion.php', [
+            'titre' => 'Connexion',
+            'erreur' => null,
+            'email' => '',
+            'succes' => lire_message('flash_auth'),
+        ]);
+    }
+
+    public function traiterConnexion()
+    {
+        exiger_csrf();
+
+        $email = trim($_POST['email'] ?? '');
+        $motDePasse = $_POST['mot_de_passe'] ?? '';
+
+        // Limite les essais : 5 erreurs maximum pendant 15 minutes.
+        if (time() - ($_SESSION['auth_debut'] ?? 0) > 900) {
+            $_SESSION['auth_debut'] = time();
+            $_SESSION['auth_echecs'] = 0;
         }
-        session_regenerate_id(true); unset($u['mot_de_passe_hash']); $_SESSION['utilisateur']=$u;
+        if ($_SESSION['auth_echecs'] >= 5) {
+            $this->afficherErreur($email, 'Trop de tentatives. Attends 15 minutes avant de réessayer.');
+            return;
+        }
+
+        $utilisateur = $this->utilisateurs->parEmail($email);
+
+        // Même message pour un e-mail inconnu et un mauvais mot de passe :
+        // on ne dit pas à un inconnu quels e-mails existent.
+        if (!$utilisateur || !password_verify($motDePasse, $utilisateur['mot_de_passe_hash'])) {
+            $_SESSION['auth_echecs']++;
+            $this->afficherErreur($email, 'Adresse e-mail ou mot de passe incorrect.');
+            return;
+        }
+
+        // Nouvel identifiant de session après la connexion (évite le vol de session).
+        session_regenerate_id(true);
+        unset($_SESSION['auth_echecs'], $_SESSION['auth_debut']);
+        unset($utilisateur['mot_de_passe_hash']);
+        $_SESSION['utilisateur'] = $utilisateur;
+
         Flight::redirect('/');
     }
-    public function inscription(): void { Flight::render('auth/inscription.php',['erreur'=>null]); }
-    public function traiterInscription(): void
+
+    private function afficherErreur($email, $erreur)
     {
-        if (!verifier_csrf()) Flight::halt(400,'Formulaire expiré.');
-        $nom=trim((string)($_POST['nom']??'')); $email=trim((string)($_POST['email']??'')); $mdp=(string)($_POST['mot_de_passe']??'');
-        if ($nom==='' || !filter_var($email,FILTER_VALIDATE_EMAIL) || strlen($mdp)<10) {
-            Flight::render('auth/inscription.php',['erreur'=>'Vérifiez les champs. Le mot de passe doit contenir au moins 10 caractères.']); return;
+        Flight::render('auth/connexion.php', [
+            'titre' => 'Connexion',
+            'erreur' => $erreur,
+            'email' => $email,
+            'succes' => null,
+        ]);
+    }
+
+    public function inscription()
+    {
+        Flight::render('auth/inscription.php', [
+            'titre' => 'Créer un compte',
+            'erreur' => null,
+            'nom' => '',
+            'email' => '',
+        ]);
+    }
+
+    public function traiterInscription()
+    {
+        exiger_csrf();
+
+        $nom = trim($_POST['nom'] ?? '');
+        $email = trim($_POST['email'] ?? '');
+        $motDePasse = $_POST['mot_de_passe'] ?? '';
+        $confirmation = $_POST['confirmation'] ?? '';
+        $erreur = null;
+
+        if ($nom === '' || strlen($nom) > 200) {
+            $erreur = 'Le nom est obligatoire (200 caractères maximum).';
+        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $erreur = 'Saisis une adresse e-mail valide.';
+        } elseif (!mot_de_passe_valide($motDePasse)) {
+            $erreur = 'Le mot de passe doit avoir au moins 8 caractères, avec une lettre et un chiffre.';
+        } elseif ($motDePasse !== $confirmation) {
+            $erreur = 'La confirmation ne correspond pas au mot de passe.';
+        } elseif (!$this->utilisateurs->creer($nom, $email, $motDePasse)) {
+            $erreur = 'Cette adresse e-mail est déjà utilisée.';
         }
-        if (!$this->utilisateurs->creer($nom,$email,$mdp)) { Flight::render('auth/inscription.php',['erreur'=>'Cette adresse e-mail est déjà utilisée.']); return; }
+
+        if ($erreur !== null) {
+            Flight::render('auth/inscription.php', [
+                'titre' => 'Créer un compte',
+                'erreur' => $erreur,
+                'nom' => $nom,
+                'email' => $email,
+            ]);
+            return;
+        }
+
+        $_SESSION['flash_auth'] = 'Compte créé. Tu peux maintenant te connecter.';
         Flight::redirect('/connexion');
     }
-    public function deconnexion(): void
+
+    public function deconnexion()
     {
-        if (!verifier_csrf()) Flight::halt(400,'Formulaire expiré.');
-        $_SESSION=[]; session_regenerate_id(true); Flight::redirect('/');
+        exiger_csrf();
+        $_SESSION = [];
+        session_regenerate_id(true);
+        Flight::redirect('/connexion');
+    }
+
+    public function motDePasseOublie()
+    {
+        Flight::render('auth/mot-de-passe-oublie.php', ['titre' => 'Mot de passe oublié']);
     }
 }

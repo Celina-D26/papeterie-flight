@@ -1,18 +1,18 @@
-```bash
-tiavina-anjaranomena@tiavina-anjaranomena-HP-ProBook-650-G1:~/WEB/papeterie-flight$ composer --version
-Composer version 2.7.1 2024-02-09 15:26:28
-```
+# Stack technique
+
+- PHP 8.3
+- FlightPHP 3 (`flightphp/core`)
+- SQLite avec PDO (`pdo_sqlite`)
+- Composer 2
+- HTML, CSS natif et petites interactions JavaScript; aucune dépendance frontend
+
+Vérifier l’environnement local :
 
 ```bash
-tiavina-anjaranomena@tiavina-anjaranomena-HP-ProBook-650-G1:~/WEB/papeterie-flight$ php -v
-PHP 8.3.6 (cli) (built: Nov 18 2026 23:42:07) (NTS)
-Copyright (c) The PHP Group
-Zend Engine v4.3.6, Copyright (c) Zend Technologies
-    with Zend OPcache v8.3.6, Copyright (c), by Zend Technologies
+php -v
+composer --version
+php -m | grep -E 'PDO|pdo_sqlite|sqlite3'
+composer show flightphp/core
 ```
 
-```bash
-tiavina-anjaranomena@tiavina-anjaranomena-HP-ProBook-650-G1:~/WEB/papeterie-flight$ php -m | grep -i sqlite
-pdo_sqlite
-sqlite3
-```
+Le serveur de développement est celui intégré à PHP : `php -S localhost:8080 -t public public/index.php`. Le dernier argument branche les URL FlightPHP et `public/index.php` laisse les fichiers statiques existants passer directement. Les versions exactes peuvent varier d’un poste à l’autre; `composer.lock` fixe la version FlightPHP installée.

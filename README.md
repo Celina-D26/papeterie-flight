@@ -1,48 +1,74 @@
 # Papeterie
 
-Application de gestion d’une papeterie construite avec PHP, FlightPHP et SQLite.
-
-## Prérequis
-
-- PHP 8.3 ou supérieur avec `pdo_sqlite` activé
-- Composer 2
+Application web de gestion d’une petite papeterie à Antananarivo, construite avec PHP 8.3, FlightPHP et SQLite.
 
 ## Installation et lancement
 
-Depuis la racine du dépôt :
+Prérequis : PHP avec `pdo_sqlite`, Composer 2.
 
 ```bash
 composer install
-php -S localhost:8080 -t public
+php -S localhost:8080 -t public public/index.php
 ```
 
 Ouvrir ensuite [http://localhost:8080](http://localhost:8080). Si le port 8080 est pris, choisir un autre, par exemple `8081`, et utiliser le même numéro dans l’adresse. Arrêter le serveur avec `Ctrl+C`.
 
-Au premier démarrage, l’application exécute `database/schema.sql` et `database/seed.sql`. Le fichier local `database/papeterie.sqlite` est créé automatiquement; ne pas le versionner.
+Avec XAMPP/Apache, placer le projet sous `htdocs`, vérifier que `mod_rewrite` est activé et autoriser les fichiers `.htaccess`. Le fichier `public/.htaccess` redirige les URL Flight comme `/clients` vers le point d’entrée.
 
-## Routes présentes
+Au démarrage, `database/schema.sql` crée les tables si elles n’existent pas. `database/seed.sql` (clients, produits et commandes de démonstration) n’est ajouté que si la base est vide. La base locale `database/papeterie.sqlite` est créée automatiquement et ne doit pas être committée. Pour repartir de zéro, supprimer ce fichier.
 
-| Adresse | Fonction |
+Comptes locaux de démonstration (mot de passe `PapeterieDemo!2026`) :
+
+| Rôle | E-mail |
 |---|---|
-| `/` | Accueil et navigation |
-| `/clients` | Liste, recherche, tri et pagination des clients |
-| `/clients/nouveau` | Formulaire de création |
-| `/clients/{id}` | Fiche détaillée |
-| `/clients/{id}/modifier` | Modification |
-| `/produits` | Liste filtrable et triable des produits |
-| `/commandes` | Liste et totaux des commandes |
+| Utilisateur | `utilisateur@papeterie.test` |
+| Gestionnaire | `gestionnaire@papeterie.test` |
+| Administrateur | `admin@papeterie.test` |
 
-Les clients sont supprimés logiquement pour préserver les commandes historiques. Les mutations de client sont protégées contre les requêtes CSRF; l’authentification et l’autorisation par rôle restent à raccorder avec le travail de Tiavina avant un usage réel.
+## Écrans et routes
 
-## Organisation
+| Route | Fonction |
+|---|---|
+| `/connexion`, `/inscription` | Authentification et création d’un compte utilisateur |
+| `/mot-de-passe-oublie` | Information sur la réinitialisation, non configurée sans service e-mail |
+| `/` | Tableau de bord (gestionnaire et utilisateur; l’utilisateur ne voit que ses commandes), page simple pour l’administrateur |
+| `/clients` | Recherche, filtre d’activité, tri et pagination |
+| `/clients/nouveau`, `/clients/{id}`, `/clients/{id}/modifier` | Créer, consulter et modifier une fiche client |
+| `/produits` | Recherche, catégorie, filtre de stock, tri et pagination |
+| `/produits/nouveau`, `/produits/{id}/modifier` | Gestion du catalogue par le gestionnaire |
+| `/categories` | Gestion des catégories par le gestionnaire |
+| `/commandes` | Recherche, filtres, pagination et suivi des statuts |
+| `/commandes/nouvelle`, `/commandes/{id}` | Saisir une commande, consulter ses lignes et son total |
+| `/profil`, `/profil/mot-de-passe` | Modifier les coordonnées, puis changer le mot de passe (l’ancien est demandé) |
+| `/administration/comptes` | Attribuer les rôles (administrateur uniquement) |
 
-- `public/` : point d’entrée HTTP et styles
-- `app/controllers/` : traitement des routes
-- `app/models/` : accès aux données
-- `app/views/` : pages HTML
-- `database/` : schéma et données de démonstration
-- `docs/` : modèle, recherche, maquettes et suivi
+Le rôle détermine les pages affichées : `gestionnaire@papeterie.test` ouvre le tableau de bord et peut gérer le catalogue; `utilisateur@papeterie.test` peut gérer les fiches clients et saisir ses commandes; `admin@papeterie.test` gère les rôles. Les trois comptes de démonstration utilisent le mot de passe `PapeterieDemo!2026`.
+
+Le mot de passe doit avoir au moins 8 caractères, avec une lettre et un chiffre. Les rôles sont contrôlés côté serveur sur chaque route. Une inscription publique crée toujours un compte `utilisateur`. La suppression des clients et produits est logique; la commande garde le prix unitaire enregistré lors de la vente. La création d’une commande valide et décrémente le stock dans une transaction; l’annulation remet les quantités en stock. Les formulaires de modification utilisent un jeton CSRF.
+
+## Tests
+
+Exécuter la suite de tests sur une base SQLite en mémoire :
+
+```bash
+php tests/run.php
+```
+
+Les scénarios de recette de l’interface sont décrits dans `docs/recherche-celina.md` et `docs/recherche/Tiavina.md`.
+
+## Structure
+
+- `public/` : point d’entrée FlightPHP (`index.php`), `style.css` et `app.js`
+- `app/controllers/` : actions des routes
+- `app/models/` : accès PDO aux entités
+- `app/views/` : écrans HTML; `partials/` contient l’en-tête, le pied, la pagination et la boîte de suppression
+- `app/config/routes.php` : toutes les routes (adresse, rôles autorisés, contrôleur)
+- `app/helpers.php` : petites fonctions d’affichage (`e()`, `prix()`, dates, badges)
+- `app/middlewares/` : jeton CSRF, connexion obligatoire et contrôle des rôles
+- `tests/run.php` : tests automatiques
+- `database/` : schéma et données locales de démonstration
+- `docs/` : modèle, recherche, maquettes, rôles et suivi du binôme
 
 ## Travail en binôme
 
-Garder `main` stable, partir de `develop`, travailler sur une branche par fonctionnalité, faire des commits courts (`ajout: ...`, `correction: ...`) et demander une relecture avant fusion. Ne jamais committer `vendor/` ni la base SQLite locale.
+`main` reste stable. Partir de `develop`, utiliser une branche par fonctionnalité, faire de petits commits (`ajout: ...`, `correction: ...`) et faire relire les changements par l’autre membre avant fusion. Ne pas committer `vendor/` ni la base SQLite locale.
