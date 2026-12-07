@@ -7,10 +7,10 @@
 
 | Champ | Valeur |
 |---|---|
-| tiavinax (nom, prénom) | Anjaranomena Tiavina |
+| Membre 1 (nom, prénom) | Anjaranomena Tiavina |
 | ETU 1 (numéro étudiant de tiavinax) | 3955 |
-| Celina-26 (nom, prénom) | LOVASOA Celina |
-| ETU 2 (numéro étudiant du membre 2) | 4372 |
+| Membre 2 (nom, prénom) | LOVASOA Celina |
+| ETU 2 (numéro étudiant du Celina-26) | 4372 |
 | Contexte choisi (gargote, papeterie, autre) | papeterie |
 | Nom du projet | papeterie-flight |
 | Adresse du dépôt Git | https://github.com/tiavinax/papeterie-flight.git |
@@ -53,7 +53,7 @@
 - [x] PHP installé (version : 8.3.6)
 - [x] Composer installé (version : 2.7.1)
 - [x] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
-- [ ] Environnement identique ou comparable chez les deux membres
+- [x] Environnement identique ou comparable chez les deux membres
 
 **Difficultés rencontrées et solutions trouvées :** …
 
@@ -86,13 +86,22 @@
 
 | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| S'inscrire, se connecter | Oui | Oui | Oui | Oui |
+| Voir, créer, modifier les clients | Non | Oui | Oui | Non |
+| Supprimer un client | Non | Non | Oui | Non |
+| Voir les produits | Non | Oui | Oui | Non |
+| Gérer produits et catégories | Non | Non | Oui | Non |
+| Saisir une commande | Non | Oui | Oui | Non |
+| Tableau de bord | Non | Non | Oui | Non |
+| Gérer comptes et rôles | Non | Non | Non | Oui |
+| Modifier son profil | Non | Oui | Oui | Oui |
 
 **Pistes de recherche traitées :**
 
 | Piste | Réponse en 3 à 5 lignes | Source consultée |
 |---|---|---|
-| … | … | … |
+| Comment stocker un mot de passe en sécurité ? | Jamais en clair. On enregistre une empreinte à sens unique, calculée par un algorithme lent (bcrypt, Argon2id) avec un sel unique. En PHP : `password_hash()` puis `password_verify()`. SHA-256 seul est trop rapide. | https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html ; https://www.php.net/manual/fr/function.password-hash.php |
+| Authentification et autorisation : quelle différence ? Où vérifier les droits ? | L'authentification vérifie l'identité, l'autorisation vérifie le droit de faire une action. Les droits se vérifient côté serveur, à chaque requête. Masquer un bouton ne suffit pas. | https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html |
 
 ---
 
@@ -106,6 +115,8 @@
 - [ ] Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
+
+utilisateurs, clients, categories, produits, commandes, lignes_commande. Clé primaire `id` sur chaque table, e-mail utilisateur et nom de catégorie uniques. Suppression logique (`supprime_le`) pour les clients et les produits, afin de conserver l'historique. Prix en ariary (entiers), copiés dans les lignes de commande.
 
 …
 
