@@ -23,9 +23,9 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Organisation du binôme | En cours | … |
+| 1 | Organisation du binôme | Terminé | 07/12/2026 15:34 |
 | 2 | Environnement installé | En cours | … |
-| 3 | Premier « Hello » avec Flight | À faire | … |
+| 3 | Premier « Hello » avec Flight | Terminé | 07/12/2026 15:35 |
 | 4 | Cahier des charges lu et note de recherche commencée | À faire | … |
 | 5 | Modèle de données et base SQLite | À faire | … |
 | 6 | Première entité de bout en bout (clients) | À faire | … |
@@ -38,9 +38,9 @@
 ## Étape 1 : Organisation du binôme
 
 - [x] Contexte et nom du projet choisis
-- [ ] Dépôt Git partagé créé, les deux membres y ont accès
-- [ ] `.gitignore` en place (au minimum `vendor/`)
-- [ ] Règles de travail écrites (branches, messages de commit)
+- [x] Dépôt Git partagé créé, les deux membres y ont accès
+- [x] `.gitignore` en place (au minimum `vendor/`)
+- [x] Règles de travail écrites (branches, messages de commit)
 
 **Répartition du travail pour cette étape :** …
 
@@ -50,9 +50,9 @@
 
 ## Étape 2 : Environnement
 
-- [x] PHP installé (version : …)
-- [x] Composer installé (version : …)
-- [ ] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
+- [x] PHP installé (version : 8.3.6)
+- [x] Composer installé (version : 2.7.1)
+- [x] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
 - [ ] Environnement identique ou comparable chez les deux membres
 
 **Difficultés rencontrées et solutions trouvées :** …
