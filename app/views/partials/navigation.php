@@ -2,6 +2,8 @@
     <a href="/">Papeterie</a>
     <?php if (!empty($_SESSION['utilisateur'])): ?>
         <a href="/clients">Clients</a>
+        <a href="/produits">Produits</a>
+        <a href="/commandes">Commandes</a>
         <?php if (in_array($_SESSION['utilisateur']['role'], ['gestionnaire','administrateur'], true)): ?><a href="/">Tableau de bord</a><?php endif; ?>
         <a href="/profil">Mon profil</a>
         <form method="post" action="/deconnexion" style="display:inline">
