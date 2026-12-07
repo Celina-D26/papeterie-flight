@@ -24,7 +24,7 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Organisation du binôme | Terminé | 07/12/2026 15:34 |
-| 2 | Environnement installé | En cours | … |
+| 2 | Environnement installé | Terminé | 07/12/2026 15:49 |
 | 3 | Premier « Hello » avec Flight | Terminé | 07/12/2026 15:35 |
 | 4 | Cahier des charges lu et note de recherche commencée | À faire | … |
 | 5 | Modèle de données et base SQLite | À faire | … |
@@ -61,12 +61,16 @@
 
 ## Étape 3 : Premier « Hello » avec Flight
 
-- [ ] FlightPHP installé
-- [ ] Une première route répond dans le navigateur
-- [ ] Choix de départ : minimal / squelette (barrer la mention inutile)
-- [ ] Le rôle de chaque dossier ou fichier principal est compris
+- [x] FlightPHP installé
+- [x] Une première route répond dans le navigateur
+- [x] Choix de départ : minimal / ~~squelette~~ (barrer la mention inutile)
+- [x] Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
+
+1. Le navigateur envoie une requête HTTP, reçue par `public/index.php`, qui charge Flight et les routes.
+2. Flight compare la méthode et l'adresse aux routes déclarées, puis exécute la fonction correspondante.
+3. Cette fonction produit la réponse (texte, vue ou 404 si aucune route ne correspond), renvoyée au navigateur.
 
 …
 
