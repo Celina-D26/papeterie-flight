@@ -106,6 +106,9 @@ verifier($produits->page(1, 6, 'Crayon', 0, '', 'nom', 'ASC')['total'] === 1, 'r
 verifier($produits->page(1, 6, '', 2, '', 'nom', 'ASC')['total'] === 3, 'filtre par catégorie');
 verifier($produits->nombreStockBas() === 3 && $produits->page(1, 6, '', 0, 'bas', 'nom', 'ASC')['total'] === 3, 'comptage et filtre du stock bas');
 $idStylo = 2;
+$fiche = $produits->trouverAvecCategorie($idStylo);
+verifier($fiche['nom'] === 'Stylo bille bleu (boîte de 50)' && $fiche['categorie'] === 'Écriture', 'fiche produit avec le nom de sa catégorie');
+verifier($produits->trouverAvecCategorie(9999) === null, 'une fiche produit inexistante donne null (404)');
 
 // ----- Commandes -----
 $avant = $produits->trouver($idStylo)['stock'];
@@ -142,6 +145,7 @@ verifier($commandes->changerStatut(9, 'payee'), 'une commande en cours peut êtr
 
 $produits->supprimer($idStylo);
 verifier($commandes->trouver($idCommande)['lignes'][0]['nom'] === 'Stylo bille bleu (boîte de 50)', 'un produit supprimé reste visible dans l’historique');
+verifier($produits->trouverAvecCategorie($idStylo) === null, 'une fiche produit supprimée n’est plus accessible');
 verifier($clients->supprimer(1) && $commandes->trouver($idCommande)['client'] === 'Librairie Soa', 'un client supprimé reste visible dans l’historique');
 
 // ----- Sécurité : le rôle est relu dans la base -----

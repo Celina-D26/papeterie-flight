@@ -81,7 +81,11 @@ $filtres = ['q' => $q, 'categorie' => $categorie, 'stock' => $stock, 'tri' => $t
             <tbody>
                 <?php foreach ($produits as $produit): ?>
                     <tr>
-                        <td><strong><?= e($produit['nom']) ?></strong></td>
+                        <td>
+                            <a href="/produits/<?= (int) $produit['id'] ?>" title="Voir la fiche de <?= e($produit['nom']) ?>">
+                                <strong><?= e($produit['nom']) ?></strong>
+                            </a>
+                        </td>
                         <td><?= e($produit['categorie']) ?></td>
                         <td class="droite"><?= prix($produit['prix']) ?></td>
                         <td class="droite"><?= (int) $produit['stock'] ?> <?= badge_stock($produit['stock']) ?></td>

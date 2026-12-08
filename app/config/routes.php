@@ -89,6 +89,10 @@ Flight::route('GET /produits/nouveau', function () use ($produits, $gestionnaire
     exiger_roles($gestionnaire);
     $produits->create();
 });
+Flight::route('GET /produits/@id', function ($id) use ($produits, $employes) {
+    exiger_roles($employes);
+    $produits->show((int) $id);
+});
 Flight::route('POST /produits', function () use ($produits, $gestionnaire) {
     exiger_roles($gestionnaire);
     $produits->store();

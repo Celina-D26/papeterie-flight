@@ -59,7 +59,7 @@
 |---|---|---|---|
 | Tables `Category` et `Product` ajoutées au schéma | [ ] | … | … |
 | Liste des produits avec leur catégorie | [ ] | … | … |
-| Détail d'un produit | [ ] | … | … |
+| Détail d'un produit | [x] | … | … |
 | Création et modification d'un produit (prix, stock, catégorie) | [ ] | … | … |
 | Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
 
