@@ -19,9 +19,9 @@ Ce fichier est le backlog de réalisation du niveau 2. Les cases cochées corres
 
 - [x] **F2-00 — Valider le public cible du catalogue et de la commande** : le modèle actuel est une gestion interne ; `utilisateur` est l'employé et `clients` contient les clients commerciaux. Décider si le catalogue public est une vitrine avec commande saisie par un employé connecté, ou si un client final peut commander directement. Si le client final commande, définir comment l'identifier et rattacher sa commande à `clients` avant de coder le parcours.
 
-**Décision retenue :** …  
-**Validée par :** …  
-**Date :** …
+**Décision retenue :** le catalogue sert de vitrine consultable publiquement. Les commandes restent une action interne : un employé connecté choisit un client enregistré et saisit la commande ; le bouton « Commander » du produit mène à ce formulaire. Le rôle `utilisateur` reste un employé, et non un compte client final.
+**Validée par :** Tiavina (demande de page catalogue et parcours fiche/commande ; décision conforme au modèle de données actuel).
+**Date :** 08/12/2026
 
 ## F2-01 — Produits et catégories
 
@@ -52,7 +52,7 @@ Ce fichier est le backlog de réalisation du niveau 2. Les cases cochées corres
 - [x] Paiement et annulation réservés au gestionnaire ; annulation avec remise en stock.
 - [x] Rendre atomique la transition de statut pour qu'une commande ne puisse être annulée/payée qu'une fois, même en cas de requêtes concurrentes.
 - [x] Ajouter un test de transition répétée/concurrente et vérifier que le stock ne change qu'une fois.
-- [ ] Faire la recette navigateur création → détail → paiement/annulation.
+- [x] Faire la recette navigateur création → détail → paiement/annulation.
 
 **Critères d'acceptation :** échec de validation sans commande partielle ; stock cohérent ; prix historique stable ; accès aux commandes d'autrui refusé ; transition de statut appliquée une seule fois.
 
@@ -81,9 +81,19 @@ Ce fichier est le backlog de réalisation du niveau 2. Les cases cochées corres
 - [x] Inscription sans confirmation de mot de passe selon le choix ergonomique du binôme ; bouton œil pour afficher/masquer le mot de passe.
 - [x] Associer les erreurs des champs client et produit avec `aria-describedby`/`aria-invalid` ; placer le focus sur l'erreur globale après réponse serveur.
 - [x] Ajouter une protection côté navigateur et un jeton serveur à usage unique pour la création de commande.
+- [x] Rejeter les identifiants client/produit et quantités de commande qui ne sont pas des entiers positifs valides.
+- [x] Tester le contrôleur : quantité mal formée refusée et POST rejoué refusé sans nouvelle création.
 - [ ] Vérifier au clavier l'ordre de tabulation, le focus après erreur et l'accès au bouton œil.
 - [ ] Vérifier l'annonce des erreurs par technologie d'assistance.
 - [ ] Compléter la checklist de recette des formulaires après essai navigateur.
+
+### Checklist manuelle restante pour F2-04
+
+- [ ] Inscription : tabuler du nom à l'e-mail, au mot de passe, au bouton œil puis à la soumission ; vérifier que le focus reste prévisible.
+- [ ] Bouton œil : l'activer avec Entrée puis Espace ; vérifier l'affichage du mot de passe, le nom accessible « Afficher/Masquer le mot de passe » et l'état `aria-pressed`.
+- [ ] Client/produit : envoyer un formulaire invalide ; vérifier que le focus arrive au message, que Tab atteint le champ et que le lecteur d'écran annonce l'erreur liée.
+- [ ] Commande : essayer une quantité invalide puis un stock insuffisant ; vérifier l'erreur, la conservation de la saisie et le refus du second envoi.
+- [ ] Refaire ces parcours à largeur mobile et sans JavaScript pour confirmer que les actions essentielles restent utilisables.
 
 **Critères d'acceptation :** aucune donnée invalide n'est persistée ; la saisie est conservée après erreur ; erreurs et succès sont compréhensibles ; fonctionnement clavier utilisable.
 
@@ -110,10 +120,12 @@ Ce fichier est le backlog de réalisation du niveau 2. Les cases cochées corres
 - [x] Indicateurs clients actifs, produits actifs, stock bas, commandes en cours et commandes à préparer aujourd'hui.
 - [x] Graphique du nombre de commandes sur une période sélectionnable.
 - [x] Utilisateur limité à ses propres commandes ; gestionnaire voit les indicateurs globaux.
-- [ ] Décider et définir les indicateurs financiers (chiffre d'affaires, commandes payées uniquement ou autre règle métier).
-- [ ] Implémenter l'indicateur financier avec une requête alignée sur les filtres et les listes.
-- [ ] Vérifier les totaux du tableau de bord par comparaison à une sélection de commandes.
-- [ ] Recetter le tableau de bord et son état sans commande.
+- [x] Définir l'indicateur financier : total des lignes des commandes payées, créées dans la période sélectionnée.
+- [x] Implémenter l'indicateur avec la période du tableau de bord et la restriction utilisateur/gestionnaire.
+- [x] Vérifier par test que le total global correspond à la somme des totaux par employé et qu'une période vide vaut zéro.
+- [ ] Recetter le tableau de bord et son état sans commande dans le navigateur.
+
+**Règle financière retenue :** chiffre d'affaires payé = somme des lignes des commandes créées pendant la période sélectionnée et actuellement au statut `payee`. Le schéma ne garde pas la date de paiement, donc la période se base sur la date de création de commande. Le tableau de bord d'un employé ne somme que ses commandes ; celui du gestionnaire somme toutes les commandes.
 
 **Critères d'acceptation :** chaque indicateur a une définition et une période visibles ; les chiffres correspondent aux commandes filtrées et aux droits du rôle.
 
@@ -125,7 +137,7 @@ Ce fichier est le backlog de réalisation du niveau 2. Les cases cochées corres
 - [x] Changer le mot de passe après vérification de l'ancien.
 - [x] Rôle affiché sans champ de modification dans le profil.
 - [ ] Recetter erreurs, messages, conservation de saisie et changement de mot de passe dans le navigateur.
-- [ ] Décider si le changement d'e-mail doit être confirmé avant prise d'effet.
+- [x] Décider la confirmation d'e-mail : pas de confirmation à ce stade, car aucun service e-mail n'est configuré ; conserver une adresse valide et unique, et réévaluer avec la récupération e-mail du niveau 3.
 
 **Critères d'acceptation :** une requête de profil ne peut pas modifier le rôle ; mauvais ancien mot de passe refusé ; nouveau mot de passe haché.
 

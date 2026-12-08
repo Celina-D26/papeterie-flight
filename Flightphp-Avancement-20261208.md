@@ -49,7 +49,7 @@
 
 > `Terminé*` signifie que les fonctions principales correspondantes sont présentes et couvertes en partie par les tests SQLite ; une recette visuelle et fonctionnelle dans le navigateur reste à faire. Les étapes 1, 3, 4, 5, 6, 8 et 9 restent en cours pour les raisons précisées ci-dessous. Les dates exactes de réalisation n'étant pas consignées, elles ne sont pas inventées.
 
-**État des étapes relevé dans le dépôt le 08/12/2026 :** les listes et formulaires produits/catégories existent, mais la fiche détail d'un produit n'a pas de route dédiée. Les commandes multi-lignes et leurs calculs sont implémentés et testés sur SQLite. Les filtres et tris sont présents, mais la recherche n'a pas de délai de déclenchement. Les suppressions logiques existent ; la suppression définitive réservée à l'administrateur et la corbeille n'existent pas. Le tableau de bord comporte indicateurs et graphique, mais pas encore le chiffre d'affaires demandé dans ce suivi. Le profil est implémenté ; le retour navigateur, la recette mobile/contraste et la démonstration finale restent à réaliser.
+**État mis à jour le 08/12/2026 :** le catalogue possède une fiche produit dédiée ; commandes multi-lignes, historique des prix et transitions de statut sont couverts par les tests SQLite. Les listes ont recherche, filtres, tri, pagination et délai de recherche. Les suppressions logiques sont en place ; suppression définitive et corbeille sont hors niveau 2 selon la décision du binôme (voir F2-05). Le tableau de bord inclut désormais le chiffre d'affaires des commandes payées de la période, avec restriction par utilisateur. Le profil et la protection contre la modification de rôle sont testés. Les recettes navigateur, clavier/lecteur d'écran, mobile/contraste et démonstration par rôle restent à réaliser.
 
 ---
 
@@ -57,11 +57,11 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Category` et `Product` ajoutées au schéma | [ ] | … | … |
-| Liste des produits avec leur catégorie | [ ] | … | … |
-| Détail d'un produit | [x] | … | … |
-| Création et modification d'un produit (prix, stock, catégorie) | [ ] | … | … |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
+| Tables `categories` et `produits` ajoutées au schéma | [x] | Présent dans le dépôt (date non consignée) | ETU 2 |
+| Liste des produits avec leur catégorie | [x] | Présent dans le dépôt (date non consignée) | ETU 2 |
+| Détail d'un produit | [x] | Présent dans le dépôt (date non consignée) | ETU 2 |
+| Création et modification d'un produit (prix, stock, catégorie) | [x] | Présent dans le dépôt (date non consignée) | ETU 2 |
+| Droits : lecture pour les employés, écriture pour le gestionnaire | [x] | Présent dans le dépôt (date non consignée) | ETU 2 |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
@@ -116,12 +116,17 @@
 - [x] Saisie conservée après une erreur (clients, produits, commandes)
 - [x] Protection contre le double envoi côté interface et jeton serveur à usage unique pour une nouvelle commande
 - [x] Validation côté serveur au moins aussi stricte que côté client pour les données contrôlées
-- [ ] Recette clavier/lecteur d'écran et vérification du focus après erreur (associations ARIA et focus après erreur ajoutés le 08/12/2026, tests navigateur encore nécessaires)
-- [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
+- [ ] Recette clavier/lecteur d'écran et vérification du focus après erreur (associations ARIA et focus après erreur ajoutés ; vérification manuelle encore nécessaire)
+- [x] Règles de validation des principaux formulaires consignées ci-dessous
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
 |---|---|---|
-| … | … | … |
+| Inscription / code d'entreprise | Code configuré côté serveur ; nom obligatoire (200 caractères max.), e-mail valide, mot de passe d'au moins 8 caractères avec lettre et chiffre ; rôle forcé à `utilisateur`. | Code incorrect/non configuré ; nom, e-mail ou mot de passe invalide ; e-mail déjà utilisé. |
+| Connexion | E-mail recherché en base, hachage vérifié ; limite actuelle de 5 échecs par session sur 15 minutes. | Message générique pour e-mail inconnu ou mot de passe incorrect ; délai après trop d'essais. |
+| Client | Nom obligatoire (120 caractères max.) ; e-mail facultatif valide ; téléphone 40 caractères max. ; adresse 500 caractères max. | Erreur sous le champ concerné ; saisie conservée. |
+| Produit | Nom obligatoire (200 caractères max.) ; catégorie existante ; prix entier ≥ 0 ; stock entier ≥ 0. | Erreur sous le champ concerné ; saisie conservée. |
+| Commande | Client actif ; tableaux d'articles valides ; IDs et quantités entiers positifs ; produits actifs et stock suffisant ; jeton de formulaire à usage unique. | Erreur générale sur client/article/stock ; rejeu refusé avec statut 409. |
+| Profil | Nom non vide (200 caractères max.) ; e-mail valide et unique ; changement de mot de passe avec ancien mot de passe et règle lettre/chiffre. | Message d'erreur du formulaire ; données du profil conservées. |
 
 ---
 
@@ -143,45 +148,41 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ ] | … | … |
-| Chiffre d'affaires | [ ] | … | … |
-| Commandes en attente | [ ] | … | … |
-| Choix de la période | [ ] | … | … |
-| Graphique d'évolution adapté à la donnée | [ ] | … | … |
-| Totaux identiques à ceux des listes | [ ] | … | … |
+| Commandes du jour | [x] | Présent dans le code (date non consignée) | ETU 1 |
+| Chiffre d'affaires payé sur période | [x] | 08/12/2026 | ETU 1 |
+| Commandes en attente | [x] | Présent dans le code (date non consignée) | ETU 1 |
+| Choix de la période | [x] | Présent dans le code (date non consignée) | ETU 1 |
+| Graphique d'évolution adapté à la donnée | [x] | Présent dans le code (date non consignée) | ETU 1 |
+| Cohérence des totaux des commandes payées | [x] | 08/12/2026 (test SQLite) | ETU 1 |
 
-**Type de graphique choisi et justification :** …
+**Type de graphique choisi et justification :** barres hebdomadaires du nombre de commandes ; elles permettent de comparer l'activité entre périodes. Le chiffre d'affaires payé somme les lignes des commandes `payee` créées dans la période sélectionnée. Le schéma ne mémorise pas la date effective du paiement.
 
-**Requête SQL principale du tableau de bord (à coller) :**
-
-```sql
-…
-```
+**Requête SQL principale du tableau de bord :** voir `Commande::chiffreAffaires()` dans `app/models/Commande.php`; elle somme `quantite * prix_unitaire` des commandes payées à partir de la date de début, avec filtre par utilisateur pour le rôle `utilisateur`.
 
 ---
 
 ## Étape 7 : Profil et paramètres
 
-- [ ] Modification du nom et de l'e-mail
-- [ ] Changement de mot de passe avec saisie de l'ancien
-- [ ] Aucun champ « rôle » accepté dans une requête de profil
-- [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
+- [x] Modification du nom et de l'e-mail
+- [x] Changement de mot de passe avec saisie de l'ancien
+- [x] Aucun champ « rôle » accepté par le contrôleur de profil
+- [x] Test automatisé avec un POST injectant `role=administrateur` (08/12/2026)
 
-**Résultat du test :** …
+**Résultat du test :** le contrôleur ne transmet au modèle que l'identifiant, le nom et l'e-mail ; après un POST contenant explicitement `role=administrateur`, le compte reste au rôle `utilisateur`.
 
 ---
 
 ## Étape 8 : Navigation et retours à l'utilisateur
 
-- [ ] Fil d'Ariane sur les écrans de détail et de formulaire
+- [x] Fil d'Ariane présent sur les écrans concernés (inspection du code, 08/12/2026)
 - [ ] Retour arrière et rafraîchissement sans perte de contexte
-- [ ] Message de succès et d'erreur après chaque action
-- [ ] Indicateur de chargement ou retour visuel après une action
-- [ ] État « liste vide » avec consigne
-- [ ] Aucune trace technique affichée à l'utilisateur
-- [ ] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
+- [x] Messages de succès et d'erreur implémentés (inspection du code, 08/12/2026)
+- [x] Retour visuel pendant la soumission des formulaires concernés (inspection du code, 08/12/2026)
+- [x] États vides implémentés sur les listes concernées (inspection du code, 08/12/2026)
+- [x] Les erreurs de validation présentées par les contrôleurs sont des messages destinés à l'utilisateur (inspection du code, 08/12/2026)
+- [x] Messages accompagnés d'un texte, pas uniquement de la couleur (inspection du code, 08/12/2026)
 
-**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
+**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** aucun essai navigateur réalisé à cette étape ; recette à effectuer.
 
 ---
 
@@ -206,6 +207,8 @@
 - [ ] `schema.sql` et `seed.sql` à jour
 - [ ] Maquettes et charte ajoutées au dépôt
 - [ ] Note de recherche complète, sources incluses
+
+**Vérifications locales du 08/12/2026 :** `php -l` a réussi sur les fichiers PHP modifiés et `php tests/run.php` s'est terminé par « Tous les tests ont réussi ». La recette visuelle par rôle et la démonstration complète restent à faire dans un navigateur.
 
 **Scénario de démonstration réalisé sans erreur :**
 

@@ -49,6 +49,26 @@ class Commande
         return (int) $requete->fetchColumn();
     }
 
+    // Chiffre d'affaires des commandes créées depuis la date donnée et actuellement payées.
+    public function chiffreAffaires($dateDebut, $utilisateurId = null)
+    {
+        $sql = "SELECT COALESCE(SUM(l.quantite * l.prix_unitaire), 0)
+                FROM commandes c
+                JOIN lignes_commande l ON l.commande_id = c.id
+                WHERE c.statut = 'payee' AND date(c.cree_le) >= :debut";
+        if ($utilisateurId !== null) {
+            $sql .= ' AND c.utilisateur_id = :utilisateur';
+        }
+
+        $requete = $this->pdo->prepare($sql);
+        $parametres = ['debut' => $dateDebut];
+        if ($utilisateurId !== null) {
+            $parametres['utilisateur'] = (int) $utilisateurId;
+        }
+        $requete->execute($parametres);
+        return (int) $requete->fetchColumn();
+    }
+
     // Retourne une page de commandes : ['elements' => [...], 'total' => nombre].
     // $utilisateurId : si on le donne, on ne voit que les commandes de cette personne.
     public function page($page, $taillePage, $recherche, $statut, $clientId, $dateDebut, $utilisateurId = null)

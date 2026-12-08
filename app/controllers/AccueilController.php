@@ -35,6 +35,8 @@ class AccueilController
             $donnees['clientsCeMois'] = $this->clients->nombreCeMois();
             $donnees['enCours'] = $this->commandes->nombreEnCours($utilisateurId);
             $donnees['aPreparer'] = $this->commandes->nombreEnCoursAujourdhui($utilisateurId);
+            $dateDebut = date('Y-m-d', strtotime('-' . ($semaines * 7 - 1) . ' days'));
+            $donnees['chiffreAffaires'] = $this->commandes->chiffreAffaires($dateDebut, $utilisateurId);
             $donnees['barres'] = $this->commandes->parJour($semaines * 7, $utilisateurId);
             $donnees['recentes'] = $this->commandes->recentes(4, $utilisateurId);
         }

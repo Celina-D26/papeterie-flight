@@ -75,23 +75,38 @@ class CommandeController
             Flight::halt(409, 'Ce formulaire a déjà été envoyé ou a expiré. Recharge la page avant de réessayer.');
         }
 
-        $clientId = (int) ($_POST['client_id'] ?? 0);
+        $clientId = filter_var($_POST['client_id'] ?? null, FILTER_VALIDATE_INT);
         $produits = $_POST['produit_id'] ?? [];
         $quantites = $_POST['quantite'] ?? [];
+
+        if ($clientId === false || $clientId === null || $clientId < 1) {
+            $this->afficherFormulaire('Choisis un client valide.', $_POST);
+            return;
+        }
+        if (!is_array($produits) || !is_array($quantites)) {
+            $this->afficherFormulaire('Les articles de la commande sont invalides.', $_POST);
+            return;
+        }
 
         // On regroupe les lignes : si un produit est choisi deux fois, les quantités s'additionnent.
         $lignes = [];
         foreach ($produits as $i => $produitId) {
-            $produitId = (int) $produitId;
-            $quantite = (int) ($quantites[$i] ?? 0);
-            if ($produitId == 0 && $quantite == 0) {
+            $quantiteBrute = $quantites[$i] ?? '';
+            if (($produitId === '' || $produitId === null) && ($quantiteBrute === '' || $quantiteBrute === null)) {
                 continue; // ligne vide du formulaire
             }
-            if ($produitId == 0 || $quantite < 1) {
+            $produitIdValide = filter_var($produitId, FILTER_VALIDATE_INT);
+            $quantiteValide = filter_var($quantiteBrute, FILTER_VALIDATE_INT);
+            if ($produitIdValide === false || $produitIdValide === null || $produitIdValide < 1
+                || $quantiteValide === false || $quantiteValide === null || $quantiteValide < 1) {
                 $this->afficherFormulaire('Chaque article doit avoir un produit et une quantité supérieure à 0.', $_POST);
                 return;
             }
-            $lignes[$produitId] = ($lignes[$produitId] ?? 0) + $quantite;
+            if (($lignes[$produitIdValide] ?? 0) > PHP_INT_MAX - $quantiteValide) {
+                $this->afficherFormulaire('La quantité totale d’un produit dépasse la limite autorisée.', $_POST);
+                return;
+            }
+            $lignes[$produitIdValide] = ($lignes[$produitIdValide] ?? 0) + $quantiteValide;
         }
 
         $liste = [];

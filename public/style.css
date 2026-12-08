@@ -184,6 +184,7 @@ select:focus-visible, textarea:focus-visible {
 .entete-carte { display: flex; justify-content: space-between; align-items: baseline; }
 
 .grille-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 20px; }
+.grille-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 20px; }
 .grille-2 { display: grid; grid-template-columns: 1fr 1.4fr; gap: 20px; }
 .grille-fiche { display: grid; grid-template-columns: 360px 1fr; gap: 20px; align-items: start; }
 .deux-colonnes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -328,7 +329,7 @@ tfoot th { border-top: 1px solid var(--bordure); color: var(--encre); font-size:
     .menu nav { flex-direction: row; flex-wrap: wrap; margin-top: 14px; }
     .menu-role { display: none; }
     .contenu, .barre { padding-left: 16px; padding-right: 16px; }
-    .grille-3, .grille-2, .grille-fiche, .deux-colonnes, .ligne-commande { grid-template-columns: 1fr; }
+    .grille-4, .grille-3, .grille-2, .grille-fiche, .deux-colonnes, .ligne-commande { grid-template-columns: 1fr; }
     .entete-page { flex-direction: column; }
     .filtres input[type=search] { width: 100%; }
 }
