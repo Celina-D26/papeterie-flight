@@ -36,17 +36,19 @@ Comptes locaux de démonstration (mot de passe `PapeterieDemo!2026`) :
 | Gestionnaire | `gestionnaire@papeterie.test` |
 | Administrateur | `admin@papeterie.test` |
 
+Code l'entreprise : PT2026! 
+
 ## Écrans et routes
 
 | Route | Fonction |
 |---|---|
 | `/connexion`, `/inscription` | Authentification ; le formulaire d’inscription est précédé du code d’entreprise (`PAPETERIE_CODE_ENTREPRISE`) |
 | `/mot-de-passe-oublie` | Information sur la réinitialisation, non configurée sans service e-mail |
-| `/` | Tableau de bord (gestionnaire et utilisateur; l’utilisateur ne voit que ses commandes), page simple pour l’administrateur |
+| `/`, `/produits` | Catalogue public avec recherche, filtres, tri, pagination et liens vers les fiches |
+| `/tableau-de-bord` | Tableau de bord protégé (gestionnaire et utilisateur; l’utilisateur ne voit que ses commandes), page simple pour l’administrateur |
 | `/clients` | Recherche, filtre d’activité, tri et pagination |
 | `/clients/nouveau`, `/clients/{id}`, `/clients/{id}/modifier` | Créer, consulter et modifier une fiche client |
-| `/produits` | Recherche, catégorie, filtre de stock, tri et pagination |
-| `/produits/{id}` | Fiche d'un produit (employés), avec lien « Commander ce produit » |
+| `/produits/{id}` | Fiche produit publique ; le lien de commande mène à la connexion puis revient au formulaire réservé aux employés |
 | `/produits/nouveau`, `/produits/{id}/modifier` | Gestion du catalogue par le gestionnaire |
 | `/categories` | Gestion des catégories par le gestionnaire |
 | `/commandes` | Recherche, filtres, pagination et suivi des statuts |
@@ -54,7 +56,7 @@ Comptes locaux de démonstration (mot de passe `PapeterieDemo!2026`) :
 | `/profil`, `/profil/mot-de-passe` | Modifier les coordonnées, puis changer le mot de passe (l’ancien est demandé) |
 | `/administration/comptes` | Attribuer les rôles (administrateur uniquement) |
 
-Le rôle détermine les pages affichées : `gestionnaire@papeterie.test` ouvre le tableau de bord et peut gérer le catalogue; `utilisateur@papeterie.test` peut gérer les fiches clients et saisir ses commandes; `admin@papeterie.test` gère les rôles. Les trois comptes de démonstration utilisent le mot de passe `PapeterieDemo!2026`.
+Le catalogue et les fiches produit sont publics. La commande reste réservée aux employés connectés, qui choisissent un client enregistré. Le rôle détermine les pages d'administration : `gestionnaire@papeterie.test` ouvre le tableau de bord et peut gérer le catalogue; `utilisateur@papeterie.test` peut gérer les fiches clients et saisir ses commandes; `admin@papeterie.test` gère les rôles. Les trois comptes de démonstration utilisent le mot de passe `PapeterieDemo!2026`.
 
 Le mot de passe doit avoir au moins 8 caractères, avec une lettre et un chiffre. Les rôles sont contrôlés côté serveur sur chaque route. Une inscription publique crée toujours un compte `utilisateur`. La suppression des clients et produits est logique (réservée au gestionnaire, sans corbeille ni restauration au niveau 2; suppression définitive et journal d’audit prévus au niveau 3); la commande garde le prix unitaire enregistré lors de la vente. La création d’une commande valide et décrémente le stock dans une transaction; l’annulation remet les quantités en stock. Les formulaires de modification utilisent un jeton CSRF.
 

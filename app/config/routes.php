@@ -31,8 +31,14 @@ Flight::route('POST /deconnexion', function () use ($auth) {
     $auth->deconnexion();
 });
 
-// ----- Accueil et profil (toute personne connectée) -----
-Flight::route('GET /', function () use ($accueil) {
+// ----- Catalogue public, tableau de bord et profil -----
+Flight::route('GET /', function () use ($produits) {
+    if (!empty($_SESSION['utilisateur'])) {
+        exiger_connexion();
+    }
+    $produits->index();
+});
+Flight::route('GET /tableau-de-bord', function () use ($accueil) {
     exiger_connexion();
     $accueil->index();
 });
@@ -80,17 +86,21 @@ Flight::route('POST /clients/@id/supprimer', function ($id) use ($clients, $gest
     $clients->delete((int) $id);
 });
 
-// ----- Produits (lecture : employés, écriture : gestionnaire) -----
-Flight::route('GET /produits', function () use ($produits, $employes) {
-    exiger_roles($employes);
+// ----- Catalogue produits public ; écriture réservée au gestionnaire -----
+Flight::route('GET /produits', function () use ($produits) {
+    if (!empty($_SESSION['utilisateur'])) {
+        exiger_connexion();
+    }
     $produits->index();
 });
 Flight::route('GET /produits/nouveau', function () use ($produits, $gestionnaire) {
     exiger_roles($gestionnaire);
     $produits->create();
 });
-Flight::route('GET /produits/@id', function ($id) use ($produits, $employes) {
-    exiger_roles($employes);
+Flight::route('GET /produits/@id', function ($id) use ($produits) {
+    if (!empty($_SESSION['utilisateur'])) {
+        exiger_connexion();
+    }
     $produits->show((int) $id);
 });
 Flight::route('POST /produits', function () use ($produits, $gestionnaire) {
@@ -134,7 +144,7 @@ Flight::route('GET /commandes', function () use ($commandes, $employes) {
     $commandes->index();
 });
 Flight::route('GET /commandes/nouvelle', function () use ($commandes, $employes) {
-    exiger_roles($employes);
+    exiger_roles($employes, $_SERVER['REQUEST_URI'] ?? '/commandes/nouvelle');
     $commandes->create();
 });
 Flight::route('POST /commandes', function () use ($commandes, $employes) {

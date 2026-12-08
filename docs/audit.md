@@ -4,6 +4,8 @@
 **Périmètre :** dépôt après pull, documentation, code PHP/SQL et tests disponibles. Audit statique et essais de modèles SQLite ; pas de recette navigateur.  
 **Références fonctionnelles :** `docs/pdf/Cahier_des_charges_application.pdf`, `docs/pdf/Besoins_fondamentaux_application.pdf` et les supports formulaires dans `docs/pdf/formulaire/`.
 
+> Ce rapport décrit un état antérieur aux changements fusionnés dans `develop` le 08/12/2026 : transition de statut des commandes fiabilisée et catalogue rendu public. Les constats liés à ces deux points doivent être repris avant d'utiliser ce rapport comme audit de l'état actuel.
+
 ## Méthode et limites
 
 ### Vérifié pendant cet audit

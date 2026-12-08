@@ -20,7 +20,7 @@ Sources : [FlightPHP — Routing](https://docs.flightphp.com/), [MDN — 404 Not
 
 ## Tableau de bord et profil
 
-Un tableau de bord doit répondre rapidement aux questions de gestion avec quelques indicateurs métier, une période et une définition claire. Le premier tableau de bord propose ici des nombres simples : clients actifs, produits actifs et commandes en cours ; il est visible aux gestionnaires et aux utilisateurs (limité à leurs commandes). Le profil permet de corriger son nom et son e-mail ; un changement de mot de passe exige la vérification de l'ancien. Le rôle n'est jamais modifiable dans le profil.
+Un tableau de bord doit répondre rapidement aux questions de gestion avec quelques indicateurs métier, une période et une définition claire. Celui-ci propose les clients actifs, produits actifs, stock bas, commandes en cours, commandes à préparer aujourd'hui et le chiffre d'affaires des commandes payées créées dans la période sélectionnée. Les commandes d'un utilisateur sont limitées aux siennes ; le gestionnaire voit les totaux globaux. Le tableau de bord est sur `/tableau-de-bord`, tandis que `/` sert de catalogue public. Le profil permet de corriger son nom et son e-mail ; un changement de mot de passe exige la vérification de l'ancien. Le rôle n'est jamais modifiable dans le profil.
 
 Source : [Nielsen Norman Group — Dashboard Design](https://www.nngroup.com/articles/dashboard-design/).
 
