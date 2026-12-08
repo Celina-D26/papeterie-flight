@@ -79,9 +79,10 @@ Ce fichier est le backlog de réalisation du niveau 2. Les cases cochées corres
 - [x] Bouton d'attente/désactivation côté interface pendant la soumission.
 - [x] Jeton CSRF sur les actions de modification.
 - [x] Inscription sans confirmation de mot de passe selon le choix ergonomique du binôme ; bouton œil pour afficher/masquer le mot de passe.
+- [x] Associer les erreurs des champs client et produit avec `aria-describedby`/`aria-invalid` ; placer le focus sur l'erreur globale après réponse serveur.
+- [x] Ajouter une protection côté navigateur et un jeton serveur à usage unique pour la création de commande.
 - [ ] Vérifier au clavier l'ordre de tabulation, le focus après erreur et l'accès au bouton œil.
-- [ ] Relier programmatiquement chaque erreur au champ concerné et vérifier l'annonce par technologie d'assistance.
-- [ ] Ajouter une protection serveur contre les doubles soumissions de commande (voir F2-02).
+- [ ] Vérifier l'annonce des erreurs par technologie d'assistance.
 - [ ] Compléter la checklist de recette des formulaires après essai navigateur.
 
 **Critères d'acceptation :** aucune donnée invalide n'est persistée ; la saisie est conservée après erreur ; erreurs et succès sont compréhensibles ; fonctionnement clavier utilisable.

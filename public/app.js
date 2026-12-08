@@ -101,6 +101,11 @@ document.querySelectorAll('form').forEach(function (formulaire) {
         if (event.defaultPrevented) {
             return;
         }
+        if (formulaire.dataset.soumissionEnCours === 'oui') {
+            event.preventDefault();
+            return;
+        }
+        formulaire.dataset.soumissionEnCours = 'oui';
         var bouton = formulaire.querySelector('button[type=submit][data-attente]');
         if (bouton) {
             // setTimeout : on laisse d'abord partir le formulaire.
@@ -111,3 +116,9 @@ document.querySelectorAll('form').forEach(function (formulaire) {
         }
     });
 });
+
+// Après une réponse de validation, place le focus sur le message d'erreur global.
+var erreurAFocaliser = document.querySelector('[data-focus-erreur]');
+if (erreurAFocaliser) {
+    erreurAFocaliser.focus();
+}

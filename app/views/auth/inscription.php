@@ -7,7 +7,7 @@
     <p class="discret">L’inscription est réservée aux membres de l’entreprise.</p>
 
     <?php if ($erreur): ?>
-        <p class="alerte alerte-erreur" role="alert">✕ <?= e($erreur) ?></p>
+        <p class="alerte alerte-erreur" role="alert" tabindex="-1" data-focus-erreur>✕ <?= e($erreur) ?></p>
     <?php endif; ?>
 
     <?php if (!$codeEntrepriseConfigure): ?>

@@ -10,7 +10,7 @@
         <p class="alerte alerte-succes" role="status">✓ <?= e($succes) ?></p>
     <?php endif; ?>
     <?php if ($erreur): ?>
-        <p class="alerte alerte-erreur" role="alert">✕ <?= e($erreur) ?></p>
+        <p class="alerte alerte-erreur" role="alert" tabindex="-1" data-focus-erreur>✕ <?= e($erreur) ?></p>
     <?php endif; ?>
 
     <form method="post" action="/connexion">

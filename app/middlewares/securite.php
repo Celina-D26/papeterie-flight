@@ -24,6 +24,34 @@ function exiger_csrf()
     }
 }
 
+// Jeton à usage unique, utile pour les opérations qui ne doivent pas être répétées.
+function nouveau_jeton_unique($usage)
+{
+    $cle = 'jetons_uniques_' . preg_replace('/[^a-zA-Z0-9_]/', '_', (string) $usage);
+    $maintenant = time();
+    foreach ($_SESSION[$cle] ?? [] as $jeton => $creation) {
+        if ($creation < $maintenant - 3600) {
+            unset($_SESSION[$cle][$jeton]);
+        }
+    }
+
+    $jeton = bin2hex(random_bytes(32));
+    $_SESSION[$cle][$jeton] = $maintenant;
+    return $jeton;
+}
+
+function consommer_jeton_unique($usage, $jeton)
+{
+    $cle = 'jetons_uniques_' . preg_replace('/[^a-zA-Z0-9_]/', '_', (string) $usage);
+    if (!is_string($jeton) || !isset($_SESSION[$cle][$jeton])) {
+        return false;
+    }
+
+    $creation = $_SESSION[$cle][$jeton];
+    unset($_SESSION[$cle][$jeton]);
+    return $creation >= time() - 3600;
+}
+
 function repondre_404($message = '')
 {
     Flight::response()->status(404);

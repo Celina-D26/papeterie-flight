@@ -39,7 +39,7 @@
 | 1 | Produits et catégories | En cours | — |
 | 2 | Commandes et lignes de commande | Terminé* | Date exacte non consignée |
 | 3 | Tri, recherche et filtres | En cours | — |
-| 4 | Formulaires complets | Terminé* | Date exacte non consignée |
+| 4 | Formulaires complets | En cours | — |
 | 5 | Suppression logique et suppression définitive | En cours | — |
 | 6 | Tableau de bord | En cours | — |
 | 7 | Profil et paramètres | Terminé* | Date exacte non consignée |
@@ -47,7 +47,7 @@
 | 9 | Design finalisé | En cours | — |
 | 10 | Jalon final et démonstration | En cours | — |
 
-> `Terminé*` signifie que les fonctions principales correspondantes sont présentes et couvertes en partie par les tests SQLite ; une recette visuelle et fonctionnelle dans le navigateur reste à faire. Les étapes 1, 3, 5, 6, 8 et 9 restent en cours pour les raisons précisées ci-dessous. Les dates exactes de réalisation n'étant pas consignées, elles ne sont pas inventées.
+> `Terminé*` signifie que les fonctions principales correspondantes sont présentes et couvertes en partie par les tests SQLite ; une recette visuelle et fonctionnelle dans le navigateur reste à faire. Les étapes 1, 3, 4, 5, 6, 8 et 9 restent en cours pour les raisons précisées ci-dessous. Les dates exactes de réalisation n'étant pas consignées, elles ne sont pas inventées.
 
 **État des étapes relevé dans le dépôt le 08/12/2026 :** les listes et formulaires produits/catégories existent, mais la fiche détail d'un produit n'a pas de route dédiée. Les commandes multi-lignes et leurs calculs sont implémentés et testés sur SQLite. Les filtres et tris sont présents, mais la recherche n'a pas de délai de déclenchement. Les suppressions logiques existent ; la suppression définitive réservée à l'administrateur et la corbeille n'existent pas. Le tableau de bord comporte indicateurs et graphique, mais pas encore le chiffre d'affaires demandé dans ce suivi. Le profil est implémenté ; le retour navigateur, la recette mobile/contraste et la démonstration finale restent à réaliser.
 
@@ -112,10 +112,11 @@
 
 ## Étape 4 : Formulaires complets
 
-- [ ] Message d'erreur affiché près du champ concerné
-- [ ] Saisie conservée après une erreur
-- [ ] Protection contre le double envoi (bouton désactivé ou jeton)
-- [ ] Validation côté serveur au moins aussi stricte que côté client
+- [x] Message d'erreur affiché près du champ concerné et relié au contrôle pour clients/produits
+- [x] Saisie conservée après une erreur (clients, produits, commandes)
+- [x] Protection contre le double envoi côté interface et jeton serveur à usage unique pour une nouvelle commande
+- [x] Validation côté serveur au moins aussi stricte que côté client pour les données contrôlées
+- [ ] Recette clavier/lecteur d'écran et vérification du focus après erreur (associations ARIA et focus après erreur ajoutés le 08/12/2026, tests navigateur encore nécessaires)
 - [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
