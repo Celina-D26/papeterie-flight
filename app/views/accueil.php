@@ -5,6 +5,9 @@ $role = role_connecte();
 ?>
 
 <?php if ($role === 'gestionnaire' || $role === 'utilisateur'): ?>
+    <?php if ($message): ?>
+        <p class="alerte alerte-succes" role="status">✓ <?= e($message) ?></p>
+    <?php endif; ?>
     <?php
     // Hauteur des barres du graphique : la plus grande valeur = 100 %.
     $maximum = 1;

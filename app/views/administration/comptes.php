@@ -41,7 +41,7 @@ $roles = ['utilisateur' => 'Utilisateur', 'gestionnaire' => 'Gestionnaire', 'adm
                                         <option value="<?= $valeur ?>" <?= $compte['role'] == $valeur ? 'selected' : '' ?>><?= $texte ?></option>
                                     <?php endforeach; ?>
                                 </select>
-                                <button type="submit" class="bouton bouton-petit bouton-clair">Enregistrer</button>
+                                <button type="submit" class="bouton bouton-petit bouton-clair">Changer le rôle</button>
                             </form>
                         <?php endif; ?>
                     </td>

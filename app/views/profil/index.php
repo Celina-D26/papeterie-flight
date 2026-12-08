@@ -35,7 +35,7 @@ require __DIR__ . '/../partials/entete.php';
                 <input type="text" id="role" value="<?= e(ucfirst(role_connecte())) ?>" readonly>
                 <p class="aide">Le rôle est géré par l’administrateur et ne peut pas être modifié ici.</p>
             </div>
-            <button type="submit" class="bouton">Enregistrer le profil</button>
+            <button type="submit" class="bouton" data-attente="Enregistrement…">Enregistrer mon profil</button>
         </form>
     </section>
 
@@ -47,17 +47,23 @@ require __DIR__ . '/../partials/entete.php';
         <?php endif; ?>
         <form method="post" action="/profil/mot-de-passe">
             <input type="hidden" name="_csrf" value="<?= e(jeton_csrf()) ?>">
-            <div class="deux-colonnes">
-                <div class="champ">
-                    <label for="ancien">Mot de passe actuel</label>
-                    <input type="password" id="ancien" name="ancien_mot_de_passe" autocomplete="current-password" required>
-                </div>
-                <div class="champ">
-                    <label for="nouveau">Nouveau mot de passe</label>
-                    <input type="password" id="nouveau" name="nouveau_mot_de_passe" minlength="8" autocomplete="new-password" required>
-                </div>
-            </div>
-            <button type="submit" class="bouton bouton-clair">Changer le mot de passe</button>
+            <?php
+            $id = 'ancien';
+            $nom = 'ancien_mot_de_passe';
+            $libelle = 'Mot de passe actuel';
+            $autocomplete = 'current-password';
+            $aide = null;
+            $minimum = null;
+            require __DIR__ . '/../partials/champ_mot_de_passe.php';
+
+            $id = 'nouveau';
+            $nom = 'nouveau_mot_de_passe';
+            $libelle = 'Nouveau mot de passe';
+            $autocomplete = 'new-password';
+            $minimum = 8;
+            require __DIR__ . '/../partials/champ_mot_de_passe.php';
+            ?>
+            <button type="submit" class="bouton" data-attente="Modification…">Changer mon mot de passe</button>
         </form>
     </section>
 </div>

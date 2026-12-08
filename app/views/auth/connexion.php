@@ -18,18 +18,22 @@
 
         <div class="champ">
             <label for="email">Adresse e-mail</label>
-            <input type="email" id="email" name="email" value="<?= e($email) ?>" autocomplete="email" required>
+            <input type="email" id="email" name="email" value="<?= e($email) ?>" placeholder="nom@exemple.mg" autocomplete="email" required autofocus>
         </div>
-        <div class="champ">
-            <label for="mot_de_passe">Mot de passe</label>
-            <input type="password" id="mot_de_passe" name="mot_de_passe" autocomplete="current-password" required>
-            <p class="aide">
-                <a href="/mot-de-passe-oublie">Mot de passe oublié ?</a>
-                <strong>Bientôt disponible</strong>
-            </p>
-        </div>
+        <?php
+        $id = 'mot_de_passe';
+        $nom = 'mot_de_passe';
+        $libelle = 'Mot de passe';
+        $autocomplete = 'current-password';
+        $aide = null;
+        require __DIR__ . '/../partials/champ_mot_de_passe.php';
+        ?>
+        <p class="aide aide-lien">
+            <a href="/mot-de-passe-oublie">Mot de passe oublié ?</a>
+            <strong>Bientôt disponible</strong>
+        </p>
 
-        <button type="submit" class="bouton bouton-large">Se connecter</button>
+        <button type="submit" class="bouton bouton-large" data-attente="Connexion…">Se connecter</button>
     </form>
 
     <p class="pied-carte">Pas encore de compte ? <a href="/inscription"><strong>Créer un compte</strong></a></p>

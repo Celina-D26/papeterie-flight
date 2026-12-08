@@ -23,7 +23,7 @@ require __DIR__ . '/../partials/entete.php';
         <input type="hidden" name="_csrf" value="<?= e(jeton_csrf()) ?>">
         <label for="nouvelle" class="cache">Nom de la catégorie</label>
         <input type="text" id="nouvelle" name="nom" maxlength="100" placeholder="Nom de la catégorie" required>
-        <button type="submit" class="bouton">Ajouter</button>
+        <button type="submit" class="bouton">Ajouter la catégorie</button>
     </form>
 </section>
 
@@ -43,7 +43,7 @@ require __DIR__ . '/../partials/entete.php';
                                     <input type="hidden" name="_csrf" value="<?= e(jeton_csrf()) ?>">
                                     <label for="cat-<?= (int) $cat['id'] ?>" class="cache">Nom de la catégorie</label>
                                     <input type="text" id="cat-<?= (int) $cat['id'] ?>" name="nom" value="<?= e($cat['nom']) ?>" maxlength="100" required>
-                                    <button type="submit" class="bouton bouton-petit bouton-clair">Renommer</button>
+                                    <button type="submit" class="bouton bouton-petit bouton-clair">Renommer la catégorie</button>
                                 </form>
                             </td>
                             <td>

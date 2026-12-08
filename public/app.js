@@ -52,3 +52,62 @@ if (boutonAjout) {
         lignes.appendChild(copie);
     });
 }
+
+// 6. Icône "œil" : affiche ou masque le mot de passe tapé.
+document.querySelectorAll('[data-oeil]').forEach(function (bouton) {
+    bouton.addEventListener('click', function () {
+        var champ = document.getElementById(bouton.dataset.oeil);
+        var visible = (champ.type === 'password');
+        champ.type = visible ? 'text' : 'password';
+        bouton.setAttribute('aria-pressed', visible ? 'true' : 'false');
+        bouton.setAttribute('aria-label', visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+        champ.focus();
+    });
+});
+
+// 7. Validation en direct : quand on quitte un champ, on affiche l'erreur ou une coche.
+document.querySelectorAll('form').forEach(function (formulaire) {
+    formulaire.querySelectorAll('input[required], input[type=email], input[type=number], select[required], textarea').forEach(function (champ) {
+        champ.addEventListener('blur', function () {
+            var bloc = champ.closest('.champ');
+            if (!bloc) {
+                return;
+            }
+            // On enlève l'ancien message de validation en direct.
+            bloc.querySelectorAll('.erreur-direct, .coche').forEach(function (m) { m.remove(); });
+            bloc.classList.remove('champ-erreur', 'champ-valide');
+            // Un champ vide n'est pas vérifié ici : le navigateur le signale à l'envoi.
+            if (champ.value === '') {
+                return;
+            }
+
+            var message = document.createElement('p');
+            if (champ.checkValidity()) {
+                bloc.classList.add('champ-valide');
+                message.className = 'coche';
+                message.textContent = '✓ Correct';
+            } else {
+                bloc.classList.add('champ-erreur');
+                message.className = 'erreur erreur-direct';
+                message.textContent = '✕ ' + champ.validationMessage;
+            }
+            bloc.appendChild(message);
+        });
+    });
+
+    // 8. À l'envoi : le bouton est désactivé et affiche son texte d'attente.
+    // Seuls les boutons qui ont un attribut data-attente="Texte…" sont concernés.
+    formulaire.addEventListener('submit', function (event) {
+        if (event.defaultPrevented) {
+            return;
+        }
+        var bouton = formulaire.querySelector('button[type=submit][data-attente]');
+        if (bouton) {
+            // setTimeout : on laisse d'abord partir le formulaire.
+            setTimeout(function () {
+                bouton.disabled = true;
+                bouton.textContent = bouton.dataset.attente;
+            }, 0);
+        }
+    });
+});

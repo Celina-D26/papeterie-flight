@@ -47,13 +47,18 @@ class AuthController
             return;
         }
 
+        $this->connecter($utilisateur);
+        Flight::redirect('/');
+    }
+
+    // Ouvre la session de la personne (utilisé par la connexion et l'inscription).
+    private function connecter($utilisateur)
+    {
         // Nouvel identifiant de session après la connexion (évite le vol de session).
         session_regenerate_id(true);
         unset($_SESSION['auth_echecs'], $_SESSION['auth_debut']);
         unset($utilisateur['mot_de_passe_hash']);
         $_SESSION['utilisateur'] = $utilisateur;
-
-        Flight::redirect('/');
     }
 
     private function afficherErreur($email, $erreur)
@@ -83,7 +88,6 @@ class AuthController
         $nom = trim($_POST['nom'] ?? '');
         $email = trim($_POST['email'] ?? '');
         $motDePasse = $_POST['mot_de_passe'] ?? '';
-        $confirmation = $_POST['confirmation'] ?? '';
         $erreur = null;
 
         if ($nom === '' || strlen($nom) > 200) {
@@ -92,8 +96,6 @@ class AuthController
             $erreur = 'Saisis une adresse e-mail valide.';
         } elseif (!mot_de_passe_valide($motDePasse)) {
             $erreur = 'Le mot de passe doit avoir au moins 8 caractères, avec une lettre et un chiffre.';
-        } elseif ($motDePasse !== $confirmation) {
-            $erreur = 'La confirmation ne correspond pas au mot de passe.';
         } elseif (!$this->utilisateurs->creer($nom, $email, $motDePasse)) {
             $erreur = 'Cette adresse e-mail est déjà utilisée.';
         }
@@ -108,8 +110,10 @@ class AuthController
             return;
         }
 
-        $_SESSION['flash_auth'] = 'Compte créé. Tu peux maintenant te connecter.';
-        Flight::redirect('/connexion');
+        // Le compte est créé : on connecte directement la personne, sans repasser par la connexion.
+        $this->connecter($this->utilisateurs->parEmail($email));
+        $_SESSION['flash'] = 'Compte créé. Bienvenue dans la papeterie !';
+        Flight::redirect('/');
     }
 
     public function deconnexion()

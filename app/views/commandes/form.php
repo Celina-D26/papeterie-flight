@@ -11,7 +11,7 @@ $nombreLignes = max(3, count($anciensProduits));
 <div class="entete-page">
     <div>
         <h1>Nouvelle commande</h1>
-        <p class="discret">Choisissez un client puis ajoutez les articles vendus.</p>
+        <p class="discret">Choisissez un client puis ajoutez les articles vendus. Le champ marqué d’un * est obligatoire.</p>
     </div>
 </div>
 
@@ -31,8 +31,10 @@ $nombreLignes = max(3, count($anciensProduits));
         <form method="post" action="/commandes">
             <input type="hidden" name="_csrf" value="<?= e(jeton_csrf()) ?>">
 
+            <fieldset>
+            <legend>Client</legend>
             <div class="champ">
-                <label for="client_id">Client *</label>
+                <label for="client_id">Client de la commande *</label>
                 <select id="client_id" name="client_id" required>
                     <option value="">Choisir un client</option>
                     <?php foreach ($clients as $client): ?>
@@ -40,8 +42,10 @@ $nombreLignes = max(3, count($anciensProduits));
                     <?php endforeach; ?>
                 </select>
             </div>
+            </fieldset>
 
-            <h2>Articles</h2>
+            <fieldset>
+            <legend>Articles</legend>
             <div id="lignes-commande">
                 <?php for ($i = 0; $i < $nombreLignes; $i++): ?>
                     <div class="ligne-commande">
@@ -58,17 +62,18 @@ $nombreLignes = max(3, count($anciensProduits));
                         </div>
                         <div class="champ">
                             <label for="quantite-<?= $i ?>">Quantité</label>
-                            <input type="number" id="quantite-<?= $i ?>" name="quantite[]" min="1" value="<?= e($anciennesQuantites[$i] ?? '') ?>">
+                            <input type="number" id="quantite-<?= $i ?>" name="quantite[]" min="1" inputmode="numeric" placeholder="1" value="<?= e($anciennesQuantites[$i] ?? '') ?>">
                         </div>
                     </div>
                 <?php endfor; ?>
             </div>
             <button type="button" class="bouton bouton-clair bouton-petit" id="ajouter-ligne">+ Ajouter un article</button>
-            <p class="aide">Le prix de chaque produit est enregistré au moment de la vente. Le stock est mis à jour automatiquement.</p>
+            <p class="aide">Les lignes laissées vides sont ignorées. Le prix de chaque produit est enregistré au moment de la vente et le stock est mis à jour automatiquement.</p>
+            </fieldset>
 
-            <div class="actions">
-                <button type="submit" class="bouton">Enregistrer la commande</button>
-                <a class="bouton bouton-clair" href="/commandes">Annuler</a>
+            <div class="actions actions-ecart">
+                <a class="lien-retour" href="/commandes">‹ Retour sans enregistrer</a>
+                <button type="submit" class="bouton" data-attente="Enregistrement…">Enregistrer la commande</button>
             </div>
         </form>
     </section>
