@@ -36,16 +36,20 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | À faire | … |
-| 2 | Commandes et lignes de commande | À faire | … |
-| 3 | Tri, recherche et filtres | À faire | … |
-| 4 | Formulaires complets | À faire | … |
-| 5 | Suppression logique et suppression définitive | À faire | … |
-| 6 | Tableau de bord | À faire | … |
-| 7 | Profil et paramètres | À faire | … |
-| 8 | Navigation et retours à l'utilisateur | À faire | … |
-| 9 | Design finalisé | À faire | … |
-| 10 | Jalon final et démonstration | À faire | … |
+| 1 | Produits et catégories | En cours | — |
+| 2 | Commandes et lignes de commande | Terminé* | Date exacte non consignée |
+| 3 | Tri, recherche et filtres | En cours | — |
+| 4 | Formulaires complets | Terminé* | Date exacte non consignée |
+| 5 | Suppression logique et suppression définitive | En cours | — |
+| 6 | Tableau de bord | En cours | — |
+| 7 | Profil et paramètres | Terminé* | Date exacte non consignée |
+| 8 | Navigation et retours à l'utilisateur | En cours | — |
+| 9 | Design finalisé | En cours | — |
+| 10 | Jalon final et démonstration | En cours | — |
+
+> `Terminé*` signifie que les fonctions principales correspondantes sont présentes et couvertes en partie par les tests SQLite ; une recette visuelle et fonctionnelle dans le navigateur reste à faire. Les étapes 1, 3, 5, 6, 8 et 9 restent en cours pour les raisons précisées ci-dessous. Les dates exactes de réalisation n'étant pas consignées, elles ne sont pas inventées.
+
+**État des étapes relevé dans le dépôt le 08/12/2026 :** les listes et formulaires produits/catégories existent, mais la fiche détail d'un produit n'a pas de route dédiée. Les commandes multi-lignes et leurs calculs sont implémentés et testés sur SQLite. Les filtres et tris sont présents, mais la recherche n'a pas de délai de déclenchement. Les suppressions logiques existent ; la suppression définitive réservée à l'administrateur et la corbeille n'existent pas. Le tableau de bord comporte indicateurs et graphique, mais pas encore le chiffre d'affaires demandé dans ce suivi. Le profil est implémenté ; le retour navigateur, la recette mobile/contraste et la démonstration finale restent à réaliser.
 
 ---
 
