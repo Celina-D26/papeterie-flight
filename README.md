@@ -43,7 +43,7 @@ Code l'entreprise : PT2026!
 | Route | Fonction |
 |---|---|
 | `/connexion`, `/inscription` | Authentification ; le formulaire d’inscription est précédé du code d’entreprise (`PAPETERIE_CODE_ENTREPRISE`) |
-| `/mot-de-passe-oublie` | Information sur la réinitialisation, non configurée sans service e-mail |
+| `/mot-de-passe-oublie` | Page d'information ; la réinitialisation par e-mail est abandonnée pour cette version |
 | `/`, `/produits` | Catalogue public avec recherche, filtres, tri, pagination et liens vers les fiches |
 | `/tableau-de-bord` | Tableau de bord protégé (gestionnaire et utilisateur; l’utilisateur ne voit que ses commandes), page simple pour l’administrateur |
 | `/clients` | Recherche, filtre d’activité, tri et pagination |

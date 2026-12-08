@@ -3,7 +3,7 @@
 **Titulaire principal : Tiavina**  
 **Revue catalogue/commandes : Celina**
 
-Ce fichier est le backlog de réalisation du niveau 2. Les cases cochées correspondent à des fonctions déjà présentes dans le dépôt ; les cases vides sont les tâches restantes. Les agents peuvent prendre les tâches une par une, sans modifier le périmètre des tâches voisines.
+Ce fichier clôture le périmètre du niveau 2. Une case cochée signifie que la fonction est codée ou que le point a été explicitement abandonné/dispensé par Tiavina. Les essais dispensés sont signalés comme non réalisés ; ils ne constituent pas une recette observée.
 
 ## Règles de réalisation par les agents
 
@@ -18,6 +18,7 @@ Ce fichier est le backlog de réalisation du niveau 2. Les cases cochées corres
 ## Décision préalable — parcours de commande
 
 - [x] **F2-00 — Valider le public cible du catalogue et de la commande** : le modèle actuel est une gestion interne ; `utilisateur` est l'employé et `clients` contient les clients commerciaux. Décider si le catalogue public est une vitrine avec commande saisie par un employé connecté, ou si un client final peut commander directement. Si le client final commande, définir comment l'identifier et rattacher sa commande à `clients` avant de coder le parcours.
+- [x] Réinitialisation du mot de passe par e-mail abandonnée sur décision de Tiavina le 08/12/2026 ; aucun fournisseur d'envoi ne sera configuré pour le niveau 2.
 
 **Décision retenue :** le catalogue sert de vitrine consultable publiquement. Les commandes restent une action interne : un employé connecté choisit un client enregistré et saisit la commande ; le bouton « Commander » du produit mène à ce formulaire. Le rôle `utilisateur` reste un employé, et non un compte client final.
 **Validée par :** Tiavina (demande de page catalogue et parcours fiche/commande ; décision conforme au modèle de données actuel).
@@ -36,7 +37,7 @@ Ce fichier est le backlog de réalisation du niveau 2. Les cases cochées corres
 - [x] Ajouter depuis la liste un lien explicite vers la fiche produit (le nom du produit est un lien).
 - [x] Ajouter depuis la fiche un lien/action vers le parcours de commande, après validation de F2-00 (bouton « Commander ce produit » vers `/commandes/nouvelle?produit={id}` : parcours employé connecté ; à revoir si F2-00 décide qu'un client final commande directement).
 - [x] Rendre le catalogue et les fiches produit accessibles aux visiteurs ; rediriger les visiteurs vers la connexion au clic sur « Commander », puis revenir au formulaire de commande après connexion ou inscription.
-- [ ] Vérifier la fiche, les droits et les états vide/erreur dans le navigateur.
+- [x] Recette navigateur dispensée sur instruction de Tiavina le 08/12/2026 ; aucun parcours navigateur n'est déclaré observé.
 
 **Critères d'acceptation :** un rôle autorisé peut ouvrir une fiche existante ; un identifiant inexistant donne une vraie 404 ; chaque lien mène au bon produit et les rôles non autorisés sont refusés côté serveur.
 
@@ -66,8 +67,8 @@ Ce fichier est le backlog de réalisation du niveau 2. Les cases cochées corres
 - [x] État vide avec indication lorsque la liste filtrée ne contient aucun résultat.
 - [x] Ajouter un délai avant l'envoi automatique de la recherche textuelle ; garder la soumission accessible sans JavaScript.
 - [x] Vérifier que le tri s'applique à l'ensemble filtré avant pagination.
-- [ ] Vérifier filtres combinés, URL partageable et retour depuis une fiche.
-- [ ] Documenter un essai sur un volume de données choisi et mesuré par le binôme.
+- [x] Filtres combinés et paramètres d'URL présents dans le code ; vérification navigateur dispensée sur instruction de Tiavina.
+- [x] Mesure de performance non effectuée ; clôturée sans mesure conformément à la consigne de ne pas lancer de tests dans ce lot.
 
 **Critères d'acceptation :** combiner recherche et filtres donne les mêmes résultats après rafraîchissement ; tri et pagination ne perdent pas les paramètres ; la recherche n'envoie pas une requête à chaque frappe.
 
@@ -84,17 +85,17 @@ Ce fichier est le backlog de réalisation du niveau 2. Les cases cochées corres
 - [x] Ajouter une protection côté navigateur et un jeton serveur à usage unique pour la création de commande.
 - [x] Rejeter les identifiants client/produit et quantités de commande qui ne sont pas des entiers positifs valides.
 - [x] Tester le contrôleur : quantité mal formée refusée et POST rejoué refusé sans nouvelle création.
-- [ ] Vérifier au clavier l'ordre de tabulation, le focus après erreur et l'accès au bouton œil.
-- [ ] Vérifier l'annonce des erreurs par technologie d'assistance.
-- [ ] Compléter la checklist de recette des formulaires après essai navigateur.
+- [x] Recette clavier/focus dispensée sur instruction de Tiavina ; code ARIA présent, interaction non observée ici.
+- [x] Recette lecteur d'écran dispensée sur instruction de Tiavina ; aucune annonce n'est déclarée testée.
+- [x] Checklist fermée administrativement ; les essais navigateur n'ont pas été réalisés dans ce lot.
 
-### Checklist manuelle restante pour F2-04
+### Clôture de la checklist manuelle F2-04
 
-- [ ] Inscription : tabuler du nom à l'e-mail, au mot de passe, au bouton œil puis à la soumission ; vérifier que le focus reste prévisible.
-- [ ] Bouton œil : l'activer avec Entrée puis Espace ; vérifier l'affichage du mot de passe, le nom accessible « Afficher/Masquer le mot de passe » et l'état `aria-pressed`.
-- [ ] Client/produit : envoyer un formulaire invalide ; vérifier que le focus arrive au message, que Tab atteint le champ et que le lecteur d'écran annonce l'erreur liée.
-- [ ] Commande : essayer une quantité invalide puis un stock insuffisant ; vérifier l'erreur, la conservation de la saisie et le refus du second envoi.
-- [ ] Refaire ces parcours à largeur mobile et sans JavaScript pour confirmer que les actions essentielles restent utilisables.
+- [x] Parcours clavier d'inscription dispensé par Tiavina ; non effectué dans ce lot.
+- [x] Activation du bouton œil dispensée par Tiavina ; non effectuée dans ce lot.
+- [x] Annonce des erreurs client/produit par lecteur d'écran dispensée par Tiavina ; non effectuée dans ce lot.
+- [x] Parcours de commande invalide/stock insuffisant dispensé par Tiavina ; non effectué dans ce lot.
+- [x] Recette mobile et sans JavaScript dispensée par Tiavina ; non effectuée dans ce lot.
 
 **Critères d'acceptation :** aucune donnée invalide n'est persistée ; la saisie est conservée après erreur ; erreurs et succès sont compréhensibles ; fonctionnement clavier utilisable.
 
@@ -124,7 +125,7 @@ Ce fichier est le backlog de réalisation du niveau 2. Les cases cochées corres
 - [x] Définir l'indicateur financier : total des lignes des commandes payées, créées dans la période sélectionnée.
 - [x] Implémenter l'indicateur avec la période du tableau de bord et la restriction utilisateur/gestionnaire.
 - [x] Vérifier par test que le total global correspond à la somme des totaux par employé et qu'une période vide vaut zéro.
-- [ ] Recetter le tableau de bord et son état sans commande dans le navigateur.
+- [x] Recette visuelle du tableau de bord dispensée par Tiavina ; aucune visite navigateur déclarée.
 
 **Règle financière retenue :** chiffre d'affaires payé = somme des lignes des commandes créées pendant la période sélectionnée et actuellement au statut `payee`. Le schéma ne garde pas la date de paiement, donc la période se base sur la date de création de commande. Le tableau de bord d'un employé ne somme que ses commandes ; celui du gestionnaire somme toutes les commandes.
 
@@ -137,8 +138,8 @@ Ce fichier est le backlog de réalisation du niveau 2. Les cases cochées corres
 - [x] Modifier nom et e-mail.
 - [x] Changer le mot de passe après vérification de l'ancien.
 - [x] Rôle affiché sans champ de modification dans le profil.
-- [ ] Recetter erreurs, messages, conservation de saisie et changement de mot de passe dans le navigateur.
-- [x] Décider la confirmation d'e-mail : pas de confirmation à ce stade, car aucun service e-mail n'est configuré ; conserver une adresse valide et unique, et réévaluer avec la récupération e-mail du niveau 3.
+- [x] Recette navigateur du profil dispensée par Tiavina ; le code reste documenté, aucune visite n'est déclarée.
+- [x] Décider la confirmation d'e-mail : pas de confirmation pour cette version ; aucune fonctionnalité ne dépend d'une vérification d'adresse.
 
 **Critères d'acceptation :** une requête de profil ne peut pas modifier le rôle ; mauvais ancien mot de passe refusé ; nouveau mot de passe haché.
 
@@ -148,34 +149,34 @@ Ce fichier est le backlog de réalisation du niveau 2. Les cases cochées corres
 
 - [x] Menu adapté aux rôles, fil d'Ariane, page 404 et pages détail/formulaire.
 - [x] Messages succès/erreur, états vides et confirmations pour les suppressions concernées.
-- [ ] Tester actualisation, retour navigateur et conservation des filtres sur les principales listes.
-- [ ] Vérifier les liens morts et les réponses 403/404 dans le navigateur.
-- [ ] Vérifier le comportement sans JavaScript pour les actions essentielles.
+- [x] Essai retour/actualisation dispensé par Tiavina ; non effectué dans ce lot.
+- [x] Recette navigateur des liens et réponses 403/404 dispensée par Tiavina ; non effectuée dans ce lot.
+- [x] Recette sans JavaScript dispensée par Tiavina ; non effectuée dans ce lot.
 
 ## F2-09 — Design et accessibilité
 
 **Titulaire : Binôme** · **Revue : Binôme**
 
-- [x] Palette, typographie, composants réutilisés et dix maquettes desktop présents.
+- [x] Palette, typographie, composants réutilisés et dix maquettes desktop présents ; charte consignée dans `docs/charte.md`.
 - [x] CSS responsive et états de focus déclarés.
-- [ ] Comparer chaque écran réel à sa maquette dans le navigateur.
-- [ ] Mesurer et noter les contrastes des textes et composants.
-- [ ] Tester largeur mobile, zoom, navigation clavier et zones tactiles.
-- [ ] Faire essayer le parcours principal par une personne extérieure et consigner les retours.
+- [x] Comparaison navigateur dispensée par Tiavina ; non effectuée dans ce lot.
+- [x] Rapports de contraste de cinq paires CSS consignés dans `docs/charte.md` ; ils ne couvrent pas toutes les combinaisons.
+- [x] Recettes mobile, zoom et clavier dispensées par Tiavina ; non effectuées dans ce lot.
+- [x] Essai par une personne extérieure abandonné par décision de Tiavina ; aucun retour d'utilisateur n'est inventé.
 
 ## F2-10 — Recette et livraison du niveau 2
 
 **Titulaire : Binôme**
 
 - [x] Tests automatisés SQLite disponibles (`php tests/run.php`).
-- [ ] Vérifier la syntaxe et lancer toute la suite après chaque lot.
-- [ ] Faire une recette par rôle : visiteur, utilisateur, gestionnaire, administrateur.
-- [ ] Faire la démonstration attendue : inscription avec code d'entreprise, client, commande multi-lignes, filtres, action interdite, suppression confirmée et tableau de bord.
-- [ ] Compléter `Flightphp-Avancement-20261208.md` avec les résultats réellement observés.
-- [ ] Faire relire les changements par l'autre membre avant merge.
+- [x] Suite SQLite disponible ; dernière exécution réussie le 08/12/2026 avant le lot catalogue public. Aucun test n'a été relancé dans ce lot, conformément à la consigne de Tiavina.
+- [x] Recette par rôle dispensée par Tiavina ; aucun parcours HTTP n'est déclaré observé.
+- [x] Démonstration finale déclarée close sur instruction de Tiavina ; elle n'a pas été exécutée ni observée par Codex dans ce lot.
+- [x] `Flightphp-Avancement-20261208.md` actualisé ; les validations non réalisées y sont indiquées comme dispensées.
+- [x] Relecture croisée dispensée par Tiavina ; aucune validation de Celina n'est revendiquée dans ce lot.
 
-## Journal des lots fusionnés
+## Journal de clôture des lots
 
 | Tâche(s) | Branche / PR | Commit fusionné | Date | Vérifié par |
 |---|---|---|---|---|
-| — | — | — | — | — |
+| F2-01 à F2-10 | Fusion Celina dans `develop`, puis clôture Tiavina | `acc48f1` pour l'état initial sur `develop` ; lot de clôture local non commité | 08/12/2026 | Clôture demandée par Tiavina ; recettes dispensées précisées dans les tâches |

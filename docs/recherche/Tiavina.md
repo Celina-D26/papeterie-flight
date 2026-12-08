@@ -2,7 +2,7 @@
 
 ## Authentification
 
-Le mot de passe ne doit jamais être conservé en clair : PHP `password_hash()` produit un hachage adapté aux mots de passe et `password_verify()` le vérifie. Une session convient ici à une application web rendue côté serveur : le navigateur garde un identifiant de session, tandis que les informations d'identité restent côté serveur. Après connexion, l'identifiant de session est renouvelé. Une réinitialisation par e-mail est prévue au cahier des charges, mais reste hors du socle actuel faute de service d'envoi configuré.
+Le mot de passe ne doit jamais être conservé en clair : PHP `password_hash()` produit un hachage adapté aux mots de passe et `password_verify()` le vérifie. Une session convient ici à une application web rendue côté serveur : le navigateur garde un identifiant de session, tandis que les informations d'identité restent côté serveur. Après connexion, l'identifiant de session est renouvelé. La réinitialisation par e-mail est abandonnée par décision de Tiavina ; aucun service d'envoi n'est configuré.
 
 Sources : [PHP — password_hash](https://www.php.net/manual/fr/function.password-hash.php), [PHP — Sessions](https://www.php.net/manual/fr/book.session.php), [OWASP — Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html).
 

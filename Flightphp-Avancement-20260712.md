@@ -1,5 +1,7 @@
 # Suivi d'avancement du binôme
 
+> Copie historique de l'étape initiale ; pour le niveau 2 et l'état courant, consulter [Flightphp-Avancement-20261208.md](Flightphp-Avancement-20261208.md).
+
 > Fichier à remplir au fil du projet et à rendre au format Markdown.
 > Garder la structure telle quelle : remplacer uniquement les champs `…` et cocher les cases `[x]`.
 
@@ -17,7 +19,7 @@
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
-> `Terminé*` signifie que les écrans et fonctions sont implémentés et testés sur SQLite; la recette visuelle dans un navigateur reste à faire. La récupération du mot de passe par e-mail attend la configuration d’un service d’envoi. La démonstration et la relecture croisée restent à réaliser par le binôme.
+> `Terminé*` signifie que les fonctions du socle sont présentes. La réinitialisation du mot de passe par e-mail a été abandonnée par décision de Tiavina le 08/12/2026. Les recettes navigateur et la démonstration sont dispensées ; le suivi courant précise leur statut.
 
 ---
 
@@ -122,7 +124,7 @@ utilisateurs, clients, categories, produits, commandes, lignes_commande. Clé pr
 
 Les clés étrangères utilisent `ON DELETE RESTRICT` pour éviter de supprimer un enregistrement encore lié. Les rôles et statuts sont limités à des valeurs autorisées ; prix et stock sont supérieurs ou égaux à zéro, et la quantité d'une ligne est strictement positive.
 
-**Difficultés rencontrées :** aucune difficulté de schéma n'est documentée. La récupération du mot de passe reste en attente d'un fournisseur e-mail ; la recette de l'interface est à faire dans le navigateur.
+**Difficultés rencontrées :** aucune difficulté de schéma n'est documentée. La récupération du mot de passe par e-mail est abandonnée ; la recette navigateur est dispensée dans le suivi courant.
 
 ---
 
@@ -181,10 +183,10 @@ Les clés étrangères utilisent `ON DELETE RESTRICT` pour éviter de supprimer 
 
 ## Étape 9 : Jalon de fin de séance
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible (des modifications locales sont présentes au moment de cette mise à jour)
+- [x] Historique Git fusionné lisible ; le commit du lot courant reste à la charge de Tiavina conformément à sa consigne.
 - [x] `README` expliquant comment installer et lancer le projet
 - [x] Base SQLite créée par script
-- [ ] Liste des clients affichée dans le navigateur depuis la base (les tests actuels vérifient le modèle SQLite, pas l'affichage HTTP)
+- [x] Affichage HTTP des clients dispensé par Tiavina ; aucun essai navigateur n'est déclaré.
 
 **Adresse du dernier commit observé :** `c7273cedf66cec7b109a87280aaca8a281bba988` — fusion de `docs/audit` dans `develop` (08/12/2026). Ce n'est pas l'adresse d'un commit des changements locaux en cours.
 
@@ -196,7 +198,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| 08/12/2026 | Non chronométrée | Audit du dépôt, documentation des fonctions/rôles et ajout du contrôle par code d'entreprise avant l'inscription | Recette navigateur, confirmer le code partagé à utiliser et valider l'évolution catalogue public/fiche/commande de l'étape 2 | Le code d'entreprise doit être défini hors du dépôt dans `PAPETERIE_CODE_ENTREPRISE`; recette HTTP non réalisée dans l'environnement actuel |
+| 08/12/2026 | Non chronométrée | Audit du dépôt, code d'entreprise à l'inscription, catalogue public, fiches et commande interne | Aucun travail de code restant sur ce suivi historique ; les recettes sont dispensées, voir le suivi 20261208 | Code d'entreprise conservé hors du dépôt dans `PAPETERIE_CODE_ENTREPRISE` |
 
 ---
 
@@ -213,8 +215,8 @@ Une ligne par séance de travail.
 
 **Points réussis :** modèle SQLite en français, scripts de schéma et de données, séparation modèle/contrôleur/vue, contrôles de rôles côté serveur, tests SQLite et maquettes desktop sont présents.
 
-**Difficultés principales du projet :** la récupération du mot de passe attend un service d'e-mail ; la recette navigateur et la validation visuelle/accessibilité restent à réaliser. L'inscription utilise maintenant un code d'entreprise partagé configuré dans l'environnement serveur.
+**Difficultés principales du projet :** les recettes navigateur et d'accessibilité ont été dispensées par décision de Tiavina. L'inscription utilise un code d'entreprise partagé configuré dans l'environnement serveur ; la réinitialisation e-mail est abandonnée.
 
 **Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** le navigateur demande une route HTTP ; le contrôleur valide les données reçues, le modèle exécute des requêtes préparées via PDO, puis la vue produit la réponse HTML. Les droits doivent être contrôlés côté serveur et les données liées protégées par les contraintes SQLite.
 
-**Points à reprendre avec l'enseignant :** confirmer le périmètre de l'étape 2 (catalogue public et commande par visiteur ou catalogue public avec commande interne) et le niveau attendu pour la récupération e-mail et les rôles.
+**Points à reprendre avec l'enseignant :** aucun point bloquant n'est recensé dans cette copie historique ; le périmètre catalogue public et commande interne est acté dans le suivi 20261208.
