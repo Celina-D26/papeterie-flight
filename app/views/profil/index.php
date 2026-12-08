@@ -18,17 +18,17 @@ require __DIR__ . '/../partials/entete.php';
     <section class="carte">
         <h2>Informations personnelles</h2>
         <?php if (isset($erreurs['infos'])): ?>
-            <p class="alerte alerte-erreur" role="alert">✕ <?= e($erreurs['infos']) ?></p>
+            <p class="alerte alerte-erreur" id="erreur-infos" role="alert" tabindex="-1" data-focus-erreur>✕ <?= e($erreurs['infos']) ?></p>
         <?php endif; ?>
         <form method="post" action="/profil">
             <input type="hidden" name="_csrf" value="<?= e(jeton_csrf()) ?>">
             <div class="champ">
                 <label for="nom">Nom</label>
-                <input type="text" id="nom" name="nom" value="<?= e($nom) ?>" maxlength="200" required>
+                <input type="text" id="nom" name="nom" value="<?= e($nom) ?>" maxlength="200" required <?= isset($erreurs['infos']) ? 'aria-invalid="true" aria-describedby="erreur-infos"' : '' ?>>
             </div>
             <div class="champ">
                 <label for="email">Adresse e-mail</label>
-                <input type="email" id="email" name="email" value="<?= e($email) ?>" required>
+                <input type="email" id="email" name="email" value="<?= e($email) ?>" required <?= isset($erreurs['infos']) ? 'aria-invalid="true" aria-describedby="erreur-infos"' : '' ?>>
             </div>
             <div class="champ">
                 <label for="role">Rôle</label>
@@ -43,7 +43,7 @@ require __DIR__ . '/../partials/entete.php';
         <h2>Changer le mot de passe</h2>
         <p class="discret">Utilisez au moins 8 caractères, avec une lettre et un chiffre.</p>
         <?php if (isset($erreurs['motdepasse'])): ?>
-            <p class="alerte alerte-erreur" role="alert">✕ <?= e($erreurs['motdepasse']) ?></p>
+            <p class="alerte alerte-erreur" role="alert" tabindex="-1" data-focus-erreur>✕ <?= e($erreurs['motdepasse']) ?></p>
         <?php endif; ?>
         <form method="post" action="/profil/mot-de-passe">
             <input type="hidden" name="_csrf" value="<?= e(jeton_csrf()) ?>">

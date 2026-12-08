@@ -71,6 +71,9 @@ class CommandeController
     public function store()
     {
         exiger_csrf();
+        if (!consommer_jeton_unique('creation_commande', $_POST['_jeton_unique'] ?? null)) {
+            Flight::halt(409, 'Ce formulaire a déjà été envoyé ou a expiré. Recharge la page avant de réessayer.');
+        }
 
         $clientId = (int) ($_POST['client_id'] ?? 0);
         $produits = $_POST['produit_id'] ?? [];
@@ -145,6 +148,7 @@ class CommandeController
             'produits' => $this->commandes->produitsDisponibles(),
             'erreur' => $erreur,
             'ancien' => $ancien,
+            'jetonUnique' => nouveau_jeton_unique('creation_commande'),
         ]);
     }
 }
