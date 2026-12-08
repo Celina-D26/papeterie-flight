@@ -79,4 +79,4 @@ git log --oneline --graph --decorate -12
 git diff --check
 ```
 
-Ne jamais committer `vendor/`, `database/*.sqlite`, secrets ou les fichiers locaux ignorés. Garder les changements ciblés; éviter de reformater un fichier partagé entier.
+Ne jamais committer `vendor/`, secrets ou les fichiers locaux ignorés. Garder les changements ciblés; éviter de reformater un fichier partagé entier.

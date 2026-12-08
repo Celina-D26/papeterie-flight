@@ -15,7 +15,7 @@ Ouvrir ensuite [http://localhost:8080](http://localhost:8080). Si le port 8080 e
 
 Avec XAMPP/Apache, placer le projet sous `htdocs`, vérifier que `mod_rewrite` est activé et autoriser les fichiers `.htaccess`. Le fichier `public/.htaccess` redirige les URL Flight comme `/clients` vers le point d’entrée.
 
-Au démarrage, `database/schema.sql` crée les tables si elles n’existent pas. `database/seed.sql` (clients, produits et commandes de démonstration) n’est ajouté que si la base est vide. La base locale `database/papeterie.sqlite` est créée automatiquement et ne doit pas être committée. Pour repartir de zéro, supprimer ce fichier.
+Au démarrage, `database/schema.sql` crée les tables si elles n’existent pas. `database/seed.sql` (clients, produits et commandes de démonstration) n’est ajouté que si la base est vide. La base `database/papeterie.sqlite` est créée automatiquement. Elle est **committée** pour que le binôme partage les mêmes comptes et données : après chaque séance, committer ce fichier et faire `git pull` avant de lancer le serveur. Ne pas modifier la base en même temps que le binôme (un fichier binaire ne se fusionne pas : en cas de conflit, garder une version). Pour repartir de zéro, supprimer ce fichier.
 
 Comptes locaux de démonstration (mot de passe `PapeterieDemo!2026`) :
 
@@ -71,4 +71,4 @@ Les scénarios de recette de l’interface sont décrits dans `docs/recherche-ce
 
 ## Travail en binôme
 
-`main` reste stable. Partir de `develop`, utiliser une branche par fonctionnalité, faire de petits commits (`ajout: ...`, `correction: ...`) et faire relire les changements par l’autre membre avant fusion. Ne pas committer `vendor/` ni la base SQLite locale.
+`main` reste stable. Partir de `develop`, utiliser une branche par fonctionnalité, faire de petits commits (`ajout: ...`, `correction: ...`) et faire relire les changements par l’autre membre avant fusion. Ne pas committer `vendor/`. La base `database/papeterie.sqlite` est committée (voir plus haut).
