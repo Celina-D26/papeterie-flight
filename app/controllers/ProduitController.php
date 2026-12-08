@@ -49,6 +49,22 @@ class ProduitController
         ]);
     }
 
+    // Fiche d'un produit. Un identifiant inexistant donne une vraie 404.
+    public function show($id)
+    {
+        $produit = $this->produits->trouverAvecCategorie($id);
+        if (!$produit) {
+            repondre_404('Ce produit est introuvable.');
+            return;
+        }
+
+        Flight::render('produits/show.php', [
+            'titre' => $produit['nom'],
+            'produit' => $produit,
+            'message' => lire_message(),
+        ]);
+    }
+
     public function create()
     {
         $this->afficherFormulaire('Nouveau produit', [], []);

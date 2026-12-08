@@ -83,6 +83,19 @@ class Produit
         return $requete->fetch() ?: null;
     }
 
+    // Un produit actif avec le nom de sa catégorie (pour la fiche produit).
+    public function trouverAvecCategorie($id)
+    {
+        $requete = $this->pdo->prepare(
+            'SELECT p.id, p.nom, p.prix, p.stock, c.nom AS categorie
+             FROM produits p
+             JOIN categories c ON c.id = p.categorie_id
+             WHERE p.id = :id AND p.supprime_le IS NULL'
+        );
+        $requete->execute(['id' => $id]);
+        return $requete->fetch() ?: null;
+    }
+
     // Retourne une page de produits : ['elements' => [...], 'total' => nombre].
     public function page($page, $taillePage, $recherche, $categorieId, $filtreStock, $tri, $sens)
     {

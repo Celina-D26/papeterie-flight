@@ -46,6 +46,7 @@ Comptes locaux de démonstration (mot de passe `PapeterieDemo!2026`) :
 | `/clients` | Recherche, filtre d’activité, tri et pagination |
 | `/clients/nouveau`, `/clients/{id}`, `/clients/{id}/modifier` | Créer, consulter et modifier une fiche client |
 | `/produits` | Recherche, catégorie, filtre de stock, tri et pagination |
+| `/produits/{id}` | Fiche d'un produit (employés), avec lien « Commander ce produit » |
 | `/produits/nouveau`, `/produits/{id}/modifier` | Gestion du catalogue par le gestionnaire |
 | `/categories` | Gestion des catégories par le gestionnaire |
 | `/commandes` | Recherche, filtres, pagination et suivi des statuts |

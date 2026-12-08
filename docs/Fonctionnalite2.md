@@ -32,9 +32,9 @@ Ce fichier est le backlog de réalisation du niveau 2. Les cases cochées corres
 - [x] Création et modification d'un produit avec validation serveur.
 - [x] Création, renommage et suppression contrôlée des catégories.
 - [x] Écriture du catalogue réservée au gestionnaire ; lecture réservée aux rôles employés.
-- [ ] Ajouter une fiche produit dédiée avec route `/produits/{id}` et réponse 404 pour un identifiant inexistant.
-- [ ] Ajouter depuis la liste un lien explicite vers la fiche produit.
-- [ ] Ajouter depuis la fiche un lien/action vers le parcours de commande, après validation de F2-00.
+- [x] Ajouter une fiche produit dédiée avec route `/produits/{id}` et réponse 404 pour un identifiant inexistant.
+- [x] Ajouter depuis la liste un lien explicite vers la fiche produit (le nom du produit est un lien).
+- [x] Ajouter depuis la fiche un lien/action vers le parcours de commande, après validation de F2-00 (bouton « Commander ce produit » vers `/commandes/nouvelle?produit={id}` : parcours employé connecté ; à revoir si F2-00 décide qu'un client final commande directement).
 - [ ] Vérifier la fiche, les droits et les états vide/erreur dans le navigateur.
 
 **Critères d'acceptation :** un rôle autorisé peut ouvrir une fiche existante ; un identifiant inexistant donne une vraie 404 ; chaque lien mène au bon produit et les rôles non autorisés sont refusés côté serveur.

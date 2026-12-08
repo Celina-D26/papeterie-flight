@@ -59,7 +59,13 @@ class CommandeController
 
     public function create()
     {
-        $this->afficherFormulaire(null, []);
+        // Venant d'une fiche produit (?produit=12) : ce produit est choisi sur la première ligne.
+        $ancien = [];
+        $produitId = (int) ($_GET['produit'] ?? 0);
+        if ($produitId > 0) {
+            $ancien = ['produit_id' => [$produitId], 'quantite' => [1]];
+        }
+        $this->afficherFormulaire(null, $ancien);
     }
 
     public function store()
