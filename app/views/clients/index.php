@@ -20,7 +20,7 @@ $filtres = ['q' => $q, 'activite' => $activite, 'tri' => $tri, 'sens' => $sens];
 
 <form class="filtres" method="get" action="/clients">
     <label for="q" class="cache">Rechercher</label>
-    <input type="search" id="q" name="q" value="<?= e($q) ?>" placeholder="Rechercher un nom, un e-mail…">
+    <input type="search" id="q" name="q" data-recherche-auto value="<?= e($q) ?>" placeholder="Rechercher un nom, un e-mail…">
 
     <label for="activite" class="cache">Activité</label>
     <select id="activite" name="activite">

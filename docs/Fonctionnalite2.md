@@ -63,8 +63,8 @@ Ce fichier est le backlog de réalisation du niveau 2. Les cases cochées corres
 - [x] Tri, recherche, filtres et pagination côté serveur sur clients, produits et commandes.
 - [x] Paramètres de liste transmis par l'URL et conservés par la pagination.
 - [x] État vide avec indication lorsque la liste filtrée ne contient aucun résultat.
-- [ ] Ajouter un délai avant l'envoi automatique de la recherche textuelle ; garder la soumission accessible sans JavaScript.
-- [ ] Vérifier que le tri s'applique à l'ensemble filtré avant pagination.
+- [x] Ajouter un délai avant l'envoi automatique de la recherche textuelle ; garder la soumission accessible sans JavaScript.
+- [x] Vérifier que le tri s'applique à l'ensemble filtré avant pagination.
 - [ ] Vérifier filtres combinés, URL partageable et retour depuis une fiche.
 - [ ] Documenter un essai sur un volume de données choisi et mesuré par le binôme.
 

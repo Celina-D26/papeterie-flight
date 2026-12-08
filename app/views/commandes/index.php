@@ -18,7 +18,7 @@ $filtres = ['q' => $q, 'periode' => $periode, 'statut' => $statut, 'client' => $
 
 <form class="filtres" method="get" action="/commandes">
     <label for="q" class="cache">Rechercher</label>
-    <input type="search" id="q" name="q" value="<?= e($q) ?>" placeholder="Référence ou client…">
+    <input type="search" id="q" name="q" data-recherche-auto value="<?= e($q) ?>" placeholder="Référence ou client…">
 
     <label for="periode" class="cache">Période</label>
     <select id="periode" name="periode">

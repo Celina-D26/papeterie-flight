@@ -137,6 +137,26 @@ verifier($commandes->page(1, 6, '', 'en_cours', 0, '')['total'] === 5, 'filtre p
 verifier($commandes->page(1, 6, 'Soa', '', 0, '')['total'] === 4, 'recherche par nom de client');
 verifier($commandes->page(1, 6, '', '', 0, date('Y-m-d', strtotime('-7 days')))['total'] > 0, 'filtre par période');
 verifier($commandes->page(1, 6, '', '', 0, '', 2)['total'] === 8 && $commandes->trouver($idCommande, 2) === null, 'un utilisateur ne voit que ses commandes');
+
+// Le tri porte sur tout l'ensemble filtré, puis seulement ensuite on découpe en pages.
+$tousProduits = $produits->page(1, 100, '', 0, '', 'prix', 'ASC')['elements'];
+$parPages = [];
+for ($numero = 1; $numero <= 3; $numero++) {
+    $parPages = array_merge($parPages, $produits->page($numero, 4, '', 0, '', 'prix', 'ASC')['elements']);
+}
+verifier(array_column($parPages, 'id') === array_column($tousProduits, 'id'), 'produits : pages mises bout à bout = liste complète triée');
+$tousCommandes = $commandes->page(1, 100, '', '', 0, '')['elements'];
+$parPages = [];
+for ($numero = 1; $numero <= 4; $numero++) {
+    $parPages = array_merge($parPages, $commandes->page($numero, 5, '', '', 0, '')['elements']);
+}
+verifier(array_column($parPages, 'id') === array_column($tousCommandes, 'id'), 'commandes : pages mises bout à bout = liste complète');
+
+// Filtres combinés : même résultat si on refait la même requête (URL partageable).
+$combine1 = $produits->page(1, 6, 'a', 2, '', 'prix', 'DESC');
+$combine2 = $produits->page(1, 6, 'a', 2, '', 'prix', 'DESC');
+verifier($combine1 === $combine2 && $combine1['total'] <= $produits->page(1, 6, '', 2, '', 'nom', 'ASC')['total'], 'recherche + catégorie combinées : résultat stable et restreint');
+verifier($commandes->page(1, 6, 'Soa', 'en_cours', 0, '')['total'] <= $commandes->page(1, 6, 'Soa', '', 0, '')['total'], 'recherche + statut combinés');
 verifier(count($commandes->parJour(42)) === 6 && count($commandes->parJour(28)) === 4, 'données du graphique');
 
 verifier($commandes->changerStatut($idCommande, 'annulee') && $produits->trouver($idStylo)['stock'] == $avant, 'annuler une commande remet le stock');

@@ -31,6 +31,28 @@ document.querySelectorAll('[data-envoi-auto]').forEach(function (liste) {
     });
 });
 
+// 4 bis. Recherche textuelle : envoie le formulaire 500 ms après la dernière frappe
+// (et non à chaque lettre). Sans JavaScript, le bouton de recherche ou Entrée fonctionne.
+document.querySelectorAll('[data-recherche-auto]').forEach(function (champ) {
+    var minuteur = null;
+    var derniereValeur = champ.value;
+    // Après le rechargement, on redonne le focus au champ, curseur à la fin.
+    if (sessionStorage.getItem('focus-recherche') === champ.id) {
+        sessionStorage.removeItem('focus-recherche');
+        champ.focus();
+        champ.setSelectionRange(champ.value.length, champ.value.length);
+    }
+    champ.addEventListener('input', function () {
+        clearTimeout(minuteur);
+        minuteur = setTimeout(function () {
+            if (champ.value !== derniereValeur) {
+                sessionStorage.setItem('focus-recherche', champ.id);
+                champ.form.submit();
+            }
+        }, 500);
+    });
+});
+
 // 5. Formulaire de commande : ajoute une ligne "produit + quantité".
 var boutonAjout = document.getElementById('ajouter-ligne');
 if (boutonAjout) {

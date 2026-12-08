@@ -31,7 +31,7 @@ $filtres = ['q' => $q, 'categorie' => $categorie, 'stock' => $stock, 'tri' => $t
 
 <form class="filtres" method="get" action="/produits">
     <label for="q" class="cache">Rechercher</label>
-    <input type="search" id="q" name="q" value="<?= e($q) ?>" placeholder="Rechercher un produit…">
+    <input type="search" id="q" name="q" data-recherche-auto value="<?= e($q) ?>" placeholder="Rechercher un produit…">
 
     <label for="categorie" class="cache">Catégorie</label>
     <select id="categorie" name="categorie">
