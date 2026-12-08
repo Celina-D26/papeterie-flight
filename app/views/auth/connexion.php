@@ -28,10 +28,7 @@
         $aide = null;
         require __DIR__ . '/../partials/champ_mot_de_passe.php';
         ?>
-        <p class="aide aide-lien">
-            <a href="/mot-de-passe-oublie">Mot de passe oublié ?</a>
-            <strong>Bientôt disponible</strong>
-        </p>
+        <p class="aide">La réinitialisation du mot de passe par e-mail n’est pas proposée dans cette version.</p>
 
         <button type="submit" class="bouton bouton-large" data-attente="Connexion…">Se connecter</button>
     </form>

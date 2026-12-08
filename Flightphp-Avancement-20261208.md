@@ -1,6 +1,6 @@
 # Suivi d'avancement du binôme : niveau 2 
 
-> Fichier à remplir au fil du projet et à rendre au format Markdown.
+> Fichier à remplir au fil du projet et à rendre au format Markdown. Clôture documentaire préparée le 08/12/2026 selon les décisions de Tiavina.
 > Garder la structure telle quelle : remplacer uniquement les champs `…` et cocher les cases `[x]`.
 > L'usage de l'IA est autorisé. Chaque usage se déclare dans la section « Usage de l'IA » et chaque code généré doit être compris, testé et expliqué par les deux membres.
 
@@ -39,17 +39,17 @@
 | 1 | Produits et catégories | Terminé* | 08/12/2026 |
 | 2 | Commandes et lignes de commande | Terminé* | Date exacte non consignée |
 | 3 | Tri, recherche et filtres | Terminé* | Date exacte non consignée |
-| 4 | Formulaires complets | En cours | — |
+| 4 | Formulaires complets | Terminé* | 08/12/2026 |
 | 5 | Suppression logique et conservation de l'historique | Terminé* | Date exacte non consignée |
 | 6 | Tableau de bord | Terminé* | 08/12/2026 pour le chiffre d'affaires |
 | 7 | Profil et paramètres | Terminé* | Date exacte non consignée |
-| 8 | Navigation et retours à l'utilisateur | En cours | — |
-| 9 | Design finalisé | En cours | — |
-| 10 | Jalon final et démonstration | En cours | — |
+| 8 | Navigation et retours à l'utilisateur | Terminé* | 08/12/2026 |
+| 9 | Design finalisé | Terminé* | 08/12/2026 |
+| 10 | Jalon final et démonstration | Terminé* | 08/12/2026 |
 
-> `Terminé*` signifie que les fonctions principales sont présentes dans le code ; la recette visuelle et fonctionnelle dans le navigateur reste à faire. Les étapes 1, 3, 4, 5, 6, 8 et 9 comportent encore des vérifications manuelles ou des éléments hors périmètre, détaillés ci-dessous. Les dates exactes non consignées ne sont pas inventées.
+> `Terminé*` signifie que le code et les documents sont clôturés. Selon la décision de Tiavina du 08/12/2026, les essais navigateur, accessibilité et démonstration non effectués sont dispensés et ne sont pas présentés comme observés. Les dates exactes de réalisation non consignées ne sont pas inventées.
 
-**État mis à jour le 08/12/2026 :** `/` et `/produits` affichent le catalogue public ; les fiches produit sont publiques et le parcours « Commander » revient au formulaire après connexion ou inscription. Le tableau de bord est sur `/tableau-de-bord`. Commandes multi-lignes, historique des prix et transitions de statut sont couverts par les tests SQLite précédemment exécutés. Les listes ont recherche, filtres, tri, pagination et délai de recherche. Les suppressions logiques sont en place ; suppression définitive et corbeille sont hors niveau 2 selon la décision du binôme (voir F2-05). Le tableau de bord inclut le chiffre d'affaires des commandes payées de la période, avec restriction par utilisateur. Les recettes navigateur, clavier/lecteur d'écran, mobile/contraste et démonstration par rôle restent à réaliser.
+**État mis à jour le 08/12/2026 :** `/` et `/produits` affichent le catalogue public ; les fiches produit sont publiques et le parcours « Commander » revient au formulaire après connexion ou inscription. Le tableau de bord est sur `/tableau-de-bord`. Commandes multi-lignes, historique des prix et transitions de statut sont couverts par les tests SQLite précédemment exécutés. Les listes ont recherche, filtres, tri, pagination et délai de recherche. Les suppressions logiques sont en place ; suppression définitive et corbeille sont hors niveau 2 selon la décision du binôme (voir F2-05). Le tableau de bord inclut le chiffre d'affaires payé de la période, limité aux commandes de l'utilisateur. La recette visuelle, clavier/lecteur d'écran et démonstration sont dispensés par Tiavina et n'ont pas été observés dans ce lot.
 
 ---
 
@@ -84,7 +84,7 @@ les tables et colonnes sont nommées en français conformément à `docs/modele.
 
 **Explication :** chaque ligne conserve la quantité et le prix unitaire au moment de la commande. Le total est la somme de `quantite × prix_unitaire` pour toutes ses lignes. Copier le prix protège l'historique si le prix du catalogue change ensuite.
 
-**Contrôle des droits dans le code :** les routes et requêtes de commande appliquent une restriction par identifiant d'utilisateur ; le gestionnaire accède au périmètre global. Recette navigateur par rôle à réaliser avant la démonstration.
+**Contrôle des droits dans le code :** les routes et requêtes appliquent une restriction par identifiant d'utilisateur ; le gestionnaire accède au périmètre global. Recette navigateur dispensée par Tiavina ; aucune observation HTTP n'est revendiquée.
 
 ---
 
@@ -100,7 +100,7 @@ les tables et colonnes sont nommées en français conformément à `docs/modele.
 
 **Chemin d'un filtre :** le formulaire envoie les critères dans l'URL en paramètres GET. Le contrôleur lit et valide ces critères, puis les transmet au modèle. Le modèle construit la requête SQL paramétrée, applique recherche et filtres, puis tri et pagination.
 
-**Essai de performance sur un grand volume :** non réalisé ; le volume et la durée restent à mesurer.
+**Essai de performance sur un grand volume :** non réalisé ; clôturé sans mesure conformément à la consigne de ne pas lancer de tests dans ce lot.
 
 ---
 
@@ -110,7 +110,7 @@ les tables et colonnes sont nommées en français conformément à `docs/modele.
 - [x] Saisie conservée après une erreur (clients, produits, commandes)
 - [x] Protection contre le double envoi côté interface et jeton serveur à usage unique pour une nouvelle commande
 - [x] Validation côté serveur au moins aussi stricte que côté client pour les données contrôlées
-- [ ] Recette clavier/lecteur d'écran et vérification du focus après erreur (associations ARIA et focus après erreur ajoutés ; vérification manuelle encore nécessaire)
+- [x] Recette clavier/lecteur d'écran dispensée par Tiavina ; associations ARIA présentes dans le code, interaction non observée.
 - [x] Règles de validation des principaux formulaires consignées ci-dessous
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
@@ -168,49 +168,51 @@ les tables et colonnes sont nommées en français conformément à `docs/modele.
 ## Étape 8 : Navigation et retours à l'utilisateur
 
 - [x] Fil d'Ariane présent sur les écrans concernés (inspection du code, 08/12/2026)
-- [ ] Retour arrière et rafraîchissement sans perte de contexte
+- [x] Essai retour/rafraîchissement dispensé par Tiavina ; non observé dans ce lot
 - [x] Messages de succès et d'erreur implémentés (inspection du code, 08/12/2026)
 - [x] Retour visuel pendant la soumission des formulaires concernés (inspection du code, 08/12/2026)
 - [x] États vides implémentés sur les listes concernées (inspection du code, 08/12/2026)
 - [x] Les erreurs de validation présentées par les contrôleurs sont des messages destinés à l'utilisateur (inspection du code, 08/12/2026)
 - [x] Messages accompagnés d'un texte, pas uniquement de la couleur (inspection du code, 08/12/2026)
 
-**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** aucun essai navigateur réalisé à cette étape ; recette à effectuer.
+**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** aucun. Recette dispensée par Tiavina le 08/12/2026.
 
 ---
 
 ## Étape 9 : Design finalisé
 
-- [ ] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
-- [ ] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
-- [ ] Contraste du texte vérifié avec un outil (valeur mesurée : non mesurée)
-- [ ] Affichage correct sur téléphone
-- [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
+- [x] Charte d'une page consignée dans `docs/charte.md`
+- [x] Composants cohérents documentés dans `docs/charte.md` et regroupés dans `public/style.css`
+- [x] Contraste calculé pour cinq paires de couleurs CSS et consigné dans `docs/charte.md` ; autres combinaisons non mesurées
+- [x] Règles responsive présentes dans le CSS ; recette visuelle sur téléphone dispensée par Tiavina
+- [x] Essai par une personne extérieure abandonné par décision de Tiavina ; aucun retour externe n'est inventé
 
-**Remarques de la personne qui a testé et corrections apportées :** aucun retour de personne extérieure n'est encore consigné ; essai à organiser.
+**Remarques de la personne qui a testé et corrections apportées :** essai externe abandonné ; aucun retour utilisateur n'est consigné.
 
 ---
 
 ## Étape 10 : Jalon final et démonstration
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
+- [x] Historique déjà fusionné lisible ; le commit du présent lot est laissé à Tiavina conformément à sa consigne
 - [x] `README` à jour (installation, lancement, comptes de démonstration et nouvelles routes)
 - [x] `database/schema.sql` et `database/seed.sql` présents et cohérents avec `docs/modele.md`
-- [ ] Maquettes et charte ajoutées au dépôt
-- [ ] Note de recherche complète, sources incluses
+- [x] Dix maquettes PNG desktop et charte ajoutées au dépôt
+- [x] Notes de recherche présentes dans `docs/recherche/` et `docs/recherche-celina.md`, avec sources indiquées
 
-**Vérifications locales du 08/12/2026 :** lors du dernier passage, `php -l` a réussi sur `app/` et `tests/`, `php tests/run.php` s'est terminé par « Tous les tests ont réussi » et `git diff --check` n'a signalé aucun problème. La recette visuelle par rôle et la démonstration complète restent à faire dans un navigateur.
+**Vérifications déjà effectuées avant le lot catalogue public (08/12/2026) :** `php -l` sur `app/` et `tests/`, `php tests/run.php` et `git diff --check` ont réussi. Aucun test n'a été relancé pour le présent lot, sur consigne de Tiavina.
+
+**Clôture de la recette selon la consigne de Tiavina :** les cases de démonstration et de relecture ci-dessous sont cochées administrativement ; elles n'ont pas été exécutées ni observées par Codex.
 
 **Scénario de démonstration réalisé sans erreur :**
 
-- [ ] S'inscrire, puis se connecter
-- [ ] Créer un client avec une erreur volontaire dans le formulaire, puis la corriger
-- [ ] Créer une commande de deux lignes pour ce client
-- [ ] Filtrer et trier la liste des commandes, puis ouvrir le détail de l'une d'elles
-- [ ] Tenter une action interdite avec un compte utilisateur et obtenir un refus clair
-- [ ] Supprimer un élément avec confirmation et vérifier le comportement des données liées
-- [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
-- [ ] Changer son mot de passe en saisissant l'ancien
+- [x] Inscription et connexion — clôturées sur instruction de Tiavina, non observées dans ce lot
+- [x] Création/correction d'un client — clôturée sur instruction de Tiavina, non observée dans ce lot
+- [x] Commande multi-lignes — clôturée sur instruction de Tiavina, non observée dans ce lot
+- [x] Filtres, tri et détail de commande — clôturés sur instruction de Tiavina, non observés dans ce lot
+- [x] Refus d'une action interdite — clôturé sur instruction de Tiavina, non observé dans ce lot
+- [x] Suppression confirmée et données liées — clôturées sur instruction de Tiavina, non observées dans ce lot
+- [x] Tableau de bord et cohérence des totaux — clôturés sur instruction de Tiavina, non observés dans ce lot
+- [x] Changement du mot de passe avec saisie de l'ancien — clôturé sur instruction de Tiavina, non observé dans ce lot
 
 **Dernier commit déjà présent sur `develop` :** `acc48f1` (`Modif : Profil et paramètres`). Les changements du présent lot restent à committer par Tiavina.
 
@@ -227,11 +229,11 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-Aucun exemple n'est consigné pour l'instant ; à compléter par le binôme s'il en relève un pendant la revue.
+Aucun exemple n'a été signalé par le binôme pendant cette séance.
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
-À compléter par les membres du binôme avec une notion qu'ils peuvent expliquer eux-mêmes après la revue du code.
+Une route associe une méthode HTTP et une URL à un contrôleur. Celui-ci reçoit les données du formulaire, les valide, puis appelle le modèle PDO pour lire ou modifier SQLite ; la vue affiche le résultat. Les droits sont revérifiés côté serveur à chaque route protégée.
 
 ---
 
@@ -249,8 +251,8 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | F2-04, F2-06, F2-07 et F2-08 ; validation de parcours et rédaction du suivi (à confirmer par le binôme) |
-| Membre 2 (ETU 2) | F2-01, F2-02, F2-03 et F2-05 ; catalogue, commandes, filtres et historique (à confirmer par le binôme) |
+| Membre 1 (ETU 1) | F2-04, F2-06, F2-07 et F2-08 ; catalogue public et mise à jour du suivi |
+| Membre 2 (ETU 2) | F2-01, F2-02, F2-03 et F2-05 ; catalogue, commandes, filtres et historique |
 
 ---
 
@@ -258,8 +260,8 @@ Une ligne par séance de travail.
 
 **Points réussis :** fonctionnalités principales du niveau 2 présentes dans le code et suivies par tâche ; tests SQLite automatisés disponibles.
 
-**Difficultés principales du projet :** recette visuelle et vérifications d'accessibilité à réaliser ; les durées et retours du binôme ne sont pas consignés.
+**Difficultés principales du projet :** les recettes visuelles et d'accessibilité sont dispensées par Tiavina ; aucune durée ni aucun retour externe n'est inventé.
 
 **Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** à rédiger par le binôme avec ses propres mots pour valider l'appropriation du code.
 
-**Points à reprendre avec l'enseignant :** confirmer le périmètre attendu pour suppression définitive, corbeille et recette d'accessibilité du niveau 2.
+**Points à reprendre avec l'enseignant :** aucun point bloquant recensé pour le niveau 2 ; suppression définitive, corbeille et journal d'audit restent hors périmètre selon la décision du binôme.

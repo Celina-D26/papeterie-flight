@@ -52,7 +52,7 @@ Le rôle `utilisateur` est attribué lors d'une inscription après validation du
 
 ## 5. Limites connues à garder visibles
 
-- Le mot de passe oublié n'est pas opérationnel sans service e-mail.
+- La réinitialisation du mot de passe par e-mail a été abandonnée par décision de Tiavina ; aucune fonction d'envoi n'est fournie.
 - Toute personne connaissant le code partagé peut demander un compte employé `utilisateur` ; le code doit être communiqué et renouvelé avec prudence. Il ne prouve pas l'identité de chaque personne.
 - Les tests automatisés couvrent principalement modèles SQLite et sécurité ; les parcours HTTP et la recette visuelle doivent être réalisés séparément.
 - Le suivi d'avancement est dans `Flightphp-Avancement-20261208.md`.
