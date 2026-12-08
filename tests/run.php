@@ -232,4 +232,9 @@ verifier(verifier_csrf(), 'jeton CSRF valide accepté');
 $_POST = ['_csrf' => 'faux'];
 verifier(!verifier_csrf(), 'jeton CSRF invalide refusé');
 
+$jetonUnique = nouveau_jeton_unique('test_commande');
+verifier(consommer_jeton_unique('test_commande', $jetonUnique), 'jeton unique valide consommé une fois');
+verifier(!consommer_jeton_unique('test_commande', $jetonUnique), 'soumission répétée avec le même jeton refusée');
+verifier(!consommer_jeton_unique('autre_usage', $jetonUnique), 'jeton unique lié à son usage');
+
 echo "Tous les tests ont réussi.\n";
