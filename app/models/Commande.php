@@ -248,27 +248,35 @@ class Commande
             return false;
         }
 
-        $requete = $this->pdo->prepare('SELECT statut FROM commandes WHERE id = :id');
-        $requete->execute(['id' => $id]);
-        if ($requete->fetchColumn() !== 'en_cours') {
-            return false;
-        }
-
         $this->pdo->beginTransaction();
 
-        if ($nouveauStatut === 'annulee') {
-            $requete = $this->pdo->prepare('SELECT produit_id, quantite FROM lignes_commande WHERE commande_id = :id');
-            $requete->execute(['id' => $id]);
-            foreach ($requete->fetchAll() as $ligne) {
-                $remise = $this->pdo->prepare('UPDATE produits SET stock = stock + :quantite WHERE id = :produit');
-                $remise->execute(['quantite' => $ligne['quantite'], 'produit' => $ligne['produit_id']]);
+        try {
+            // Premier ordre de la transaction : il prend le verrou d'écriture.
+            // Il ne change que les commandes encore "en_cours" : une seule
+            // requête peut donc gagner, les autres voient 0 ligne modifiée.
+            $requete = $this->pdo->prepare("UPDATE commandes SET statut = :statut WHERE id = :id AND statut = 'en_cours'");
+            $requete->execute(['statut' => $nouveauStatut, 'id' => $id]);
+            if ($requete->rowCount() !== 1) {
+                $this->pdo->rollBack();
+                return false;
             }
+
+            if ($nouveauStatut === 'annulee') {
+                $requete = $this->pdo->prepare('SELECT produit_id, quantite FROM lignes_commande WHERE commande_id = :id');
+                $requete->execute(['id' => $id]);
+                foreach ($requete->fetchAll() as $ligne) {
+                    $remise = $this->pdo->prepare('UPDATE produits SET stock = stock + :quantite WHERE id = :produit');
+                    $remise->execute(['quantite' => $ligne['quantite'], 'produit' => $ligne['produit_id']]);
+                }
+            }
+
+            $this->pdo->commit();
+            return true;
+        } catch (Exception $erreur) {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+            throw $erreur;
         }
-
-        $requete = $this->pdo->prepare('UPDATE commandes SET statut = :statut WHERE id = :id');
-        $requete->execute(['statut' => $nouveauStatut, 'id' => $id]);
-
-        $this->pdo->commit();
-        return true;
     }
 }

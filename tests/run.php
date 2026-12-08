@@ -143,6 +143,39 @@ verifier($commandes->changerStatut($idCommande, 'annulee') && $produits->trouver
 verifier(!$commandes->changerStatut($idCommande, 'payee'), 'une commande annulée ne peut plus être payée');
 verifier($commandes->changerStatut(9, 'payee'), 'une commande en cours peut être payée');
 
+// Transition répétée / concurrente : deux connexions sur la même base fichier
+// tentent d'annuler la même commande. Le stock ne doit remonter qu'une fois.
+$fichierTest = tempnam(sys_get_temp_dir(), 'papeterie_test_');
+$pdoA = connexion_base($fichierTest);
+initialiser_base($pdoA);
+$pdoB = connexion_base($fichierTest);
+$commandesA = new Commande($pdoA);
+$commandesB = new Commande($pdoB);
+$stockInitial = $pdoA->query('SELECT stock FROM produits WHERE id = 1')->fetchColumn();
+$idDouble = $commandesA->creer(1, 1, [['produit_id' => 1, 'quantite' => 3]]);
+$stockApres = $pdoA->query('SELECT stock FROM produits WHERE id = 1')->fetchColumn();
+
+// B ouvre sa transition pendant que A est encore au milieu de la sienne.
+$pdoA->beginTransaction();
+$pdoA->exec("UPDATE commandes SET statut = 'annulee' WHERE id = $idDouble AND statut = 'en_cours'");
+$pdoB->exec('PRAGMA busy_timeout = 0');
+$bloque = false;
+try {
+    $commandesB->changerStatut($idDouble, 'annulee');
+} catch (Exception $e) {
+    $bloque = true; // SQLite refuse : A tient le verrou d'écriture
+}
+$pdoA->rollBack();
+verifier($bloque, 'une transition concurrente est bloquée pendant qu’une autre est en cours');
+verifier(!$pdoB->inTransaction(), 'la transition bloquée ne laisse pas de transaction ouverte');
+
+verifier($commandesA->changerStatut($idDouble, 'annulee'), 'première annulation acceptée');
+verifier(!$commandesB->changerStatut($idDouble, 'annulee'), 'deuxième annulation refusée');
+verifier(!$commandesA->changerStatut($idDouble, 'payee'), 'paiement après annulation refusé');
+verifier($pdoA->query('SELECT stock FROM produits WHERE id = 1')->fetchColumn() == $stockInitial && $stockApres == $stockInitial - 3, 'le stock n’est remis qu’une seule fois');
+unset($pdoA, $pdoB, $commandesA, $commandesB);
+@unlink($fichierTest);
+
 $produits->supprimer($idStylo);
 verifier($commandes->trouver($idCommande)['lignes'][0]['nom'] === 'Stylo bille bleu (boîte de 50)', 'un produit supprimé reste visible dans l’historique');
 verifier($produits->trouverAvecCategorie($idStylo) === null, 'une fiche produit supprimée n’est plus accessible');

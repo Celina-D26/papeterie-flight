@@ -50,8 +50,8 @@ Ce fichier est le backlog de réalisation du niveau 2. Les cases cochées corres
 - [x] Total calculé depuis les lignes et détail montrant client, produits, quantités et montants.
 - [x] Un utilisateur ne voit que ses commandes ; le gestionnaire voit toutes les commandes.
 - [x] Paiement et annulation réservés au gestionnaire ; annulation avec remise en stock.
-- [ ] Rendre atomique la transition de statut pour qu'une commande ne puisse être annulée/payée qu'une fois, même en cas de requêtes concurrentes.
-- [ ] Ajouter un test de transition répétée/concurrente et vérifier que le stock ne change qu'une fois.
+- [x] Rendre atomique la transition de statut pour qu'une commande ne puisse être annulée/payée qu'une fois, même en cas de requêtes concurrentes.
+- [x] Ajouter un test de transition répétée/concurrente et vérifier que le stock ne change qu'une fois.
 - [ ] Faire la recette navigateur création → détail → paiement/annulation.
 
 **Critères d'acceptation :** échec de validation sans commande partielle ; stock cohérent ; prix historique stable ; accès aux commandes d'autrui refusé ; transition de statut appliquée une seule fois.
