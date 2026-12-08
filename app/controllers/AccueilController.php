@@ -1,19 +1,44 @@
 <?php
+// Page d'accueil : tableau de bord (gestionnaire et utilisateur), page simple pour l'administrateur.
 
-declare(strict_types=1);
-
-final class AccueilController
+class AccueilController
 {
-    public function __construct(private PDO $pdo) {}
+    private $clients;
+    private $produits;
+    private $commandes;
 
-    public function index(): void
+    public function __construct($clients, $produits, $commandes)
     {
-        $stats = ['clients'=>0,'produits'=>0,'commandes'=>0];
-        if (!empty($_SESSION['utilisateur']) && in_array($_SESSION['utilisateur']['role'], ['gestionnaire','administrateur'], true)) {
-            $stats['clients']=(int)$this->pdo->query('SELECT COUNT(*) FROM clients WHERE supprime_le IS NULL')->fetchColumn();
-            $stats['produits']=(int)$this->pdo->query('SELECT COUNT(*) FROM produits WHERE supprime_le IS NULL')->fetchColumn();
-            $stats['commandes']=(int)$this->pdo->query("SELECT COUNT(*) FROM commandes WHERE statut='en_cours'")->fetchColumn();
+        $this->clients = $clients;
+        $this->produits = $produits;
+        $this->commandes = $commandes;
+    }
+
+    public function index()
+    {
+        // Période du graphique en semaines (6 par défaut).
+        $semaines = (int) ($_GET['semaines'] ?? 6);
+        if (!in_array($semaines, [4, 6, 12])) {
+            $semaines = 6;
         }
-        Flight::render('accueil.php', ['titre' => 'Papeterie','stats'=>$stats]);
+
+        $donnees = ['titre' => 'Tableau de bord', 'semaines' => $semaines, 'message' => lire_message()];
+
+        // Le tableau de bord est pour le gestionnaire et l'utilisateur.
+        // Un utilisateur ne voit que ses propres commandes dans les chiffres.
+        $role = role_connecte();
+        if ($role === 'gestionnaire' || $role === 'utilisateur') {
+            $utilisateurId = ($role === 'utilisateur') ? (int) $_SESSION['utilisateur']['id'] : null;
+            $donnees['nombreClients'] = $this->clients->nombreActifs();
+            $donnees['nombreProduits'] = $this->produits->nombreActifs();
+            $donnees['stockBas'] = $this->produits->nombreStockBas();
+            $donnees['clientsCeMois'] = $this->clients->nombreCeMois();
+            $donnees['enCours'] = $this->commandes->nombreEnCours($utilisateurId);
+            $donnees['aPreparer'] = $this->commandes->nombreEnCoursAujourdhui($utilisateurId);
+            $donnees['barres'] = $this->commandes->parJour($semaines * 7, $utilisateurId);
+            $donnees['recentes'] = $this->commandes->recentes(4, $utilisateurId);
+        }
+
+        Flight::render('accueil.php', $donnees);
     }
 }

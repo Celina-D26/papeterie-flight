@@ -1,20 +1,68 @@
 <?php
-declare(strict_types=1);
+// Profil : modifier ses informations ou son mot de passe.
 
-final class ProfilController
+class ProfilController
 {
-    public function __construct(private Utilisateur $utilisateurs) {}
-    public function index(): void { Flight::render('profil/index.php',['erreur'=>null,'succes'=>null]); }
-    public function enregistrer(): void
+    private $utilisateurs;
+
+    public function __construct($utilisateurs)
     {
-        if (!verifier_csrf()) Flight::halt(400,'Formulaire expiré.');
-        $u=$_SESSION['utilisateur']; $nom=trim((string)($_POST['nom']??'')); $email=trim((string)($_POST['email']??''));
-        if ($nom==='' || !filter_var($email,FILTER_VALIDATE_EMAIL)) { Flight::render('profil/index.php',['erreur'=>'Nom ou adresse e-mail invalide.','succes'=>null]); return; }
-        if (!$this->utilisateurs->changerProfil((int)$u['id'],$nom,$email)) { Flight::render('profil/index.php',['erreur'=>'Cette adresse e-mail est déjà utilisée.','succes'=>null]); return; }
-        $_SESSION['utilisateur']['nom']=$nom; $_SESSION['utilisateur']['email']=strtolower($email);
-        if (!empty($_POST['nouveau_mot_de_passe']) && (strlen((string)$_POST['nouveau_mot_de_passe'])<10 || !$this->utilisateurs->changerMotDePasse((int)$u['id'],(string)($_POST['ancien_mot_de_passe']??''),(string)$_POST['nouveau_mot_de_passe']))) {
-            Flight::render('profil/index.php',['erreur'=>'Mot de passe actuel incorrect ou nouveau mot de passe trop court.','succes'=>null]); return;
+        $this->utilisateurs = $utilisateurs;
+    }
+
+    public function index()
+    {
+        $this->afficher(null, lire_message(), $_SESSION['utilisateur']['nom'], $_SESSION['utilisateur']['email']);
+    }
+
+    // Formulaire "Informations personnelles".
+    public function enregistrer()
+    {
+        exiger_csrf();
+        $nom = trim($_POST['nom'] ?? '');
+        $email = trim($_POST['email'] ?? '');
+
+        if ($nom === '' || mb_strlen($nom) > 200 || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $this->afficher(['infos' => 'Saisis un nom et une adresse e-mail valides.'], null, $nom, $email);
+            return;
         }
-        Flight::render('profil/index.php',['erreur'=>null,'succes'=>'Profil enregistré.']);
+
+        $erreur = $this->utilisateurs->changerInfos($_SESSION['utilisateur']['id'], $nom, $email);
+        if ($erreur !== null) {
+            $this->afficher(['infos' => $erreur], null, $nom, $email);
+            return;
+        }
+
+        $_SESSION['flash'] = 'Profil enregistré. Vos modifications sont prises en compte.';
+        Flight::redirect('/profil');
+    }
+
+    // Formulaire "Changer le mot de passe".
+    public function changerMotDePasse()
+    {
+        exiger_csrf();
+        $ancien = $_POST['ancien_mot_de_passe'] ?? '';
+        $nouveau = $_POST['nouveau_mot_de_passe'] ?? '';
+
+        $erreur = $this->utilisateurs->changerMotDePasse($_SESSION['utilisateur']['id'], $ancien, $nouveau);
+        if ($erreur !== null) {
+            $this->afficher(['motdepasse' => $erreur], null, $_SESSION['utilisateur']['nom'], $_SESSION['utilisateur']['email']);
+            return;
+        }
+
+        session_regenerate_id(true);
+        $_SESSION['flash'] = 'Mot de passe modifié.';
+        Flight::redirect('/profil');
+    }
+
+    private function afficher($erreurs, $succes, $nom, $email)
+    {
+        Flight::render('profil/index.php', [
+            'titre' => 'Mon profil',
+            'erreurs' => $erreurs ?? [],
+            'succes' => $succes,
+            'nom' => $nom,
+            'email' => $email,
+        ]);
     }
 }

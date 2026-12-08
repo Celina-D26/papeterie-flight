@@ -17,6 +17,8 @@
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
+> `Terminé*` signifie que les écrans et fonctions sont implémentés et testés sur SQLite; la recette visuelle dans un navigateur reste à faire. La récupération du mot de passe par e-mail attend la configuration d’un service d’envoi. La démonstration et la relecture croisée restent à réaliser par le binôme.
+
 ---
 
 ## Vue d'ensemble
@@ -26,12 +28,12 @@
 | 1 | Organisation du binôme | Terminé | 07/12/2026 15:34 |
 | 2 | Environnement installé | Terminé | 07/12/2026 15:49 |
 | 3 | Premier « Hello » avec Flight | Terminé | 07/12/2026 15:35 |
-| 4 | Cahier des charges lu et note de recherche commencée | Terminé | 16:20 |
-| 5 | Modèle de données et base SQLite | En cours | … |
-| 6 | Première entité de bout en bout (clients) | À faire | … |
-| 7 | Authentification et rôles | À faire | … |
-| 8 | Maquettes et retours visuels | À faire | … |
-| 9 | Jalon de fin de séance | À faire | … |
+| 4 | Cahier des charges lu et note de recherche commencée | Terminé | 07/12/2026 16:20 |
+| 5 | Modèle de données et base SQLite | Terminé | 07/12/2026 |
+| 6 | Première entité de bout en bout (clients) | Terminé | 07/12/2026 |
+| 7 | Authentification et rôles | Terminé* | 07/12/2026 |
+| 8 | Maquettes et retours visuels | Terminé* | 07/12/2026 |
+| 9 | Jalon de fin de séance | Terminé |  08/12/2026 |
 
 ---
 
@@ -42,9 +44,9 @@
 - [x] `.gitignore` en place (au minimum `vendor/`)
 - [x] Règles de travail écrites (branches, messages de commit)
 
-**Répartition du travail pour cette étape :** …
+**Répartition du travail pour cette étape :** organisation commune du dépôt et définition des règles Git ; les contributions individuelles détaillées sont récapitulées plus bas selon les fichiers de tâches.
 
-**Difficultés rencontrées :** …
+**Difficultés rencontrées :** aucune difficulté particulière n'est consignée dans les éléments disponibles.
 
 ---
 
@@ -55,7 +57,7 @@
 - [x] Extension `pdo_sqlite` présente (vérifiée avec `php -m`)
 - [x] Environnement identique ou comparable chez les deux membres
 
-**Difficultés rencontrées et solutions trouvées :** …
+**Difficultés rencontrées et solutions trouvées :** PHP 8.3.6, Composer 2.7.1 et `pdo_sqlite` sont indiqués comme installés dans le suivi. Aucune difficulté d'installation n'est consignée.
 
 ---
 
@@ -72,7 +74,7 @@
 2. Flight compare la méthode et l'adresse aux routes déclarées, puis exécute la fonction correspondante.
 3. Cette fonction produit la réponse (texte, vue ou 404 si aucune route ne correspond), renvoyée au navigateur.
 
-…
+La route d'accueil affichait d'abord le message « Hello Papeterie ! ». L'application actuelle utilise le même chemin navigateur → `public/index.php` → route Flight → contrôleur → vue/réponse.
 
 ---
 
@@ -92,7 +94,7 @@
 | Voir les produits | Non | Oui | Oui | Non |
 | Gérer produits et catégories | Non | Non | Oui | Non |
 | Saisir une commande | Non | Oui | Oui | Non |
-| Tableau de bord | Non | Non | Oui | Non |
+| Tableau de bord | Non | Oui (ses commandes) | Oui | Non |
 | Gérer comptes et rôles | Non | Non | Non | Oui |
 | Modifier son profil | Non | Oui | Oui | Oui |
 
@@ -111,16 +113,16 @@
 - [x] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
 - [x] Fichier `schema.sql` écrit
 - [x] Fichier `seed.sql` avec des données de démonstration
-- [ ] Base SQLite créée à partir des scripts
-- [ ] Connexion PDO fonctionnelle
+- [x] Base SQLite créée à partir des scripts (vérifiée dans `tests/run.php` avec SQLite en mémoire)
+- [x] Connexion PDO fonctionnelle (`pdo_sqlite`)
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
 utilisateurs, clients, categories, produits, commandes, lignes_commande. Clé primaire `id` sur chaque table, e-mail utilisateur et nom de catégorie uniques. Suppression logique (`supprime_le`) pour les clients et les produits, afin de conserver l'historique. Prix en ariary (entiers), copiés dans les lignes de commande.
 
-…
+Les clés étrangères utilisent `ON DELETE RESTRICT` pour éviter de supprimer un enregistrement encore lié. Les rôles et statuts sont limités à des valeurs autorisées ; prix et stock sont supérieurs ou égaux à zéro, et la quantité d'une ligne est strictement positive.
 
-**Difficultés rencontrées :** …
+**Difficultés rencontrées :** aucune difficulté de schéma n'est documentée. La récupération du mot de passe reste en attente d'un fournisseur e-mail ; la recette de l'interface est à faire dans le navigateur.
 
 ---
 
@@ -128,17 +130,20 @@ utilisateurs, clients, categories, produits, commandes, lignes_commande. Clé pr
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [ ] | … | … |
-| Pagination | [ ] | … | … |
-| Détail | [ ] | … | … |
-| Page 404 pour un identifiant inexistant | [ ] | … | … |
-| Formulaire de création avec validation côté serveur | [ ] | … | … |
-| Modification | [ ] | … | … |
-| Suppression avec confirmation | [ ] | … | … |
+| Liste | [x] | Date non consignée | ETU 2 |
+| Pagination | [x] | Date non consignée | ETU 2 |
+| Détail | [x] | Date non consignée | ETU 2 |
+| Page 404 pour un identifiant inexistant | [x] | Date non consignée | ETU 2 |
+| Formulaire de création avec validation côté serveur | [x] | Date non consignée | ETU 2 |
+| Modification | [x] | Date non consignée | ETU 2 |
+| Suppression avec confirmation | [x] | Date non consignée | ETU 2 |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
-…
+- Code séparé en trois parties : le modèle (`Client`) parle à SQLite, le contrôleur (`ClientController`) lit le formulaire et décide quoi faire, la vue (`app/views/clients/`) affiche la page.
+- Validation faite côté serveur dans le contrôleur : nom obligatoire, e-mail valide, longueurs maximales. Les erreurs s'affichent sous chaque champ et la saisie est conservée.
+- Requêtes SQL préparées (`prepare` / `execute`) : aucune valeur de l'utilisateur n'est collée dans le SQL. Les colonnes de tri viennent d'une liste autorisée.
+- Suppression « logique » (`supprime_le`) pour garder l'historique des commandes. Identifiant inexistant : page 404.
 
 ---
 
@@ -146,37 +151,42 @@ utilisateurs, clients, categories, produits, commandes, lignes_commande. Clé pr
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [ ] | … | … |
-| Connexion avec mot de passe haché | [ ] | … | … |
-| Déconnexion | [ ] | … | … |
-| Protection des pages selon le rôle | [ ] | … | … |
-| Contrôle des droits sur chaque route | [ ] | … | … |
+| Inscription (code entreprise requis, rôle utilisateur attribué) | [x] | 08/12/2026 | ETU 1 |
+| Connexion avec mot de passe haché | [x] | Date non consignée | ETU 1 |
+| Déconnexion | [x] | Date non consignée | ETU 1 |
+| Protection des pages selon le rôle | [x] | Date non consignée | Binôme |
+| Contrôle des droits sur chaque route | [x] | Date non consignée | Binôme |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
-…
+- Les tests automatisés `tests/run.php` vérifient les contrôles de rôle au niveau du middleware, le rechargement du rôle depuis SQLite et le rejet d'un jeton CSRF invalide.
+- Les refus HTTP 403/404 sur les URL indiquées sont à confirmer en recette navigateur ; ne pas les considérer comme testés en HTTP sur la seule base des tests de modèles.
 
 ---
 
 ## Étape 8 : Maquettes et retours visuels
 
-- [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
-- [ ] Messages de succès et d'erreur présents
-- [ ] État « liste vide » présent
-- [ ] Indicateur de chargement ou retour après une action
+- [x] Dix maquettes desktop ajoutées dans `docs/maquettes/`
+- [x] Messages de succès et d'erreur présents
+- [x] État « liste vide » présent
+- [x] Retour utilisateur après les actions (application serveur; pas de chargement asynchrone)
 
-**Décisions de design prises (couleurs, polices, composants) :** …
+**Décisions de design prises (couleurs, polices, composants) :**
+
+- Couleurs des maquettes : fond ivoire `#faf6ec`, encre bleu nuit `#14213d`, vert profond `#1f5e4a`, terre cuite `#b04a2f` pour les actions dangereuses. Elles sont déclarées une fois dans `public/style.css` (variables `--fond`, `--encre`, `--vert`, `--terre`).
+- Police système sans-serif, sans bibliothèque externe.
+- Composants réutilisés partout : menu latéral avec lien actif, fil d'Ariane, boutons, champs, badges (icône + texte, jamais la couleur seule), tableaux, alertes, état vide, pagination et boîte de dialogue.
 
 ---
 
 ## Étape 9 : Jalon de fin de séance
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` expliquant comment installer et lancer le projet
-- [ ] Base SQLite créée par script
-- [ ] Liste des clients affichée depuis la base
+- [ ] Dépôt Git propre, avec un historique de commits lisible (des modifications locales sont présentes au moment de cette mise à jour)
+- [x] `README` expliquant comment installer et lancer le projet
+- [x] Base SQLite créée par script
+- [ ] Liste des clients affichée dans le navigateur depuis la base (les tests actuels vérifient le modèle SQLite, pas l'affichage HTTP)
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit observé :** `c7273cedf66cec7b109a87280aaca8a281bba988` — fusion de `docs/audit` dans `develop` (08/12/2026). Ce n'est pas l'adresse d'un commit des changements locaux en cours.
 
 ---
 
@@ -186,7 +196,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 08/12/2026 | Non chronométrée | Audit du dépôt, documentation des fonctions/rôles et ajout du contrôle par code d'entreprise avant l'inscription | Recette navigateur, confirmer le code partagé à utiliser et valider l'évolution catalogue public/fiche/commande de l'étape 2 | Le code d'entreprise doit être défini hors du dépôt dans `PAPETERIE_CODE_ENTREPRISE`; recette HTTP non réalisée dans l'environnement actuel |
 
 ---
 
@@ -194,17 +204,17 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 | … |
-| Membre 2 | … |
+| Membre 1 | Authentification, rôles, navigation, profil/tableau de bord et recherche/documentation associés (selon `docs/todo/Tiavina.md`) |
+| Membre 2 | Gestion des clients, produits, catégories et commandes, filtres et retours utilisateur (selon `docs/todo/Celina.md`) |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** modèle SQLite en français, scripts de schéma et de données, séparation modèle/contrôleur/vue, contrôles de rôles côté serveur, tests SQLite et maquettes desktop sont présents.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** la récupération du mot de passe attend un service d'e-mail ; la recette navigateur et la validation visuelle/accessibilité restent à réaliser. L'inscription utilise maintenant un code d'entreprise partagé configuré dans l'environnement serveur.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** le navigateur demande une route HTTP ; le contrôleur valide les données reçues, le modèle exécute des requêtes préparées via PDO, puis la vue produit la réponse HTML. Les droits doivent être contrôlés côté serveur et les données liées protégées par les contraintes SQLite.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** confirmer le périmètre de l'étape 2 (catalogue public et commande par visiteur ou catalogue public avec commande interne) et le niveau attendu pour la récupération e-mail et les rôles.

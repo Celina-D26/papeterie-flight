@@ -8,7 +8,7 @@ Sources : [PHP — password_hash](https://www.php.net/manual/fr/function.passwor
 
 ## Autorisation
 
-L'authentification établit l'identité ; l'autorisation décide si cette identité peut effectuer une action. Les contrôles doivent être faits sur le serveur pour chaque route, même si le menu masque les liens interdits. Le rôle est chargé depuis la session créée par le serveur après lecture du compte en base ; l'inscription publique attribue toujours le rôle `utilisateur`. Le contrôle de propriété des ressources sera à appliquer lors de l'ajout des routes de détail et de commande.
+L'authentification établit l'identité ; l'autorisation décide si cette identité peut effectuer une action. Les contrôles doivent être faits sur le serveur pour chaque route, même si le menu masque les liens interdits. L'inscription publique attribue toujours le rôle `utilisateur`; les routes protégées rechargent le compte et son rôle depuis SQLite à chaque requête. Les routes de détail contrôlent aussi le rôle autorisé pour éviter un accès par simple modification d'identifiant.
 
 Sources : [OWASP — Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html), [FlightPHP — Routing](https://docs.flightphp.com/).
 
@@ -20,7 +20,7 @@ Sources : [FlightPHP — Routing](https://docs.flightphp.com/), [MDN — 404 Not
 
 ## Tableau de bord et profil
 
-Un tableau de bord doit répondre rapidement aux questions de gestion avec quelques indicateurs métier, une période et une définition claire. Le premier tableau de bord propose ici des nombres simples : clients actifs, produits actifs et commandes en cours ; il est visible aux gestionnaires. Le profil permet de corriger son nom et son e-mail ; un changement de mot de passe exige la vérification de l'ancien. Le rôle n'est jamais modifiable dans le profil.
+Un tableau de bord doit répondre rapidement aux questions de gestion avec quelques indicateurs métier, une période et une définition claire. Le premier tableau de bord propose ici des nombres simples : clients actifs, produits actifs et commandes en cours ; il est visible aux gestionnaires et aux utilisateurs (limité à leurs commandes). Le profil permet de corriger son nom et son e-mail ; un changement de mot de passe exige la vérification de l'ancien. Le rôle n'est jamais modifiable dans le profil.
 
 Source : [Nielsen Norman Group — Dashboard Design](https://www.nngroup.com/articles/dashboard-design/).
 
@@ -32,7 +32,6 @@ Sources : [Nielsen Norman Group — Personas](https://www.nngroup.com/articles/p
 
 ## Limites et décisions ouvertes
 
-- Aucun e-mail de vérification ou de réinitialisation n'est envoyé ; aucun fournisseur n'est configuré.
-- La création de compte publique ne peut pas attribuer les rôles gestionnaire ou administrateur.
-- Les maquettes doivent être dessinées/validées par le binôme ; le prompt fourni est à envoyer à Claude avec le cahier des charges.
-- Les contrastes et tailles de cibles seront vérifiés sur les PNG avant de figer les choix graphiques.
+- Aucun fournisseur d'envoi n'est configuré : le parcours de réinitialisation indique cette limite et ne prétend pas envoyer un e-mail.
+- La création de compte publique ne peut pas attribuer les rôles gestionnaire ou administrateur; ces rôles sont attribués depuis l'espace administrateur.
+- Les dix maquettes PNG desktop sont présentes et reliées aux routes dans `docs/maquettes.md`; la comparaison visuelle dans le navigateur et la validation finale des contrastes restent à faire en binôme.

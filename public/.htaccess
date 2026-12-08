@@ -1,0 +1,10 @@
+Options -MultiViews
+RewriteEngine On
+
+# Les fichiers publics (CSS, images) sont servis directement par Apache.
+# Les autres adresses sont transmises au routeur FlightPHP.
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+RewriteRule ^ index.php [QSA,L]

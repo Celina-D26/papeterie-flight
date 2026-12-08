@@ -1,7 +1,71 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mon profil · Papeterie</title><body>
-<?php require __DIR__ . '/../partials/navigation.php'; ?><main><h1>Mon profil</h1>
-<?php if ($erreur): ?><p role="alert"><?= htmlspecialchars($erreur,ENT_QUOTES,'UTF-8') ?></p><?php endif; ?><?php if ($succes): ?><p role="status"><?= htmlspecialchars($succes,ENT_QUOTES,'UTF-8') ?></p><?php endif; ?>
-<p>Rôle : <?= htmlspecialchars($_SESSION['utilisateur']['role'],ENT_QUOTES,'UTF-8') ?> (modifiable uniquement par un administrateur)</p>
-<form method="post" action="/profil"><input type="hidden" name="_csrf" value="<?= htmlspecialchars(jeton_csrf(),ENT_QUOTES,'UTF-8') ?>">
-<label>Nom <input name="nom" value="<?= htmlspecialchars($_SESSION['utilisateur']['nom'],ENT_QUOTES,'UTF-8') ?>" required></label><label>E-mail <input type="email" name="email" value="<?= htmlspecialchars($_SESSION['utilisateur']['email'],ENT_QUOTES,'UTF-8') ?>" required></label>
-<fieldset><legend>Changer le mot de passe (facultatif)</legend><label>Mot de passe actuel <input type="password" name="ancien_mot_de_passe" autocomplete="current-password"></label><label>Nouveau mot de passe <input type="password" name="nouveau_mot_de_passe" minlength="10" autocomplete="new-password"></label></fieldset><button>Enregistrer</button></form></main></body></html>
+<?php
+$fil = [['Accueil', '/'], ['Profil', null]];
+require __DIR__ . '/../partials/entete.php';
+?>
+
+<div class="entete-page">
+    <div>
+        <h1>Mon profil</h1>
+        <p class="discret">Gérez vos informations et votre mot de passe.</p>
+    </div>
+</div>
+
+<div class="colonne-profil">
+    <?php if ($succes): ?>
+        <p class="alerte alerte-succes" role="status">✓ <?= e($succes) ?></p>
+    <?php endif; ?>
+
+    <section class="carte">
+        <h2>Informations personnelles</h2>
+        <?php if (isset($erreurs['infos'])): ?>
+            <p class="alerte alerte-erreur" role="alert">✕ <?= e($erreurs['infos']) ?></p>
+        <?php endif; ?>
+        <form method="post" action="/profil">
+            <input type="hidden" name="_csrf" value="<?= e(jeton_csrf()) ?>">
+            <div class="champ">
+                <label for="nom">Nom</label>
+                <input type="text" id="nom" name="nom" value="<?= e($nom) ?>" maxlength="200" required>
+            </div>
+            <div class="champ">
+                <label for="email">Adresse e-mail</label>
+                <input type="email" id="email" name="email" value="<?= e($email) ?>" required>
+            </div>
+            <div class="champ">
+                <label for="role">Rôle</label>
+                <input type="text" id="role" value="<?= e(ucfirst(role_connecte())) ?>" readonly>
+                <p class="aide">Le rôle est géré par l’administrateur et ne peut pas être modifié ici.</p>
+            </div>
+            <button type="submit" class="bouton" data-attente="Enregistrement…">Enregistrer mon profil</button>
+        </form>
+    </section>
+
+    <section class="carte espace-haut">
+        <h2>Changer le mot de passe</h2>
+        <p class="discret">Utilisez au moins 8 caractères, avec une lettre et un chiffre.</p>
+        <?php if (isset($erreurs['motdepasse'])): ?>
+            <p class="alerte alerte-erreur" role="alert">✕ <?= e($erreurs['motdepasse']) ?></p>
+        <?php endif; ?>
+        <form method="post" action="/profil/mot-de-passe">
+            <input type="hidden" name="_csrf" value="<?= e(jeton_csrf()) ?>">
+            <?php
+            $id = 'ancien';
+            $nom = 'ancien_mot_de_passe';
+            $libelle = 'Mot de passe actuel';
+            $autocomplete = 'current-password';
+            $aide = null;
+            $minimum = null;
+            require __DIR__ . '/../partials/champ_mot_de_passe.php';
+
+            $id = 'nouveau';
+            $nom = 'nouveau_mot_de_passe';
+            $libelle = 'Nouveau mot de passe';
+            $autocomplete = 'new-password';
+            $minimum = 8;
+            require __DIR__ . '/../partials/champ_mot_de_passe.php';
+            ?>
+            <button type="submit" class="bouton" data-attente="Modification…">Changer mon mot de passe</button>
+        </form>
+    </section>
+</div>
+
+<?php require __DIR__ . '/../partials/pied.php'; ?>
