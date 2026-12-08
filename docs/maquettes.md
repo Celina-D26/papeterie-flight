@@ -5,7 +5,7 @@ Les dix PNG ci-dessous sont les références visuelles desktop fournies pour l�
 | PNG | Écran | Route | Comportement relié |
 |---|---|---|---|
 | [01-connexion.png](maquettes/01-connexion.png) | Connexion | `/connexion` | Session, erreur générique, limitation des tentatives, lien de récupération indisponible sans service e-mail |
-| [02-inscription.png](maquettes/02-inscription.png) | Inscription | `/inscription` | Nom, e-mail, mot de passe (8 caractères, une lettre et un chiffre) et confirmation; rôle `utilisateur` attribué côté serveur |
+| [02-inscription.png](maquettes/02-inscription.png) | Inscription | `/inscription` | Code d'entreprise demandé avant le formulaire ; nom, e-mail et mot de passe (8 caractères, une lettre et un chiffre), sans confirmation selon le choix ergonomique du binôme ; rôle `utilisateur` attribué côté serveur |
 | [03-tableau-de-bord.png](maquettes/03-tableau-de-bord.png) | Tableau de bord | `/` | Visible au gestionnaire et à l’utilisateur (qui ne voit que ses commandes); indicateurs, période, graphique des commandes et commandes récentes |
 | [04-clients-liste.png](maquettes/04-clients-liste.png) | Liste clients | `/clients` | Recherche, filtre d’activité, tri, pagination et état vide |
 | [05-client-detail.png](maquettes/05-client-detail.png) | Fiche client | `/clients/{id}` | Coordonnées et commandes récentes; identifiant absent renvoie la page 404 |

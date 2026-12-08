@@ -4,14 +4,26 @@
 
 <section class="carte carte-etroite">
     <h1>Créer un compte</h1>
-    <p class="discret">Trois champs suffisent. Votre e-mail sert uniquement à vous connecter.</p>
+    <p class="discret">L’inscription est réservée aux membres de l’entreprise.</p>
 
     <?php if ($erreur): ?>
         <p class="alerte alerte-erreur" role="alert">✕ <?= e($erreur) ?></p>
     <?php endif; ?>
 
-    <form method="post" action="/inscription">
-        <input type="hidden" name="_csrf" value="<?= e(jeton_csrf()) ?>">
+    <?php if (!$codeEntrepriseConfigure): ?>
+        <p class="alerte alerte-erreur" role="alert">L’inscription est indisponible : le code de l’entreprise n’est pas configuré par le responsable.</p>
+    <?php elseif (!$codeEntrepriseValide): ?>
+        <form method="post" action="/inscription/code">
+            <input type="hidden" name="_csrf" value="<?= e(jeton_csrf()) ?>">
+            <div class="champ">
+                <label for="code_entreprise">Code de l’entreprise</label>
+                <input type="password" id="code_entreprise" name="code_entreprise" autocomplete="off" required autofocus>
+            </div>
+            <button type="submit" class="bouton bouton-large">Continuer</button>
+        </form>
+    <?php else: ?>
+        <form method="post" action="/inscription">
+            <input type="hidden" name="_csrf" value="<?= e(jeton_csrf()) ?>">
 
         <div class="champ">
             <label for="nom">Nom complet</label>
@@ -31,8 +43,9 @@
         require __DIR__ . '/../partials/champ_mot_de_passe.php';
         ?>
 
-        <button type="submit" class="bouton bouton-large" data-attente="Création du compte…">Créer mon compte</button>
-    </form>
+            <button type="submit" class="bouton bouton-large" data-attente="Création du compte…">Créer mon compte</button>
+        </form>
+    <?php endif; ?>
 
     <p class="pied-carte">Déjà inscrit ? <a href="/connexion"><strong>Se connecter</strong></a></p>
 </section>

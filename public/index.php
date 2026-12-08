@@ -10,6 +10,7 @@ if ($chemin !== '/' && strpos($chemin, '..') === false && is_file(__DIR__ . $che
 session_start();
 
 require __DIR__ . '/../vendor/autoload.php';
+require __DIR__ . '/../app/config/environnement.php';
 require __DIR__ . '/../app/config/database.php';
 require __DIR__ . '/../app/helpers.php';
 require __DIR__ . '/../app/middlewares/securite.php';

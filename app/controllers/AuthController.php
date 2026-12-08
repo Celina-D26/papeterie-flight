@@ -73,17 +73,51 @@ class AuthController
 
     public function inscription()
     {
+        $this->afficherInscription();
+    }
+
+    private function afficherInscription($erreur = null, $nom = '', $email = '')
+    {
         Flight::render('auth/inscription.php', [
             'titre' => 'Créer un compte',
-            'erreur' => null,
-            'nom' => '',
-            'email' => '',
+            'erreur' => $erreur,
+            'nom' => $nom,
+            'email' => $email,
+            'codeEntrepriseConfigure' => (getenv('PAPETERIE_CODE_ENTREPRISE') !== false && getenv('PAPETERIE_CODE_ENTREPRISE') !== ''),
+            'codeEntrepriseValide' => !empty($_SESSION['inscription_autorisee']),
         ]);
+    }
+
+    public function verifierCodeEntreprise()
+    {
+        exiger_csrf();
+
+        $codeAttendu = getenv('PAPETERIE_CODE_ENTREPRISE');
+        $codeRecu = trim($_POST['code_entreprise'] ?? '');
+
+        if ($codeAttendu === false || $codeAttendu === '') {
+            $this->afficherInscription('L’inscription est momentanément indisponible. Le code de l’entreprise n’est pas configuré.');
+            return;
+        }
+
+        if ($codeRecu === '' || !hash_equals($codeAttendu, $codeRecu)) {
+            $this->afficherInscription('Code de l’entreprise incorrect. Demandez le code à votre responsable.');
+            return;
+        }
+
+        session_regenerate_id(true);
+        $_SESSION['inscription_autorisee'] = true;
+        Flight::redirect('/inscription');
     }
 
     public function traiterInscription()
     {
         exiger_csrf();
+
+        if (empty($_SESSION['inscription_autorisee'])) {
+            $this->afficherInscription('Saisissez d’abord le code de l’entreprise.');
+            return;
+        }
 
         $nom = trim($_POST['nom'] ?? '');
         $email = trim($_POST['email'] ?? '');
@@ -101,17 +135,13 @@ class AuthController
         }
 
         if ($erreur !== null) {
-            Flight::render('auth/inscription.php', [
-                'titre' => 'Créer un compte',
-                'erreur' => $erreur,
-                'nom' => $nom,
-                'email' => $email,
-            ]);
+            $this->afficherInscription($erreur, $nom, $email);
             return;
         }
 
         // Le compte est créé : on connecte directement la personne, sans repasser par la connexion.
         $this->connecter($this->utilisateurs->parEmail($email));
+        unset($_SESSION['inscription_autorisee']);
         $_SESSION['flash'] = 'Compte créé. Bienvenue dans la papeterie !';
         Flight::redirect('/');
     }

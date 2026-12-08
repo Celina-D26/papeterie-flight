@@ -52,7 +52,7 @@ Le formulaire public ne demande pas de rôle ; `Utilisateur::creer()` attribue t
 
 | Problème | Identifiant / gravité | Fichier et lignes | Reproduction | Correction proposée |
 |---|---|---|---|---|
-| Inscription publique et session immédiate donnent à toute personne inscrite les capacités du rôle utilisateur. | **AUD-04 — majeur** | [AuthController.php](../app/controllers/AuthController.php#L84), L113–116 ; [routes.php](../app/config/routes.php#L18) | Soumettre le formulaire : le compte est créé, mis en session puis redirigé à l'accueil. Flux lu dans le code, non soumis en HTTP. | Comparer : A) inscription ouverte, rôle utilisateur, anti-robot et modération ; B) validation d'e-mail avant activation ; C) invitation ou création des comptes par un responsable. Pour un outil interne, C limite le mieux l'accès ; B est autonome mais demande un service e-mail. Ne jamais accepter le rôle depuis le client. |
+| Toute personne qui connaît le code d'entreprise partagé peut créer un compte employé `utilisateur`, lequel est connecté immédiatement. Le code ne confirme pas l'identité individuelle. | **AUD-04 — majeur** | [AuthController.php](../app/controllers/AuthController.php#L74), [routes.php](../app/config/routes.php#L18) | Saisir le code partagé, puis créer un compte ; le contrôleur ouvre ensuite une session. Flux lu dans le code ; non soumis en HTTP durant l'audit. | Garder le code privé, prévoir sa rotation s'il fuit et considérer une invitation individuelle ou la création admin si le risque devient trop élevé. Ne jamais accepter un rôle fourni par le formulaire. |
 | Mot de passe oublié est une page informative, sans jeton ni envoi, alors que la fonctionnalité est demandée au cahier des charges. | **AUD-06 — majeur** (écart fonctionnel niveau 1) | [AuthController.php](../app/controllers/AuthController.php#L127), [routes.php](../app/config/routes.php#L24) | Ouvrir `/mot-de-passe-oublie` : le contrôleur ne fait qu'afficher une vue. | Implémenter un jeton aléatoire à usage unique, expirant, réponse générique et envoi e-mail ; ou afficher clairement la limite jusqu'à configuration d'un service. |
 | Les identifiants de démonstration sont documentés et comprennent un compte administrateur. | **AUD-07 — majeur si accessible hors développement local** | [README.md](../README.md), section des comptes démo ; [seed.sql](../database/seed.sql#L1) | Initialiser une base vierge puis utiliser `admin@papeterie.test` / `PapeterieDemo!2026`. Le hachage a été vérifié localement ; login HTTP non testé. | Réserver ces identifiants au développement. Avant déploiement, retirer le compte démo ou imposer une rotation et bloquer son usage en production. |
 
@@ -82,7 +82,7 @@ Le CSS donne une hauteur de 44 px aux champs/boutons standards et 36 px aux peti
 
 | Formulaire | Constat et problème | Identifiant / gravité | Reproduction et correction proposée |
 |---|---|---|---|
-| Inscription | Nom, e-mail, mot de passe ; aide et champs conservés. La vue/maquette diffère : pas de champ confirmation. | **AUD-10 — mineur** | Comparer [inscription.php](../app/views/auth/inscription.php#L13) avec [maquette](maquettes/02-inscription.png). Décider si confirmation est nécessaire ; harmoniser la maquette et la validation. |
+| Inscription | Nom, e-mail et mot de passe avec aide. La confirmation du mot de passe a été retirée volontairement selon le choix ergonomique du binôme ; ce n'est pas un défaut. Le bouton œil permet d'afficher/masquer la saisie ([champ_mot_de_passe.php](../app/views/partials/champ_mot_de_passe.php), interaction dans [app.js](../public/app.js#L56)). | **Choix confirmé par la personne responsable** | Vérifier en recette clavier que le bouton œil est accessible, annonce bien son état et ne perd pas le focus. Ne pas réintroduire le champ de confirmation. |
 | Connexion | E-mail + mot de passe, erreur générique, bouton attente, e-mail conservé par contrôleur. | À vérifier | Essayer clavier, gestionnaire de mots de passe, retour après erreur et affichage du mot de passe ; non observé dans un navigateur. |
 | Client | Identité puis coordonnées ; requis/facultatif, erreurs proches du champ, saisie réaffichée ([form.php](../app/views/clients/form.php#L24), [controller](../app/controllers/ClientController.php#L73)). | À vérifier | Vérifier focus sur première erreur, association programmatique erreur/champ (`aria-describedby`, `aria-invalid`) et petits écrans. La présence de messages ne suffit pas à valider leur annonce. |
 | Produit | Nom, catégorie, prix Ar, stock ; erreurs et saisie réaffichées ([form.php](../app/views/produits/form.php#L14)). | À vérifier | Même recette focus/lecteur d'écran/mobile ; vérifier que les erreurs de catégorie et nombres sont annoncées. |
@@ -90,7 +90,7 @@ Le CSS donne une hauteur de 44 px aux champs/boutons standards et 36 px aux peti
 | Profil | Blocs séparés informations/mot de passe, ancien mot de passe requis, rôle en lecture seule ([profil/index.php](../app/views/profil/index.php#L18)). | **AUD-11 — mineur** | Modifier l'e-mail et vérifier qu'aucune validation de propriété n'est déclenchée ([ProfilController.php](../app/controllers/ProfilController.php#L17)). Si utilisé pour récupération, vérifier l'adresse avant prise d'effet. |
 | Administration des rôles | Sélecteur avec rôle actuel, formulaire protégé CSRF ([comptes.php](../app/views/administration/comptes.php)). | À vérifier | Tester clavier et confirmation avant promotion/rétrogradation. La vue n'affiche pas de confirmation dédiée. |
 
-Le double-envoi doit être traité côté serveur (AUD-05), pas seulement par l'état du bouton. Une recette devra couvrir clavier, focus visible, erreurs, texte agrandi, mobile et contraste mesuré.
+Le double-envoi doit être traité côté serveur (AUD-05), pas seulement par l'état du bouton. Une recette devra couvrir clavier, focus visible, erreurs, texte agrandi, mobile et contraste mesuré. Le choix de retirer la confirmation du mot de passe et d'ajouter un bouton œil vient du binôme ; ces éléments ne sont pas comptés comme défauts.
 
 ## 6. Données : stock, commandes et suppressions
 
@@ -123,8 +123,8 @@ Estimations indicatives en heures à confirmer ; aucun responsable n'est assign�
 | 2 | Configurer cookies, HTTPS, expiration et fin de session. | AUD-02 | 1–2 h | À décider |
 | 3 | Recetter navigateur : quatre rôles, routes interdites, IDs d'autres utilisateurs, erreurs, 404, formulaires et responsive ; noter les résultats. | AUD-03 | 2–3 h | À décider |
 | 4 | Ajouter idempotence serveur aux commandes et mutations sensibles. | AUD-05 | 2–4 h | À décider |
-| 5 | Choisir politique d'inscription et sécuriser les comptes démo avant exposition hors poste local. | AUD-04, AUD-07 | 1–3 h | À décider |
-| 6 | Tester contraste, clavier, focus, associations d'erreurs, zoom et largeur mobile. | AUD-10, AUD-11 | 2–4 h | À décider |
+| 5 | Gérer la confidentialité et la rotation du code d'entreprise ; sécuriser les comptes démo avant exposition hors poste local. | AUD-04, AUD-07 | 1–3 h | À décider |
+| 6 | Tester contraste, clavier, focus, associations d'erreurs, zoom, largeur mobile et bouton œil. | AUD-11 | 2–4 h | À décider |
 | 7 | Implémenter récupération par e-mail si requise, avec tests jeton expiré/usage unique. | AUD-06 | 4–8 h + configuration | À décider |
 | 8 | Décider si corbeille et journal d'audit sont dans le niveau 3 demandé. | AUD-12 | 2–6 h selon décision | À décider |
 | 9 | Faire la démonstration, la relecture croisée et compléter journal/bilan. | Cahier des charges | 1–2 h | À décider |

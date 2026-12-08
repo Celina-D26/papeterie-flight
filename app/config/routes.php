@@ -18,6 +18,9 @@ Flight::route('POST /connexion', function () use ($auth) {
 Flight::route('GET /inscription', function () use ($auth) {
     $auth->inscription();
 });
+Flight::route('POST /inscription/code', function () use ($auth) {
+    $auth->verifierCodeEntreprise();
+});
 Flight::route('POST /inscription', function () use ($auth) {
     $auth->traiterInscription();
 });

@@ -8,10 +8,21 @@ Prérequis : PHP avec `pdo_sqlite`, Composer 2.
 
 ```bash
 composer install
+```
+
+Si le port 8080 est pris, choisir un autre, par exemple `8081`, et utiliser le même numéro dans l’adresse. Arrêter le serveur avec `Ctrl+C`.
+
+Avant de lancer le serveur, copiez `.env.example` vers `.env` à la racine du projet et remplacez la valeur par le code partagé de l’entreprise :
+
+```bash
+cp .env.example .env
+# Modifier PAPETERIE_CODE_ENTREPRISE dans .env
 php -S localhost:8080 -t public public/index.php
 ```
 
-Ouvrir ensuite [http://localhost:8080](http://localhost:8080). Si le port 8080 est pris, choisir un autre, par exemple `8081`, et utiliser le même numéro dans l’adresse. Arrêter le serveur avec `Ctrl+C`.
+Ouvrir ensuite [http://localhost:8080](http://localhost:8080).
+
+Le fichier `.env` est chargé au démarrage et ignoré par Git. Choisissez un code difficile à deviner et communiquez-le uniquement aux membres concernés. Sans valeur configurée, l’inscription reste bloquée. Chaque nouveau navigateur doit saisir le code avant d'accéder au formulaire ; les inscriptions créent toujours un compte `utilisateur`.
 
 Avec XAMPP/Apache, placer le projet sous `htdocs`, vérifier que `mod_rewrite` est activé et autoriser les fichiers `.htaccess`. Le fichier `public/.htaccess` redirige les URL Flight comme `/clients` vers le point d’entrée.
 
@@ -29,7 +40,7 @@ Comptes locaux de démonstration (mot de passe `PapeterieDemo!2026`) :
 
 | Route | Fonction |
 |---|---|
-| `/connexion`, `/inscription` | Authentification et création d’un compte utilisateur |
+| `/connexion`, `/inscription` | Authentification ; le formulaire d’inscription est précédé du code d’entreprise (`PAPETERIE_CODE_ENTREPRISE`) |
 | `/mot-de-passe-oublie` | Information sur la réinitialisation, non configurée sans service e-mail |
 | `/` | Tableau de bord (gestionnaire et utilisateur; l’utilisateur ne voit que ses commandes), page simple pour l’administrateur |
 | `/clients` | Recherche, filtre d’activité, tri et pagination |

@@ -1,4 +1,5 @@
 /vendor/
+/.env
 # La base SQLite est partagée avec le binôme : elle est committée.
 # On ignore seulement les fichiers temporaires que SQLite crée pendant une écriture.
 /database/*.sqlite-journal
