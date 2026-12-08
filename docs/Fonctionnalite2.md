@@ -94,9 +94,11 @@ Ce fichier est le backlog de réalisation du niveau 2. Les cases cochées corres
 - [x] Les listes masquent les enregistrements supprimés.
 - [x] Confirmation avant suppression de client et interdiction de suppression définitive par clé étrangère (`ON DELETE RESTRICT`).
 - [x] Les commandes conservent les références et prix historiques.
-- [ ] Confirmer si le niveau 2 nécessite une corbeille/restauration ou si la suppression logique suffit.
-- [ ] Si restauration retenue, définir les règles sur les commandes liées, les droits et les tests de restauration.
-- [ ] Décider si une suppression définitive admin et un journal d'audit appartiennent au niveau 3 ; ne pas les ajouter sans décision de périmètre.
+- [x] Confirmer si le niveau 2 nécessite une corbeille/restauration ou si la suppression logique suffit. **Décision : la suppression logique suffit** (aucune corbeille ni restauration au niveau 2).
+- [x] Si restauration retenue, définir les règles sur les commandes liées, les droits et les tests de restauration. **Sans objet** : pas de restauration retenue.
+- [x] Décider si une suppression définitive admin et un journal d'audit appartiennent au niveau 3 ; ne pas les ajouter sans décision de périmètre. **Décision : niveau 3**, rien n'est ajouté maintenant.
+
+**Comportement expliqué à l'utilisateur :** seul le gestionnaire peut supprimer un client ou retirer un produit. La ligne disparaît des listes et des formulaires de commande, mais les anciennes commandes gardent le nom, la référence et le prix du moment. Ce n'est pas réversible depuis l'application (pas de corbeille). Les boîtes de confirmation le disent avant de valider.
 
 **Critères d'acceptation :** aucune suppression ne casse une commande historique ; le comportement et les rôles sont expliqués à l'utilisateur.
 
