@@ -1,6 +1,6 @@
 # Fonctionnalités et rôles — état actuel
 
-Ce document décrit l'application telle qu'elle existe dans le dépôt, avant la prochaine évolution de la page d'entrée. Il sert de vue de référence pour l'étape 1 et distingue les fonctions codées des objectifs à venir.
+Ce document décrit le fonctionnement actuel de l'application après la mise en place du catalogue public et du parcours de commande interne.
 
 ## 1. But de l'application
 
@@ -29,10 +29,11 @@ Le détail des routes se trouve dans `README.md` et `app/config/routes.php`. La 
 | Action | Visiteur non connecté | Utilisateur (employé) | Gestionnaire | Administrateur |
 |---|---:|---:|---:|---:|
 | Accéder à l'inscription (code d'entreprise requis) et se connecter | Oui | Oui | Oui | Oui |
-| Accéder au tableau de bord | Non | Oui, ses commandes | Oui, données globales | Page d'accueil simple, pas le tableau métier |
+| Voir le catalogue et les fiches produit | Oui | Oui | Oui | Oui |
+| Commander depuis une fiche produit | Après connexion, si compte employé | Oui | Oui | Non |
+| Accéder au tableau de bord | Non | Oui, ses commandes | Oui, données globales | Page simple, pas le tableau métier |
 | Consulter/créer/modifier des clients | Non | Oui | Oui | Non |
 | Supprimer un client | Non | Non | Oui | Non |
-| Consulter les produits | Non | Oui | Oui | Non |
 | Créer/modifier/retirer un produit ou gérer catégories | Non | Non | Oui | Non |
 | Créer une commande | Non | Oui | Oui | Non |
 | Voir les commandes | Non | Ses propres commandes | Toutes les commandes | Non |
@@ -42,32 +43,16 @@ Le détail des routes se trouve dans `README.md` et `app/config/routes.php`. La 
 
 Le rôle `utilisateur` est attribué lors d'une inscription après validation du code d'entreprise partagé, configuré dans `.env` via `PAPETERIE_CODE_ENTREPRISE`. Les rôles privilégiés ne peuvent être attribués que par l'administration des comptes. Le code est une barrière commune, pas une identité personnelle : il ne remplace pas la connexion. Les droits ci-dessus sont les règles codées aujourd'hui ; le binôme doit encore les confirmer lors d'une recette navigateur.
 
-## 4. Accès actuel et prochaine étape souhaitée
+## 4. Accès et parcours actuels
 
-### État actuel
-
-- `/` demande une connexion. Après connexion, utilisateur et gestionnaire voient leur tableau de bord ; l'administrateur arrive sur une page simple.
-- `/produits` demande un compte `utilisateur` ou `gestionnaire`.
-- Une fiche publique de produit n'est pas encore proposée par les routes actuelles.
-- Les visiteurs peuvent créer un compte, mais ne peuvent pas encore parcourir librement le catalogue ni commander.
-
-### Évolution envisagée pour l'étape 2
-
-Faire de la première page un catalogue consultable, avec une fiche par produit et un parcours vers la commande, plutôt que d'envoyer d'abord la personne vers la connexion.
-
-Proposition de parcours à valider :
-
-1. Le visiteur arrive sur un catalogue produits public.
-2. Il ouvre une fiche produit et choisit « Commander ».
-3. S'il n'est pas connecté, il s'inscrit/se connecte, puis revient au parcours de commande.
-4. L'utilisateur connecté crée une commande pour un client enregistré ; le gestionnaire peut aussi gérer le catalogue et suivre les commandes.
-
-Cette évolution demande de décider si la commande est réservée aux employés (cohérent avec les tables `clients` et `commandes` actuelles) ou si un client final doit pouvoir commander directement. Dans le premier cas, rendre le catalogue public est une vitrine ; la saisie de commande reste une action interne. Dans le second cas, il faudra définir comment identifier/créer le client, les données de contact requises et si le modèle des rôles change. Ce document ne présume pas de cette décision et aucun changement de code lié à cette étape 2 n'est fait ici.
+- `/` et `/produits` affichent le catalogue public. Les fiches `/produits/{id}` sont également publiques.
+- La navigation vers une commande est réservée aux rôles employés (`utilisateur` et `gestionnaire`). Un visiteur est conduit à la connexion ; après connexion ou inscription, il revient au formulaire avec le produit choisi.
+- `/tableau-de-bord` est protégé par connexion. Les comptes utilisateur et gestionnaire voient leur tableau de bord ; l'administrateur arrive sur une page simple.
+- Les données de commande restent internes : un employé sélectionne un client commercial déjà enregistré.
 
 ## 5. Limites connues à garder visibles
 
 - Le mot de passe oublié n'est pas opérationnel sans service e-mail.
 - Toute personne connaissant le code partagé peut demander un compte employé `utilisateur` ; le code doit être communiqué et renouvelé avec prudence. Il ne prouve pas l'identité de chaque personne.
-- La page d'entrée publique, la fiche produit publique et le retour au panier/parcours après authentification restent à concevoir pour l'étape 2.
 - Les tests automatisés couvrent principalement modèles SQLite et sécurité ; les parcours HTTP et la recette visuelle doivent être réalisés séparément.
 - Le suivi d'avancement est dans `Flightphp-Avancement-20261208.md`.

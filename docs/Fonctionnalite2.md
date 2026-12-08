@@ -31,10 +31,11 @@ Ce fichier est le backlog de réalisation du niveau 2. Les cases cochées corres
 - [x] Liste des produits avec catégorie, recherche, filtres, tri et pagination.
 - [x] Création et modification d'un produit avec validation serveur.
 - [x] Création, renommage et suppression contrôlée des catégories.
-- [x] Écriture du catalogue réservée au gestionnaire ; lecture réservée aux rôles employés.
+- [x] Écriture du catalogue réservée au gestionnaire ; lecture du catalogue et des fiches accessible publiquement.
 - [x] Ajouter une fiche produit dédiée avec route `/produits/{id}` et réponse 404 pour un identifiant inexistant.
 - [x] Ajouter depuis la liste un lien explicite vers la fiche produit (le nom du produit est un lien).
 - [x] Ajouter depuis la fiche un lien/action vers le parcours de commande, après validation de F2-00 (bouton « Commander ce produit » vers `/commandes/nouvelle?produit={id}` : parcours employé connecté ; à revoir si F2-00 décide qu'un client final commande directement).
+- [x] Rendre le catalogue et les fiches produit accessibles aux visiteurs ; rediriger les visiteurs vers la connexion au clic sur « Commander », puis revenir au formulaire de commande après connexion ou inscription.
 - [ ] Vérifier la fiche, les droits et les états vide/erreur dans le navigateur.
 
 **Critères d'acceptation :** un rôle autorisé peut ouvrir une fiche existante ; un identifiant inexistant donne une vraie 404 ; chaque lien mène au bon produit et les rôles non autorisés sont refusés côté serveur.
@@ -109,7 +110,7 @@ Ce fichier est le backlog de réalisation du niveau 2. Les cases cochées corres
 - [x] Si restauration retenue, définir les règles sur les commandes liées, les droits et les tests de restauration. **Sans objet** : pas de restauration retenue.
 - [x] Décider si une suppression définitive admin et un journal d'audit appartiennent au niveau 3 ; ne pas les ajouter sans décision de périmètre. **Décision : niveau 3**, rien n'est ajouté maintenant.
 
-**Comportement expliqué à l'utilisateur :** seul le gestionnaire peut supprimer un client ou retirer un produit. La ligne disparaît des listes et des formulaires de commande, mais les anciennes commandes gardent le nom, la référence et le prix du moment. Ce n'est pas réversible depuis l'application (pas de corbeille). Les boîtes de confirmation le disent avant de valider.
+**Comportement expliqué à l'utilisateur :** seul le gestionnaire peut supprimer un client ou retirer un produit. La ligne disparaît des listes et des formulaires de commande, mais les commandes gardent leurs références et le prix unitaire enregistré. Le nom du produit est lu depuis la fiche liée : si le produit est renommé, l'ancien nom n'est pas figé dans la commande. Ce n'est pas réversible depuis l'application (pas de corbeille). Les boîtes de confirmation le disent avant de valider.
 
 **Critères d'acceptation :** aucune suppression ne casse une commande historique ; le comportement et les rôles sont expliqués à l'utilisateur.
 

@@ -1,6 +1,11 @@
 <?php
 $fil = [['Accueil', '/'], ['Produits', '/produits'], [$produit['nom'], null]];
-require __DIR__ . '/../partials/entete.php';
+$estPublic = empty($_SESSION['utilisateur']);
+if ($estPublic) {
+    require __DIR__ . '/../partials/entete_catalogue.php';
+} else {
+    require __DIR__ . '/../partials/entete.php';
+}
 $estGestionnaire = (role_connecte() === 'gestionnaire');
 ?>
 
@@ -15,7 +20,11 @@ $estGestionnaire = (role_connecte() === 'gestionnaire');
             <a class="bouton bouton-clair" href="/produits/<?= (int) $produit['id'] ?>/modifier">✎ Modifier</a>
         <?php endif; ?>
         <?php if ($produit['stock'] > 0): ?>
-            <a class="bouton" href="/commandes/nouvelle?produit=<?= (int) $produit['id'] ?>">+ Commander ce produit</a>
+            <?php if (role_connecte() === 'administrateur'): ?>
+                <span class="discret">La commande est réservée aux comptes employés.</span>
+            <?php else: ?>
+                <a class="bouton" href="/commandes/nouvelle?produit=<?= (int) $produit['id'] ?>"><?= $estPublic ? 'Se connecter pour commander' : '+ Commander ce produit' ?></a>
+            <?php endif; ?>
         <?php endif; ?>
     </div>
 </div>
@@ -50,4 +59,8 @@ $estGestionnaire = (role_connecte() === 'gestionnaire');
     <?php endif; ?>
 </section>
 
-<?php require __DIR__ . '/../partials/pied.php'; ?>
+<?php if ($estPublic): ?>
+    <?php require __DIR__ . '/../partials/pied_catalogue.php'; ?>
+<?php else: ?>
+    <?php require __DIR__ . '/../partials/pied.php'; ?>
+<?php endif; ?>

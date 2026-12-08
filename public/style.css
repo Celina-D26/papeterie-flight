@@ -118,6 +118,9 @@ select:focus-visible, textarea:focus-visible {
     border-bottom: 1px solid var(--bordure);
     font-size: 13px; color: var(--gris);
 }
+.catalogue-barre { gap: 16px; flex-wrap: wrap; }
+.catalogue-barre .actions { justify-content: flex-end; }
+.contenu-catalogue { margin-inline: auto; }
 .barre-utilisateur { display: flex; align-items: center; gap: 12px; color: var(--encre); font-size: 14px; }
 .avatar {
     width: 34px; height: 34px; border-radius: 50%;
@@ -332,6 +335,8 @@ tfoot th { border-top: 1px solid var(--bordure); color: var(--encre); font-size:
     .grille-4, .grille-3, .grille-2, .grille-fiche, .deux-colonnes, .ligne-commande { grid-template-columns: 1fr; }
     .entete-page { flex-direction: column; }
     .filtres input[type=search] { width: 100%; }
+    .catalogue-barre { justify-content: center; }
+    .catalogue-barre .actions { justify-content: center; }
 }
 
 /* ---------- Formulaires : bonnes pratiques (docs/formulaire) ---------- */

@@ -13,7 +13,7 @@ if (strpos($nomUtilisateur, ' ') !== false) {
 // Liste des liens du menu selon le rôle : [adresse, texte].
 $liens = [];
 if ($role === 'gestionnaire' || $role === 'utilisateur') {
-    $liens[] = ['/', 'Tableau de bord'];
+    $liens[] = ['/tableau-de-bord', 'Tableau de bord'];
     $liens[] = ['/clients', 'Clients'];
     $liens[] = ['/produits', 'Produits'];
     $liens[] = ['/commandes', 'Commandes'];
@@ -42,7 +42,7 @@ $liens[] = ['/profil', 'Profil'];
             <?php foreach ($liens as $lien): ?>
                 <?php
                 // Le lien est actif si on est sur sa page (ou une page qui en dépend).
-                $actif = ($lien[0] === '/') ? ($chemin === '/') : (strpos($chemin, $lien[0]) === 0);
+                $actif = strpos($chemin, $lien[0]) === 0;
                 ?>
                 <a href="<?= $lien[0] ?>" class="<?= $actif ? 'actif' : '' ?>"<?= $actif ? ' aria-current="page"' : '' ?>><?= e($lien[1]) ?></a>
             <?php endforeach; ?>

@@ -1,6 +1,11 @@
 <?php
 $fil = [['Accueil', '/'], ['Produits', null]];
-require __DIR__ . '/../partials/entete.php';
+$estPublic = empty($_SESSION['utilisateur']);
+if ($estPublic) {
+    require __DIR__ . '/../partials/entete_catalogue.php';
+} else {
+    require __DIR__ . '/../partials/entete.php';
+}
 $estGestionnaire = (role_connecte() === 'gestionnaire');
 $filtres = ['q' => $q, 'categorie' => $categorie, 'stock' => $stock, 'tri' => $tri, 'sens' => $sens];
 ?>
@@ -109,4 +114,8 @@ $filtres = ['q' => $q, 'categorie' => $categorie, 'stock' => $stock, 'tri' => $t
     <?php require __DIR__ . '/../partials/pagination.php'; ?>
 <?php endif; ?>
 
-<?php require __DIR__ . '/../partials/pied.php'; ?>
+<?php if ($estPublic): ?>
+    <?php require __DIR__ . '/../partials/pied_catalogue.php'; ?>
+<?php else: ?>
+    <?php require __DIR__ . '/../partials/pied.php'; ?>
+<?php endif; ?>

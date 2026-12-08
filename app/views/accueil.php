@@ -20,7 +20,7 @@ $role = role_connecte();
             <h1>Tableau de bord</h1>
             <p class="discret">Vue d’ensemble de l’activité de la papeterie.</p>
         </div>
-        <form method="get" action="/">
+        <form method="get" action="/tableau-de-bord">
             <label for="semaines" class="cache">Période</label>
             <select id="semaines" name="semaines" data-envoi-auto>
                 <option value="4" <?= $semaines == 4 ? 'selected' : '' ?>>Période : 4 dernières semaines</option>

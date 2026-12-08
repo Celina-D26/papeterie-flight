@@ -60,9 +60,16 @@ function repondre_404($message = '')
 
 // Redirige vers la connexion si personne n'est connecté.
 // Le rôle est relu dans la base à chaque fois : un changement de rôle s'applique tout de suite.
-function exiger_connexion()
+function exiger_connexion($retour = null)
 {
     if (empty($_SESSION['utilisateur'])) {
+        if ($retour === null) {
+            $retour = $_SERVER['REQUEST_URI'] ?? '/tableau-de-bord';
+        }
+        if (is_string($retour) && isset($retour[0]) && $retour[0] === '/' && substr($retour, 0, 2) !== '//'
+            && strpos($retour, '\\') === false && strpos($retour, "\r") === false && strpos($retour, "\n") === false) {
+            $_SESSION['retour_apres_connexion'] = $retour;
+        }
         Flight::redirect('/connexion');
         exit;
     }
@@ -82,9 +89,9 @@ function exiger_connexion()
 }
 
 // Refuse l'accès (403) si le rôle de la personne n'est pas dans la liste.
-function exiger_roles($roles)
+function exiger_roles($roles, $retour = null)
 {
-    exiger_connexion();
+    exiger_connexion($retour);
 
     if (!in_array($_SESSION['utilisateur']['role'], $roles)) {
         Flight::halt(403, 'Accès interdit : ton rôle ne permet pas d’ouvrir cette page.');

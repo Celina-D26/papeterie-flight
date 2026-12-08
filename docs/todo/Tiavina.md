@@ -5,7 +5,7 @@
 - [x] Inscription, connexion, déconnexion, hachage des mots de passe et messages d’erreur génériques.
 - [x] Sessions renouvelées à la connexion, limitation des tentatives de connexion et protection CSRF.
 - [x] Rôles et contrôle d’accès côté serveur sur chaque route protégée; le rôle est rechargé depuis SQLite.
-- [x] Navigation selon le rôle, page 404, tableau de bord (gestionnaire et utilisateur) et profil.
+- [x] Catalogue public comme page d'entrée, fiches produit et retour vers la commande après authentification ; tableau de bord protégé (gestionnaire et utilisateur), page 404 et profil.
 - [x] Administration des rôles; l’inscription publique ne peut pas attribuer un rôle privilégié.
 - [ ] Réinitialisation du mot de passe par e-mail après configuration d’un fournisseur d’envoi.
 

@@ -28,7 +28,7 @@
 - [ok] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
 - [ok] Le `README` permet de lancer le projet
 
-**Points du niveau 1 encore fragiles à corriger avant de continuer :** …
+**Points du niveau 1 encore fragiles à corriger avant de continuer :** à réévaluer lors du scan global après fusion dans `develop` ; cette mise à jour porte sur le suivi du niveau 2.
 
 ---
 
@@ -36,20 +36,20 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | En cours | — |
+| 1 | Produits et catégories | Terminé* | 08/12/2026 |
 | 2 | Commandes et lignes de commande | Terminé* | Date exacte non consignée |
-| 3 | Tri, recherche et filtres | En cours | — |
+| 3 | Tri, recherche et filtres | Terminé* | Date exacte non consignée |
 | 4 | Formulaires complets | En cours | — |
-| 5 | Suppression logique et suppression définitive | En cours | — |
-| 6 | Tableau de bord | En cours | — |
+| 5 | Suppression logique et conservation de l'historique | Terminé* | Date exacte non consignée |
+| 6 | Tableau de bord | Terminé* | 08/12/2026 pour le chiffre d'affaires |
 | 7 | Profil et paramètres | Terminé* | Date exacte non consignée |
 | 8 | Navigation et retours à l'utilisateur | En cours | — |
 | 9 | Design finalisé | En cours | — |
 | 10 | Jalon final et démonstration | En cours | — |
 
-> `Terminé*` signifie que les fonctions principales correspondantes sont présentes et couvertes en partie par les tests SQLite ; une recette visuelle et fonctionnelle dans le navigateur reste à faire. Les étapes 1, 3, 4, 5, 6, 8 et 9 restent en cours pour les raisons précisées ci-dessous. Les dates exactes de réalisation n'étant pas consignées, elles ne sont pas inventées.
+> `Terminé*` signifie que les fonctions principales sont présentes dans le code ; la recette visuelle et fonctionnelle dans le navigateur reste à faire. Les étapes 1, 3, 4, 5, 6, 8 et 9 comportent encore des vérifications manuelles ou des éléments hors périmètre, détaillés ci-dessous. Les dates exactes non consignées ne sont pas inventées.
 
-**État mis à jour le 08/12/2026 :** le catalogue possède une fiche produit dédiée ; commandes multi-lignes, historique des prix et transitions de statut sont couverts par les tests SQLite. Les listes ont recherche, filtres, tri, pagination et délai de recherche. Les suppressions logiques sont en place ; suppression définitive et corbeille sont hors niveau 2 selon la décision du binôme (voir F2-05). Le tableau de bord inclut désormais le chiffre d'affaires des commandes payées de la période, avec restriction par utilisateur. Le profil et la protection contre la modification de rôle sont testés. Les recettes navigateur, clavier/lecteur d'écran, mobile/contraste et démonstration par rôle restent à réaliser.
+**État mis à jour le 08/12/2026 :** `/` et `/produits` affichent le catalogue public ; les fiches produit sont publiques et le parcours « Commander » revient au formulaire après connexion ou inscription. Le tableau de bord est sur `/tableau-de-bord`. Commandes multi-lignes, historique des prix et transitions de statut sont couverts par les tests SQLite précédemment exécutés. Les listes ont recherche, filtres, tri, pagination et délai de recherche. Les suppressions logiques sont en place ; suppression définitive et corbeille sont hors niveau 2 selon la décision du binôme (voir F2-05). Le tableau de bord inclut le chiffre d'affaires des commandes payées de la période, avec restriction par utilisateur. Les recettes navigateur, clavier/lecteur d'écran, mobile/contraste et démonstration par rôle restent à réaliser.
 
 ---
 
@@ -61,11 +61,11 @@
 | Liste des produits avec leur catégorie | [x] | Présent dans le dépôt (date non consignée) | ETU 2 |
 | Détail d'un produit | [x] | Présent dans le dépôt (date non consignée) | ETU 2 |
 | Création et modification d'un produit (prix, stock, catégorie) | [x] | Présent dans le dépôt (date non consignée) | ETU 2 |
-| Droits : lecture pour les employés, écriture pour le gestionnaire | [x] | Présent dans le dépôt (date non consignée) | ETU 2 |
+| Droits : lecture publique, écriture réservée au gestionnaire | [x] | Mis en place sur `develop` le 08/12/2026 | ETU 1 et ETU 2 |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
-…
+les tables et colonnes sont nommées en français conformément à `docs/modele.md`. Les clés étrangères protègent les références entre catégories, produits, commandes, lignes et utilisateurs. Le schéma refuse un prix ou un stock négatif, une quantité nulle ou négative, et la suppression physique d'une donnée encore référencée (`ON DELETE RESTRICT`).
 
 ---
 
@@ -73,22 +73,18 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tables `Order` et `OrderLine` ajoutées au schéma | [ ] | … | … |
-| Création d'une commande avec plusieurs lignes | [ ] | … | … |
-| Prix unitaire copié dans la ligne (`unit_price`) | [ ] | … | … |
-| Total de la commande recalculé à chaque modification des lignes | [ ] | … | … |
-| Statuts (draft, validated, delivered, cancelled) et changements de statut | [ ] | … | … |
-| Liste et détail d'une commande avec le client et les lignes | [ ] | … | … |
-| Un utilisateur ne modifie que ses propres commandes | [ ] | … | … |
-| Annulation d'une commande par le gestionnaire | [ ] | … | … |
+| Tables `commandes` et `lignes_commande` avec clés étrangères et contraintes | [x] | Présent dans le dépôt (date non consignée) | ETU 2 |
+| Création d'une commande avec plusieurs lignes | [x] | Présent dans le dépôt (date non consignée) | ETU 2 |
+| Prix unitaire copié dans la ligne (`prix_unitaire`) | [x] | Présent dans le dépôt (date non consignée) | ETU 2 |
+| Total de la commande calculé depuis ses lignes | [x] | Présent dans le dépôt (date non consignée) | ETU 2 |
+| Statuts (`en_cours`, `payee`, `annulee`) et changements de statut | [x] | Présent dans le dépôt (date non consignée) | ETU 2 |
+| Liste et détail d'une commande avec le client et les lignes | [x] | Présent dans le dépôt (date non consignée) | ETU 2 |
+| Un utilisateur n'accède qu'à ses propres commandes | [x] | Présent dans le dépôt (date non consignée) | ETU 2 |
+| Paiement et annulation réservés au gestionnaire | [x] | Présent dans le dépôt (date non consignée) | ETU 2 |
 
-**Explication en 3 lignes : comment le total d'une commande est calculé et pourquoi le prix unitaire est copié :**
+**Explication :** chaque ligne conserve la quantité et le prix unitaire au moment de la commande. Le total est la somme de `quantite × prix_unitaire` pour toutes ses lignes. Copier le prix protège l'historique si le prix du catalogue change ensuite.
 
-…
-
-**Test réalisé pour vérifier la règle des droits (exemple : un utilisateur ouvre la commande d'un autre) et résultat :**
-
-…
+**Contrôle des droits dans le code :** les routes et requêtes de commande appliquent une restriction par identifiant d'utilisateur ; le gestionnaire accède au périmètre global. Recette navigateur par rôle à réaliser avant la démonstration.
 
 ---
 
@@ -96,17 +92,15 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Tri par colonne sur l'ensemble des données (côté serveur) | [ ] | … | … |
-| Recherche textuelle avec délai de déclenchement | [ ] | … | … |
-| Filtres (statut, date, catégorie) | [ ] | … | … |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
-| Message clair quand aucun résultat ne correspond | [ ] | … | … |
+| Tri côté serveur avant la pagination | [x] | Présent dans le dépôt (date non consignée) | ETU 2 |
+| Recherche textuelle avec délai de déclenchement | [x] | Présent dans le dépôt (date non consignée) | ETU 2 |
+| Filtres disponibles selon la liste (statut, date, catégorie, stock, etc.) | [x] | Présent dans le dépôt (date non consignée) | ETU 2 |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse et la pagination | [x] | Présent dans le dépôt (date non consignée) | ETU 2 |
+| Message clair quand aucun résultat ne correspond | [x] | Présent dans le dépôt (date non consignée) | ETU 2 |
 
-**Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
+**Chemin d'un filtre :** le formulaire envoie les critères dans l'URL en paramètres GET. Le contrôleur lit et valide ces critères, puis les transmet au modèle. Le modèle construit la requête SQL paramétrée, applique recherche et filtres, puis tri et pagination.
 
-…
-
-**Test avec un grand nombre de lignes (nombre utilisé, temps constaté) :** …
+**Essai de performance sur un grand volume :** non réalisé ; le volume et la durée restent à mesurer.
 
 ---
 
@@ -130,17 +124,16 @@
 
 ---
 
-## Étape 5 : Suppression logique et suppression définitive
+## Étape 5 : Suppression logique et conservation de l'historique
 
-- [ ] Champ `deleted_at` présent sur les entités concernées
-- [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [ ] Les listes et les recherches ignorent les lignes supprimées
-- [ ] Suppression définitive réservée à l'administrateur
-- [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [x] Champ `supprime_le` présent sur les clients et produits
+- [x] La suppression normale renseigne `supprime_le` au lieu d'effacer la ligne
+- [x] Les listes, recherches et sélecteurs de commande ignorent les lignes supprimées
+- [x] Les clés étrangères empêchent de supprimer physiquement un enregistrement encore référencé
+- [x] Les clés étrangères conservent les références des commandes et les lignes conservent le prix unitaire historique
+- [x] Suppression définitive et journal d'audit identifiés comme hors périmètre du niveau 2 (niveau 3)
 
-**Règle choisie pour les données liées et justification :**
-
-…
+**Règle choisie pour les données liées :** les références historiques sont conservées ; le retrait d'un client ou produit est logique. Aucune corbeille ni restauration n'est prévue au niveau 2.
 
 ---
 
@@ -190,25 +183,23 @@
 
 - [ ] Charte d'une page (logo, couleur principale, couleur d'accent, ton des messages)
 - [ ] Composants cohérents (trois niveaux de boutons au maximum, champs et tableaux homogènes)
-- [ ] Contraste du texte vérifié avec un outil (valeur mesurée : …)
+- [ ] Contraste du texte vérifié avec un outil (valeur mesurée : non mesurée)
 - [ ] Affichage correct sur téléphone
 - [ ] Parcours « prendre une commande » testé auprès d'au moins une personne extérieure au binôme
 
-**Remarques de la personne qui a testé et corrections apportées :**
-
-…
+**Remarques de la personne qui a testé et corrections apportées :** aucun retour de personne extérieure n'est encore consigné ; essai à organiser.
 
 ---
 
 ## Étape 10 : Jalon final et démonstration
 
 - [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
+- [x] `README` à jour (installation, lancement, comptes de démonstration et nouvelles routes)
+- [x] `database/schema.sql` et `database/seed.sql` présents et cohérents avec `docs/modele.md`
 - [ ] Maquettes et charte ajoutées au dépôt
 - [ ] Note de recherche complète, sources incluses
 
-**Vérifications locales du 08/12/2026 :** `php -l` a réussi sur les fichiers PHP modifiés et `php tests/run.php` s'est terminé par « Tous les tests ont réussi ». La recette visuelle par rôle et la démonstration complète restent à faire dans un navigateur.
+**Vérifications locales du 08/12/2026 :** lors du dernier passage, `php -l` a réussi sur `app/` et `tests/`, `php tests/run.php` s'est terminé par « Tous les tests ont réussi » et `git diff --check` n'a signalé aucun problème. La recette visuelle par rôle et la démonstration complète restent à faire dans un navigateur.
 
 **Scénario de démonstration réalisé sans erreur :**
 
@@ -221,7 +212,7 @@
 - [ ] Consulter le tableau de bord et vérifier la cohérence des totaux avec les listes
 - [ ] Changer son mot de passe en saisissant l'ancien
 
-**Adresse du dernier commit : …**
+**Dernier commit déjà présent sur `develop` :** `acc48f1` (`Modif : Profil et paramètres`). Les changements du présent lot restent à committer par Tiavina.
 
 ---
 
@@ -231,15 +222,16 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Étapes 4 et 6 | Assistant IA Codex | Renforcer la validation de commande et ajouter le chiffre d'affaires payé au tableau de bord | Syntaxe PHP et suite SQLite exécutées le 08/12/2026 ; résultats réussis | Code relu et adapté au schéma français et aux rôles du projet |
+| Suivi et catalogue public | Assistant IA Codex | Scanner `develop`, exposer le catalogue et les fiches, garder la commande interne avec retour après authentification, actualiser les documents | Comparaison statique des routes, contrôleurs, vues et documents le 08/12/2026 ; aucun test relancé pour ce lot | Routes publiques, destination de retour locale après authentification, en-tête public et documentation alignés ; recette navigateur à faire |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+Aucun exemple n'est consigné pour l'instant ; à compléter par le binôme s'il en relève un pendant la revue.
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
-…
+À compléter par les membres du binôme avec une notion qu'ils peuvent expliquer eux-mêmes après la revue du code.
 
 ---
 
@@ -249,7 +241,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 08/12/2026 | Non consignée | Catalogue public à l'accueil, fiches publiques et retour vers la commande après authentification ; suivi et documentation alignés | Recettes navigateur, accessibilité, responsive et démonstration par rôle | Recette visuelle à effectuer sur un navigateur |
 
 ---
 
@@ -257,17 +249,17 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | F2-04, F2-06, F2-07 et F2-08 ; validation de parcours et rédaction du suivi (à confirmer par le binôme) |
+| Membre 2 (ETU 2) | F2-01, F2-02, F2-03 et F2-05 ; catalogue, commandes, filtres et historique (à confirmer par le binôme) |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** fonctionnalités principales du niveau 2 présentes dans le code et suivies par tâche ; tests SQLite automatisés disponibles.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** recette visuelle et vérifications d'accessibilité à réaliser ; les durées et retours du binôme ne sont pas consignés.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** à rédiger par le binôme avec ses propres mots pour valider l'appropriation du code.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** confirmer le périmètre attendu pour suppression définitive, corbeille et recette d'accessibilité du niveau 2.

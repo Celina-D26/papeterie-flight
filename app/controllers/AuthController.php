@@ -48,7 +48,7 @@ class AuthController
         }
 
         $this->connecter($utilisateur);
-        Flight::redirect('/');
+        Flight::redirect($this->destinationApresConnexion());
     }
 
     // Ouvre la session de la personne (utilisé par la connexion et l'inscription).
@@ -59,6 +59,18 @@ class AuthController
         unset($_SESSION['auth_echecs'], $_SESSION['auth_debut']);
         unset($utilisateur['mot_de_passe_hash']);
         $_SESSION['utilisateur'] = $utilisateur;
+    }
+
+    // Les routes protégées enregistrent uniquement un chemin local de retour.
+    private function destinationApresConnexion()
+    {
+        $destination = $_SESSION['retour_apres_connexion'] ?? '/tableau-de-bord';
+        unset($_SESSION['retour_apres_connexion']);
+        if (!is_string($destination) || !isset($destination[0]) || $destination[0] !== '/' || substr($destination, 0, 2) === '//'
+            || strpos($destination, '\\') !== false || strpos($destination, "\r") !== false || strpos($destination, "\n") !== false) {
+            return '/tableau-de-bord';
+        }
+        return $destination;
     }
 
     private function afficherErreur($email, $erreur)
@@ -143,7 +155,7 @@ class AuthController
         $this->connecter($this->utilisateurs->parEmail($email));
         unset($_SESSION['inscription_autorisee']);
         $_SESSION['flash'] = 'Compte créé. Bienvenue dans la papeterie !';
-        Flight::redirect('/');
+        Flight::redirect($this->destinationApresConnexion());
     }
 
     public function deconnexion()
@@ -151,7 +163,7 @@ class AuthController
         exiger_csrf();
         $_SESSION = [];
         session_regenerate_id(true);
-        Flight::redirect('/connexion');
+        Flight::redirect('/');
     }
 
     public function motDePasseOublie()
