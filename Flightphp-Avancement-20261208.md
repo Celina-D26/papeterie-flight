@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (user git) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (user git) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (user git) | tiavinax |
+| ETU 1 (numéro étudiant du membre 1) | 3955 |
+| Membre 2 (user git) | Celina-26 |
+| ETU 2 (numéro étudiant du membre 2) | 4372 |
+| Contexte choisi (gargote, papeterie, autre) | papeterie |
+| Nom du projet | papeterie-flight |
+| Adresse du dépôt Git | https://github.com/tiavinax/papeterie-flight.git |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -22,11 +22,11 @@
 
 ## Prérequis : niveau 1 validé
 
-- [ ] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
-- [ ] Les rôles et la protection des routes fonctionnent
-- [ ] Les clients : liste, détail, création, modification et suppression avec confirmation
-- [ ] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
-- [ ] Le `README` permet de lancer le projet
+- [ok] Inscription, connexion et déconnexion fonctionnent (mot de passe haché)
+- [ok] Les rôles et la protection des routes fonctionnent
+- [ok] Les clients : liste, détail, création, modification et suppression avec confirmation
+- [ok] La base SQLite se recrée à partir de `schema.sql` et `seed.sql`
+- [ok] Le `README` permet de lancer le projet
 
 **Points du niveau 1 encore fragiles à corriger avant de continuer :** …
 
