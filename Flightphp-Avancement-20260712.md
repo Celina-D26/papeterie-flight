@@ -183,7 +183,7 @@ utilisateurs, clients, categories, produits, commandes, lignes_commande. Clé pr
 
 ## Étape 9 : Jalon de fin de séance
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
+- [x] Dépôt Git propre, avec un historique de commits lisible
 - [x] `README` expliquant comment installer et lancer le projet
 - [x] Base SQLite créée par script
 - [x] Liste des clients affichée depuis la base (scénario automatisé)
