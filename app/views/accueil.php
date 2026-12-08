@@ -31,7 +31,7 @@ $role = role_connecte();
         </form>
     </div>
 
-    <div class="grille-3">
+    <div class="grille-4">
         <div class="carte indicateur">
             <span class="discret">Clients actifs</span>
             <strong><?= (int) $nombreClients ?></strong>
@@ -46,6 +46,11 @@ $role = role_connecte();
             <span class="discret">Commandes en cours</span>
             <strong><?= (int) $enCours ?></strong>
             <small class="discret"><?= (int) $aPreparer ?> à préparer aujourd’hui</small>
+        </div>
+        <div class="carte indicateur">
+            <span class="discret">Chiffre d’affaires payé</span>
+            <strong><?= prix($chiffreAffaires) ?></strong>
+            <small class="discret">Sur la période sélectionnée</small>
         </div>
     </div>
 

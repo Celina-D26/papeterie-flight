@@ -7,11 +7,19 @@ require __DIR__ . '/../app/models/Utilisateur.php';
 require __DIR__ . '/../app/models/Client.php';
 require __DIR__ . '/../app/models/Produit.php';
 require __DIR__ . '/../app/models/Commande.php';
+require __DIR__ . '/../app/controllers/CommandeController.php';
+require __DIR__ . '/../app/controllers/ProfilController.php';
 
 // Faux Flight : au lieu d'envoyer une réponse, il lance une exception qu'on peut vérifier.
 class Flight
 {
     public static $pdo;
+    public static $vueRendue;
+
+    public static function render($vue, $donnees = [])
+    {
+        self::$vueRendue = [$vue, $donnees];
+    }
 
     public static function get($cle)
     {
@@ -158,6 +166,11 @@ $combine2 = $produits->page(1, 6, 'a', 2, '', 'prix', 'DESC');
 verifier($combine1 === $combine2 && $combine1['total'] <= $produits->page(1, 6, '', 2, '', 'nom', 'ASC')['total'], 'recherche + catégorie combinées : résultat stable et restreint');
 verifier($commandes->page(1, 6, 'Soa', 'en_cours', 0, '')['total'] <= $commandes->page(1, 6, 'Soa', '', 0, '')['total'], 'recherche + statut combinés');
 verifier(count($commandes->parJour(42)) === 6 && count($commandes->parJour(28)) === 4, 'données du graphique');
+$caTotal = $commandes->chiffreAffaires('1900-01-01');
+$caUtilisateur1 = $commandes->chiffreAffaires('1900-01-01', 1);
+$caUtilisateur2 = $commandes->chiffreAffaires('1900-01-01', 2);
+verifier($caTotal === $caUtilisateur1 + $caUtilisateur2, 'chiffre d’affaires payé réparti par utilisateur sans fuite entre rôles');
+verifier($commandes->chiffreAffaires('2999-01-01') === 0, 'chiffre d’affaires nul pour une période sans ventes payées');
 
 verifier($commandes->changerStatut($idCommande, 'annulee') && $produits->trouver($idStylo)['stock'] == $avant, 'annuler une commande remet le stock');
 verifier(!$commandes->changerStatut($idCommande, 'payee'), 'une commande annulée ne peut plus être payée');
@@ -232,9 +245,44 @@ verifier(verifier_csrf(), 'jeton CSRF valide accepté');
 $_POST = ['_csrf' => 'faux'];
 verifier(!verifier_csrf(), 'jeton CSRF invalide refusé');
 
+// Le formulaire de profil ignore tout rôle injecté dans la requête.
+$utilisateurs->changerRole($test['id'], 'utilisateur');
+$_SESSION = ['csrf' => 'csrf-profil', 'utilisateur' => ['id' => $test['id'], 'nom' => 'Test', 'email' => 'test@example.test', 'role' => 'utilisateur']];
+$_POST = ['_csrf' => 'csrf-profil', 'nom' => 'Test Profil', 'email' => 'test@example.test', 'role' => 'administrateur'];
+$controleurProfil = new ProfilController($utilisateurs);
+try {
+    $controleurProfil->enregistrer();
+} catch (RuntimeException $e) {
+    // Le contrôleur redirige après une modification réussie.
+}
+verifier($utilisateurs->parEmail('test@example.test')['role'] === 'utilisateur', 'un champ role injecté dans le POST du profil ne modifie pas le rôle');
+
 $jetonUnique = nouveau_jeton_unique('test_commande');
 verifier(consommer_jeton_unique('test_commande', $jetonUnique), 'jeton unique valide consommé une fois');
 verifier(!consommer_jeton_unique('test_commande', $jetonUnique), 'soumission répétée avec le même jeton refusée');
 verifier(!consommer_jeton_unique('autre_usage', $jetonUnique), 'jeton unique lié à son usage');
+
+// ----- Contrôle du POST de création de commande -----
+class FauxModeleCommande
+{
+    public $creations = 0;
+    public function clients() { return []; }
+    public function produitsDisponibles() { return []; }
+    public function creer($clientId, $utilisateurId, $lignes) { $this->creations++; return 42; }
+}
+$fauxModele = new FauxModeleCommande();
+$controleurCommande = new CommandeController($fauxModele);
+$_SESSION = ['csrf' => 'csrf-commande', 'utilisateur' => ['id' => 1]];
+$jetonCommande = nouveau_jeton_unique('creation_commande');
+$_POST = ['_csrf'=>'csrf-commande', '_jeton_unique'=>$jetonCommande, 'client_id'=>'1', 'produit_id'=>['1'], 'quantite'=>['2x']];
+$controleurCommande->store();
+verifier($fauxModele->creations === 0, 'une quantité mal formée ne crée pas de commande');
+
+$jetonCommande = nouveau_jeton_unique('creation_commande');
+$_POST = ['_csrf'=>'csrf-commande', '_jeton_unique'=>$jetonCommande, 'client_id'=>'1', 'produit_id'=>['1'], 'quantite'=>['2']];
+try { $controleurCommande->store(); } catch (RuntimeException $e) { verifier($e->getMessage() === 'redirection /commandes/42', 'une commande valide passe et redirige après création'); }
+$refuseRejeu = false;
+try { $controleurCommande->store(); } catch (RuntimeException $e) { $refuseRejeu = ($e->getCode() === 409); }
+verifier($fauxModele->creations === 1 && $refuseRejeu, 'un POST de commande rejoué est refusé sans seconde création');
 
 echo "Tous les tests ont réussi.\n";
