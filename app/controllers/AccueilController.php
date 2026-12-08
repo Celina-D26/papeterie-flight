@@ -22,7 +22,7 @@ class AccueilController
             $semaines = 6;
         }
 
-        $donnees = ['titre' => 'Tableau de bord', 'semaines' => $semaines];
+        $donnees = ['titre' => 'Tableau de bord', 'semaines' => $semaines, 'message' => lire_message()];
 
         // Le tableau de bord est pour le gestionnaire et l'utilisateur.
         // Un utilisateur ne voit que ses propres commandes dans les chiffres.
