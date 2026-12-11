@@ -172,3 +172,124 @@ document.querySelectorAll('[data-copier]').forEach(function (bouton) {
         }
     });
 });
+
+// 10. Perte de connexion : <form data-reseau> est envoyé avec fetch pour que la page (et la saisie)
+// reste là si le réseau tombe. Le bandeau #reseau explique le problème et propose « Réessayer ».
+// Un nouvel essai renvoie le MÊME formulaire, donc le même jeton unique : le serveur ne crée pas de doublon.
+(function () {
+    var zone = document.getElementById('reseau');
+    if (!zone || !window.fetch || !window.FormData) {
+        return; // navigateur ancien : l'envoi normal du formulaire reste en place
+    }
+    var texte = zone.querySelector('[data-texte]');
+    var boutonEssai = zone.querySelector('[data-reessayer]');
+    var dernierFormulaire = null;
+    var delaiMax = 15000; // au-delà, le serveur est considéré comme trop lent
+    var minuteurMasquage = null;
+
+    function afficher(message, avecBouton, classe) {
+        clearTimeout(minuteurMasquage);
+        zone.hidden = false;
+        zone.className = 'reseau alerte ' + classe;
+        texte.textContent = message;
+        boutonEssai.hidden = !avecBouton;
+    }
+
+    function masquer() {
+        zone.hidden = true;
+    }
+
+    function libererBouton(formulaire) {
+        formulaire.dataset.envoiEnCours = '';
+        var bouton = formulaire.querySelector('button[type=submit]');
+        if (bouton && bouton.dataset.texteInitial !== undefined) {
+            bouton.disabled = false;
+            bouton.textContent = bouton.dataset.texteInitial;
+        }
+    }
+
+    function envoyer(formulaire, bouton) {
+        dernierFormulaire = formulaire;
+
+        // Hors connexion : on n'envoie rien, la saisie reste dans la page.
+        if (!navigator.onLine) {
+            afficher(zone.dataset.horsLigne, true, 'alerte-erreur');
+            return;
+        }
+        // Un seul envoi à la fois (double clic, ou « Réessayer » pendant un envoi).
+        if (formulaire.dataset.envoiEnCours === 'oui') {
+            return;
+        }
+        formulaire.dataset.envoiEnCours = 'oui';
+
+        var envoi = formulaire.querySelector('button[type=submit]');
+        if (envoi) {
+            envoi.dataset.texteInitial = envoi.dataset.texteInitial !== undefined ? envoi.dataset.texteInitial : envoi.textContent;
+            envoi.disabled = true;
+            envoi.textContent = zone.dataset.envoi;
+        }
+        masquer();
+
+        var donnees = new FormData(formulaire);
+        if (bouton && bouton.name) {
+            donnees.append(bouton.name, bouton.value);
+        }
+        var controle = window.AbortController ? new AbortController() : null;
+        var minuteur = setTimeout(function () {
+            if (controle) { controle.abort(); }
+        }, delaiMax);
+
+        fetch(formulaire.action, {
+            method: 'POST',
+            body: donnees,
+            credentials: 'same-origin',
+            signal: controle ? controle.signal : undefined
+        }).then(function (reponse) {
+            clearTimeout(minuteur);
+            return reponse.text().then(function (html) {
+                // Même effet qu'un envoi normal : on affiche la page reçue (redirection suivie ou page d'erreur de saisie).
+                // On ne recharge pas l'adresse : un deuxième chargement consommerait le message « flash » de la page.
+                if (reponse.url) {
+                    history.replaceState(null, '', reponse.url);
+                }
+                document.open();
+                document.write(html);
+                document.close();
+            });
+        }).catch(function (erreur) {
+            clearTimeout(minuteur);
+            libererBouton(formulaire);
+            var tropLent = erreur && erreur.name === 'AbortError';
+            afficher(tropLent ? zone.dataset.lent : zone.dataset.echec, true, 'alerte-erreur');
+        });
+    }
+
+    // En phase de capture : on passe avant les autres écouteurs d'envoi (section 8) pour décider nous-mêmes.
+    document.addEventListener('submit', function (evenement) {
+        var formulaire = evenement.target;
+        if (!formulaire.hasAttribute || !formulaire.hasAttribute('data-reseau')) {
+            return;
+        }
+        evenement.preventDefault();
+        evenement.stopPropagation();
+        envoyer(formulaire, evenement.submitter);
+    }, true);
+
+    boutonEssai.addEventListener('click', function () {
+        if (dernierFormulaire) {
+            envoyer(dernierFormulaire, null);
+        }
+    });
+
+    // Détection de l'état de la connexion.
+    window.addEventListener('offline', function () {
+        afficher(zone.dataset.horsLigne, !!dernierFormulaire, 'alerte-erreur');
+    });
+    window.addEventListener('online', function () {
+        afficher(zone.dataset.retour, !!dernierFormulaire, 'alerte-succes');
+        minuteurMasquage = setTimeout(masquer, 6000);
+    });
+    if (!navigator.onLine) {
+        afficher(zone.dataset.horsLigne, false, 'alerte-erreur');
+    }
+}());

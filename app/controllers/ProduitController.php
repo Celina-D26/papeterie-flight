@@ -73,6 +73,10 @@ class ProduitController
     public function store()
     {
         exiger_csrf();
+        $jetonEnvoye = $_POST['_jeton_unique'] ?? null;
+        if (!exiger_premier_envoi('creation_produit')) {
+            return;
+        }
         $erreurs = $this->valider($_POST);
 
         if ($erreurs) {
@@ -81,6 +85,7 @@ class ProduitController
         }
 
         $this->produits->creer($this->donnees($_POST));
+        memoriser_resultat_jeton('creation_produit', $jetonEnvoye, '/produits');
         $_SESSION['flash'] = 'Produit ajouté.';
         Flight::redirect('/produits');
     }
@@ -171,6 +176,7 @@ class ProduitController
             'produit' => $produit,
             'categories' => $this->produits->categories(),
             'erreurs' => $erreurs,
+            'jetonUnique' => nouveau_jeton_unique('creation_produit'),
         ]);
     }
 }

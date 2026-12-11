@@ -90,4 +90,12 @@ return [
     // Notification e-mail
     'notif.sujet' => 'Papeterie: order {ref} is now “{statut}”',
     'notif.corps' => "Hello {nom},\n\nThe status of your order {ref} changed from “{ancien}” to “{nouveau}”.\n\nYou receive this message because notifications are enabled in your preferences (My profile page).",
+
+    // Lost connection
+    'reseau.hors_ligne' => 'You are offline. Your input is kept: reconnect, then click “Try again”.',
+    'reseau.echec' => 'The server cannot be reached: nothing is lost, your input is kept. Check your connection then click “Try again”. Trying again does not create a duplicate.',
+    'reseau.lent' => 'The server is taking too long to answer. Your input is kept: click “Try again”. Trying again does not create a duplicate.',
+    'reseau.retour' => 'Connection restored.',
+    'reseau.envoi' => 'Sending…',
+    'reseau.reessayer' => 'Try again',
 ];

@@ -73,8 +73,9 @@ class CommandeController
     public function store()
     {
         exiger_csrf();
-        if (!consommer_jeton_unique('creation_commande', $_POST['_jeton_unique'] ?? null)) {
-            Flight::halt(409, 'Ce formulaire a déjà été envoyé ou a expiré. Recharge la page avant de réessayer.');
+        $jetonEnvoye = $_POST['_jeton_unique'] ?? null;
+        if (!exiger_premier_envoi('creation_commande')) {
+            return;
         }
 
         $clientId = filter_var($_POST['client_id'] ?? null, FILTER_VALIDATE_INT);
@@ -123,6 +124,7 @@ class CommandeController
             return;
         }
 
+        memoriser_resultat_jeton('creation_commande', $jetonEnvoye, '/commandes/' . $id);
         $_SESSION['flash'] = 'Commande enregistrée et stock mis à jour.';
         Flight::redirect('/commandes/' . $id);
     }

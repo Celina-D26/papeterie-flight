@@ -283,9 +283,13 @@ verifier($fauxModele->creations === 0, 'une quantité mal formée ne crée pas d
 $jetonCommande = nouveau_jeton_unique('creation_commande');
 $_POST = ['_csrf'=>'csrf-commande', '_jeton_unique'=>$jetonCommande, 'client_id'=>'1', 'produit_id'=>['1'], 'quantite'=>['2']];
 try { $controleurCommande->store(); } catch (RuntimeException $e) { verifier($e->getMessage() === 'redirection /commandes/42', 'une commande valide passe et redirige après création'); }
-$refuseRejeu = false;
-try { $controleurCommande->store(); } catch (RuntimeException $e) { $refuseRejeu = ($e->getCode() === 409); }
-verifier($fauxModele->creations === 1 && $refuseRejeu, 'un POST de commande rejoué est refusé sans seconde création');
+$memeResultat = false;
+try { $controleurCommande->store(); } catch (RuntimeException $e) { $memeResultat = ($e->getMessage() === 'redirection /commandes/42'); }
+verifier($fauxModele->creations === 1 && $memeResultat, 'un POST de commande rejoué ne crée rien et renvoie vers la commande déjà créée');
+$_POST['_jeton_unique'] = 'jeton-jamais-emis';
+$refuse = false;
+try { $controleurCommande->store(); } catch (RuntimeException $e) { $refuse = ($e->getCode() === 409); }
+verifier($fauxModele->creations === 1 && $refuse, 'un jeton inconnu ou expiré est refusé (409) sans création');
 
 // ----- Partie 1 du niveau 3 : e-mail vérifié, mot de passe oublié, journal, historique -----
 $nouveau = $utilisateurs->parEmail('test@example.test');
@@ -415,5 +419,26 @@ verifier(langue_courante() === 'fr', 'langue inconnue en session : retour au fra
 $manquantes = array_diff_key(require __DIR__ . '/../app/lang/fr.php', require __DIR__ . '/../app/lang/en.php');
 verifier($manquantes === [], 'chaque texte français a sa traduction anglaise' . ($manquantes ? ' (manque : ' . implode(', ', array_keys($manquantes)) . ')' : ''));
 $_SESSION = [];
+
+// ----- Partie 2, étape 4 : perte de connexion et réessai sans doublon -----
+$_SESSION = [];
+$premier = nouveau_jeton_unique('creation_client');
+$_POST = ['_jeton_unique' => $premier];
+verifier(exiger_premier_envoi('creation_client') === true, 'premier envoi d’un formulaire : accepté');
+memoriser_resultat_jeton('creation_client', $premier, '/clients/77');
+$rejeu = null;
+try { exiger_premier_envoi('creation_client'); } catch (RuntimeException $e) { $rejeu = $e->getMessage(); }
+verifier($rejeu === 'redirection /clients/77', 'réessai du même formulaire : renvoi vers la fiche déjà créée, sans nouvelle création');
+$_POST = ['_jeton_unique' => 'jeton-invente'];
+$refus = null;
+try { exiger_premier_envoi('creation_client'); } catch (RuntimeException $e) { $refus = $e->getCode(); }
+verifier($refus === 409, 'jeton inconnu : refusé (409)');
+$_POST = ['_jeton_unique' => $premier];
+$refus = null;
+try { exiger_premier_envoi('creation_produit'); } catch (RuntimeException $e) { $refus = $e->getCode(); }
+verifier($refus === 409, 'un jeton émis pour les clients ne sert pas pour les produits');
+for ($i = 0; $i < 30; $i++) { memoriser_resultat_jeton('creation_client', 'j' . $i, '/clients/' . $i); }
+verifier(count($_SESSION['resultats_jetons']['creation_client']) <= 20, 'la mémoire des résultats est limitée à 20 entrées');
+$_POST = []; $_SESSION = [];
 
 echo "Tous les tests ont réussi.\n";

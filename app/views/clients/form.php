@@ -28,8 +28,9 @@ $nombreCommandes = 0;
         </p>
     <?php endif; ?>
 
-    <form method="post" action="<?= $modification ? '/clients/' . (int) $client['id'] . '/modifier' : '/clients' ?>">
+    <form method="post" data-reseau action="<?= $modification ? '/clients/' . (int) $client['id'] . '/modifier' : '/clients' ?>">
         <input type="hidden" name="_csrf" value="<?= e(jeton_csrf()) ?>">
+        <?php if (!empty($jetonUnique)): ?><input type="hidden" name="_jeton_unique" value="<?= e($jetonUnique) ?>"><?php endif; ?>
 
         <fieldset>
             <legend>Identité</legend>

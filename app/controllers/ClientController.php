@@ -67,12 +67,17 @@ class ClientController
             'titre' => 'Nouveau client',
             'client' => [],
             'erreurs' => [],
+            'jetonUnique' => nouveau_jeton_unique('creation_client'),
         ]);
     }
 
     public function store()
     {
         exiger_csrf();
+        $jetonEnvoye = $_POST['_jeton_unique'] ?? null;
+        if (!exiger_premier_envoi('creation_client')) {
+            return;
+        }
         $erreurs = $this->valider($_POST);
 
         if ($erreurs) {
@@ -80,11 +85,13 @@ class ClientController
                 'titre' => 'Nouveau client',
                 'client' => $_POST,
                 'erreurs' => $erreurs,
+                'jetonUnique' => nouveau_jeton_unique('creation_client'),
             ]);
             return;
         }
 
         $id = $this->clients->creer($this->donnees($_POST));
+        memoriser_resultat_jeton('creation_client', $jetonEnvoye, '/clients/' . $id);
         $_SESSION['flash'] = 'Client ajouté.';
         Flight::redirect('/clients/' . $id);
     }

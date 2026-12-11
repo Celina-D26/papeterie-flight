@@ -18,8 +18,9 @@ require __DIR__ . '/../partials/entete.php';
         </p>
     <?php endif; ?>
 
-    <form method="post" action="<?= $modification ? '/produits/' . (int) $produit['id'] . '/modifier' : '/produits' ?>">
+    <form method="post" data-reseau action="<?= $modification ? '/produits/' . (int) $produit['id'] . '/modifier' : '/produits' ?>">
         <input type="hidden" name="_csrf" value="<?= e(jeton_csrf()) ?>">
+        <?php if (!$modification && !empty($jetonUnique)): ?><input type="hidden" name="_jeton_unique" value="<?= e($jetonUnique) ?>"><?php endif; ?>
 
         <div class="champ <?= isset($erreurs['nom']) ? 'champ-erreur' : '' ?>">
             <label for="nom">Nom du produit *</label>

@@ -547,3 +547,8 @@ h1 { letter-spacing: -.02em; }
 /* ---------- Préférences ---------- */
 .champ label.case { display: flex; align-items: flex-start; gap: 10px; font-weight: 400; cursor: pointer; }
 .champ label.case input { width: 20px; height: 20px; min-height: 0; margin-top: 2px; flex-shrink: 0; accent-color: var(--vert); }
+
+/* ---------- Perte de connexion ---------- */
+.reseau { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; position: sticky; top: 8px; z-index: 20; box-shadow: var(--ombre-forte); }
+.reseau[hidden] { display: none; }
+.reseau span { flex: 1; min-width: 220px; }

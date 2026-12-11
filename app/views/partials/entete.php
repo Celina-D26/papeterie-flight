@@ -86,6 +86,13 @@ $icones = [
 
     <div class="zone">
         <main class="contenu">
+            <div id="reseau" class="reseau" role="alert" aria-live="assertive" hidden
+                 data-hors-ligne="<?= e(t('reseau.hors_ligne')) ?>" data-echec="<?= e(t('reseau.echec')) ?>"
+                 data-lent="<?= e(t('reseau.lent')) ?>" data-retour="<?= e(t('reseau.retour')) ?>"
+                 data-envoi="<?= e(t('reseau.envoi')) ?>">
+                <span data-texte></span>
+                <button type="button" class="bouton bouton-petit" data-reessayer hidden><?= e(t('reseau.reessayer')) ?></button>
+            </div>
             <?php if (!email_verifie() && strpos($chemin, '/verification-email') !== 0): ?>
                 <p class="alerte alerte-info" role="status">
                     ! <?= e(t('bandeau.email_non_verifie')) ?>

@@ -91,4 +91,12 @@ return [
     // E-mail de notification
     'notif.sujet' => 'Papeterie : la commande {ref} est passée à « {statut} »',
     'notif.corps' => "Bonjour {nom},\n\nLe statut de ta commande {ref} est passé de « {ancien} » à « {nouveau} ».\n\nTu reçois ce message car les notifications sont activées dans tes préférences (page Mon profil).",
+
+    // Perte de connexion
+    'reseau.hors_ligne' => 'Vous êtes hors connexion. Votre saisie est conservée : reconnectez-vous puis cliquez sur « Réessayer ».',
+    'reseau.echec' => 'Le serveur est injoignable : rien n’est perdu, votre saisie est conservée. Vérifiez votre connexion puis cliquez sur « Réessayer ». Un nouvel essai ne crée pas de doublon.',
+    'reseau.lent' => 'Le serveur met trop de temps à répondre. Votre saisie est conservée : cliquez sur « Réessayer ». Un nouvel essai ne crée pas de doublon.',
+    'reseau.retour' => 'Connexion rétablie.',
+    'reseau.envoi' => 'Envoi en cours…',
+    'reseau.reessayer' => 'Réessayer',
 ];

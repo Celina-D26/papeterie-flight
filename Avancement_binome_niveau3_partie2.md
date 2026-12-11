@@ -39,7 +39,7 @@
 | 1 | Corbeille et restauration | Terminé | 11/12/2026 |
 | 2 | Alertes du tableau de bord | Terminé | 11/12/2026 |
 | 3 | Préférences de l'utilisateur | Terminé | 11/12/2026 |
-| 4 | Gestion de la perte de connexion | À faire | … |
+| 4 | Gestion de la perte de connexion | Terminé | 11/12/2026 |
 | 5 | Contrôle qualité final | À faire | … |
 | 6 | Jalon final du niveau 3 et démonstration | À faire | … |
 
@@ -155,19 +155,37 @@ Autres choix :
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Message clair lorsqu'une requête échoue faute de réseau | [ ] | … | … |
-| Saisie du formulaire conservée après l'échec | [ ] | … | … |
-| Bouton pour réessayer | [ ] | … | … |
-| Détection de l'état en ligne ou hors ligne | [ ] | … | … |
-| Aucun doublon créé lorsque l'utilisateur réessaie | [ ] | … | … |
+| Message clair lorsqu'une requête échoue faute de réseau | [x] | 11/12/2026 | ETU 2 (bandeau en haut de page, dans la langue choisie ; message différent pour « hors connexion », « serveur injoignable » et « serveur trop lent ») |
+| Saisie du formulaire conservée après l'échec | [x] | 11/12/2026 | ETU 2 (le formulaire est envoyé avec `fetch` : la page n'est pas quittée tant que le serveur n'a pas répondu, donc rien n'est effacé) |
+| Bouton pour réessayer | [x] | 11/12/2026 | ETU 2 (bouton « Réessayer » dans le bandeau : renvoie le même formulaire) |
+| Détection de l'état en ligne ou hors ligne | [x] | 11/12/2026 | ETU 2 (événements `offline` et `online` du navigateur, plus un délai maximum de 15 s pour détecter un serveur qui ne répond plus) |
+| Aucun doublon créé lorsque l'utilisateur réessaie | [x] | 11/12/2026 | ETU 2 (jeton unique dans les formulaires de création de commande, client et produit ; un rejeu renvoie vers la fiche déjà créée) |
+
+Formulaires concernés : création et modification d'un client, d'un produit, et saisie d'une commande (attribut `data-reseau`). Les autres formulaires (profil, suppression, changement de statut) gardent l'envoi normal.
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
 
-…
+**À faire à la main dans le navigateur (Firefox ou Chrome) :**
+
+1. Ouvrir `/clients/nouveau` et remplir le formulaire sans l'envoyer.
+2. Ouvrir les outils du navigateur (`F12`), onglet **Réseau**, et choisir **Hors connexion** (« Offline »).
+3. Cliquer sur « Ajouter ce client ». Résultat attendu : un bandeau rouge « Vous êtes hors connexion… », la saisie toujours là, aucun envoi.
+4. Remettre le réseau en ligne : le bandeau devient vert « Connexion rétablie ». Cliquer sur **Réessayer** : le client est créé une seule fois.
+5. Refaire avec la commande (`/commandes/nouvelle`) et vérifier que le stock ne baisse qu'une fois.
+
+Résultat constaté par les tests automatiques (réalisés par ETU 2 le 11/12/2026) :
+
+- **Logique du navigateur** (faux navigateur jsdom, 5 scénarios, tous réussis) : hors connexion, aucune requête n'est envoyée, le message et le bouton « Réessayer » s'affichent, la saisie est conservée ; une requête qui échoue réactive le bouton d'envoi avec son texte d'origine ; le réessai renvoie le **même jeton unique** ; trois clics rapides n'envoient qu'une requête ; un serveur trop lent déclenche le message « trop de temps » ; l'événement `offline` affiche le bandeau.
+- **Serveur** (envois HTTP répétés avec le même formulaire) : un client, un produit ou une commande envoyé 2 ou 3 fois avec le même jeton n'est créé qu'**une fois** ; les envois suivants renvoient (303) vers la même fiche ; le stock d'un produit commandé n'est décrémenté qu'une fois (237 → 235 pour une commande de 2) ; un jeton inventé ou absent est refusé (409).
+- **Limite honnête de ces tests :** ils n'ont pas été faits dans un vrai navigateur avec la coupure réseau des outils de développement ; l'étape 5 de la méthode ci-dessus reste à faire à la main avant la démonstration.
 
 **Explication en 3 lignes : pourquoi un nouvel essai peut créer un doublon et comment l'éviter :**
 
-…
+**En bref :** quand le réseau coupe, on ne sait pas si le serveur a reçu la demande. S'il l'a reçue et traitée, mais que sa réponse s'est perdue, réessayer ressemble à une demande toute neuve et crée une deuxième commande.
+
+- **Exemple :** vous cliquez sur « Enregistrer la commande », le serveur la crée, mais la réponse n'arrive jamais. Vous voyez « échec » et vous recliquez : sans protection, deux commandes existent et le stock est décrémenté deux fois.
+- **La solution :** chaque formulaire de création reçoit, à son ouverture, un **jeton unique** (un code aléatoire à usage unique). Le serveur l'accepte une seule fois ; si le même jeton revient, il ne crée rien et renvoie vers ce qui a déjà été créé.
+- **Résultat :** réessayer est toujours sans danger, puisque « Réessayer » renvoie exactement le même formulaire, avec le même jeton.
 
 ---
 

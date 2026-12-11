@@ -28,7 +28,7 @@ $nombreLignes = max(3, count($anciensProduits));
             <p class="alerte alerte-erreur" role="alert" tabindex="-1" data-focus-erreur>✕ <?= e($erreur) ?></p>
         <?php endif; ?>
 
-        <form method="post" action="/commandes">
+        <form method="post" data-reseau action="/commandes">
             <input type="hidden" name="_csrf" value="<?= e(jeton_csrf()) ?>">
             <input type="hidden" name="_jeton_unique" value="<?= e($jetonUnique) ?>">
 

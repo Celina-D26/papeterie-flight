@@ -52,6 +52,40 @@ function consommer_jeton_unique($usage, $jeton)
     return $creation >= time() - 3600;
 }
 
+// Mémorise où mène un jeton déjà consommé (adresse de la ressource créée). Si la réponse du serveur
+// se perd (coupure réseau) et que la personne réessaie avec le même formulaire, on la renvoie vers la
+// ressource créée au premier envoi au lieu d'en créer une deuxième ou de lui montrer une erreur.
+function memoriser_resultat_jeton($usage, $jeton, $adresse)
+{
+    if (is_string($jeton) && $jeton !== '') {
+        $_SESSION['resultats_jetons'][$usage][$jeton] = $adresse;
+        // On ne garde que les 20 derniers résultats par usage.
+        $_SESSION['resultats_jetons'][$usage] = array_slice($_SESSION['resultats_jetons'][$usage], -20, null, true);
+    }
+}
+
+function resultat_jeton($usage, $jeton)
+{
+    return is_string($jeton) ? ($_SESSION['resultats_jetons'][$usage][$jeton] ?? null) : null;
+}
+
+// Consomme le jeton d'un formulaire de création. Retourne true si c'est le premier envoi.
+// Sinon : redirige vers le résultat du premier envoi s'il est connu, ou répond 409.
+function exiger_premier_envoi($usage)
+{
+    $jeton = $_POST['_jeton_unique'] ?? null;
+    if (consommer_jeton_unique($usage, $jeton)) {
+        return true;
+    }
+    $deja = resultat_jeton($usage, $jeton);
+    if ($deja !== null) {
+        Flight::redirect($deja);
+        return false;
+    }
+    Flight::halt(409, 'Ce formulaire a déjà été envoyé ou a expiré. Recharge la page avant de réessayer.');
+    return false;
+}
+
 function repondre_404($message = '')
 {
     Flight::response()->status(404);
