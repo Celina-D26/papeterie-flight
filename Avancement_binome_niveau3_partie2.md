@@ -40,7 +40,7 @@
 | 2 | Alertes du tableau de bord | Terminé | 11/12/2026 |
 | 3 | Préférences de l'utilisateur | Terminé | 11/12/2026 |
 | 4 | Gestion de la perte de connexion | Terminé | 11/12/2026 |
-| 5 | Contrôle qualité final | À faire | … |
+| 5 | Contrôle qualité final | En cours (relecture téléphone à faire) | 11/12/2026 |
 | 6 | Jalon final du niveau 3 et démonstration | À faire | … |
 
 ---
@@ -191,14 +191,26 @@ Résultat constaté par les tests automatiques (réalisés par ETU 2 le 11/12/20
 
 ## Étape 5 : Contrôle qualité final
 
-- [ ] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git
-- [ ] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences)
-- [ ] Base SQLite recréée de zéro à partir des scripts, sans erreur
-- [ ] Parcours principaux relus par le binôme sur téléphone et sur ordinateur
-- [ ] Liste des fonctions non terminées, avec leur état, rédigée dans le `README`
-- [ ] (Optionnel) Tests automatisés sur les parcours critiques
+Réalisé par **ETU 1**, le 11/12/2026.
 
-**Faiblesses connues du projet, expliquées honnêtement :** …
+- [x] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git — *dans les fichiers actuels : oui* (code entreprise retiré de `inscription.php` et du `README`, `.env` ignoré, `.env.example` avec valeur factice, `database/emails.log` sorti de Git). **Réserve :** l'ancien `.env` figure dans l'historique (commits 648270c et ff7f46a) ; le code d'entreprise doit donc être changé.
+- [x] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences) — `tests/droits.php` : 50 routes × 4 profils (visiteur, utilisateur, gestionnaire, administrateur) = 246 contrôles, tous réussis. Un test de mutation (journal ouvert à tout connecté) a bien fait échouer le script.
+- [x] Base SQLite recréée de zéro à partir des scripts, sans erreur — testée dans `tests/run.php` et `tests/droits.php` (11 tables, `integrity_check` et `foreign_key_check` propres, comptes de démonstration vérifiés).
+- [ ] Parcours principaux relus par le binôme sur téléphone et sur ordinateur — **non fait** : à réaliser par le binôme (connexion, inscription, création client/produit/commande, changement de statut, corbeille, préférences, mode hors connexion).
+- [x] Liste des fonctions non terminées, avec leur état, rédigée dans le `README` — section « État du projet : ce qui est terminé et ce qui ne l'est pas ».
+- [x] (Optionnel) Tests automatisés sur les parcours critiques — `php tests/run.php` (148 vérifications) et `php tests/droits.php` (246 contrôles).
+
+**Faiblesses connues du projet, expliquées honnêtement :**
+
+- **Code entreprise dans l'historique Git** : retiré des fichiers, mais toujours lisible dans d'anciens commits. Seul le changement du code règle le problème.
+- **Base SQLite versionnée** : elle contient des adresses e-mail qui ressemblent à de vraies adresses et des mots de passe hachés (bcrypt). Elle pose aussi des conflits de fusion (fichier binaire).
+- **E-mails simulés** : les liens et codes (vérification, réinitialisation) sont affichés à l'écran ou dans `/boite-mail`. C'est une démonstration, pas un envoi réel.
+- **Journal non infalsifiable** : un accès direct à la base permet de modifier ou effacer des lignes.
+- **Limites de tentatives** par session et par adresse e-mail seulement, pas par adresse IP.
+- **Corbeille** limitée aux clients et aux produits ; **seuils d'alerte** fixes (stock 10, retard 3 jours), non configurables.
+- **Traduction partielle** : français et anglais, mais pas tous les textes.
+- **Perte de connexion** gérée sur 3 formulaires seulement (client, produit, commande).
+- **Tests** : aucun test en vrai navigateur ni sur téléphone ; `tests/droits.php` n'exécute pas les écritures des POST autorisés.
 
 ---
 

@@ -12,10 +12,11 @@ composer install
 
 Si le port 8080 est pris, choisir un autre, par exemple `8081`, et utiliser le même numéro dans l’adresse. Arrêter le serveur avec `Ctrl+C`.
 
-Avant de lancer le serveur, créez un fichier `.env` à la racine du projet (à côté de `composer.json`) avec le code partagé de l’entreprise :
+Avant de lancer le serveur, copiez `.env.example` vers `.env` à la racine du projet (à côté de `composer.json`), puis remplacez la valeur de `PAPETERIE_CODE_ENTREPRISE` par le code partagé de l’entreprise :
 
 ```bash
-echo 'PAPETERIE_CODE_ENTREPRISE=le-code-de-l-entreprise' > .env
+cp .env.example .env
+# Modifier PAPETERIE_CODE_ENTREPRISE dans .env
 php -S localhost:8080 -t public public/index.php
 ```
 
@@ -35,7 +36,7 @@ Comptes locaux de démonstration (mot de passe `PapeterieDemo!2026`) :
 | Gestionnaire | `gestionnaire@papeterie.test` |
 | Administrateur | `admin@papeterie.test` |
 
-Code l'entreprise : PT2026!
+Le code de l'entreprise n'est **pas** écrit dans le dépôt : il se trouve dans le fichier `.env` local de chaque membre (voir « Installation et lancement ») et se communique de vive voix ou par message privé.
 
 ## Sécurité du compte et traçabilité (niveau 3, partie 1)
 
@@ -48,6 +49,7 @@ Variables facultatives dans `.env` :
 | Variable | Effet |
 |---|---|
 | `PAPETERIE_URL` | Adresse du site utilisée dans les liens des e-mails (sinon déduite de la requête), par exemple `http://localhost:8080` |
+| `PAPETERIE_DUREE_CODE` | Durée du code « mot de passe oublié » en secondes (défaut 900) |
 | `PAPETERIE_ENV=production` | Le code de réinitialisation n'est plus affiché à l'écran et `/boite-mail` est désactivée |
 
 ### Mot de passe oublié (`/mot-de-passe-oublie`)
@@ -56,7 +58,7 @@ Variables facultatives dans `.env` :
 2. On saisit son e-mail et on clique sur « Générer le code ». En mode démonstration, le code s'affiche avec un bouton « copier ».
 3. On colle le code et on clique sur « Vérifier le code » ; si le code est bon, on saisit le nouveau mot de passe.
 
-Règles : code aléatoire de 32 caractères, stocké haché (SHA-256), valable quelques instants (constante `DUREE_CODE` dans `app/controllers/AuthController.php`, **900 secondes = 15 minutes** en usage normal), usage unique, un seul code valable à la fois, même réponse que l'adresse existe ou non, 3 demandes maximum par adresse toutes les 15 minutes, 5 saisies de code erronées maximum.
+Règles : code aléatoire de 32 caractères, stocké haché (SHA-256), valable **15 minutes** par défaut (`DUREE_CODE` dans `app/controllers/AuthController.php` ; `PAPETERIE_DUREE_CODE` dans `.env` la remplace, par exemple 10 secondes pour montrer l'expiration), usage unique, un seul code valable à la fois, même réponse que l'adresse existe ou non, 3 demandes maximum par adresse toutes les 15 minutes, 5 saisies de code erronées maximum.
 
 ### Vérification de l'adresse e-mail
 
@@ -104,13 +106,31 @@ Le mot de passe doit avoir au moins 8 caractères, avec une lettre et un chiffre
 
 ## Tests
 
-Exécuter la suite de tests sur une base SQLite en mémoire :
-
 ```bash
-php tests/run.php
+php tests/run.php      # modèles, sécurité, jetons, journal, corbeille, préférences, base recréée de zéro (148 vérifications)
+php tests/droits.php   # droits de chaque route pour les 4 profils, sur un vrai serveur et une base jetable (246 contrôles)
 ```
 
+`tests/droits.php` lit `app/config/routes.php` : si une route est ajoutée sans être déclarée dans sa matrice, le test échoue. Il crée sa propre base à partir de `schema.sql` et `seed.sql` (variable `PAPETERIE_BASE`) et ne touche jamais à `database/papeterie.sqlite`.
+
 Les scénarios de recette de l’interface sont décrits dans `docs/recherche-celina.md` et `docs/recherche/Tiavina.md`.
+
+## État du projet : ce qui est terminé et ce qui ne l'est pas
+
+| Fonction | État | Remarque |
+|---|---|---|
+| Niveau 2 : clients, produits, commandes, tableau de bord, profil | Terminé | |
+| Mot de passe oublié | Terminé (démonstration) | Le code s'affiche à l'écran car l'e-mail est simulé ; ne pas utiliser tel quel en production |
+| Vérification de l'adresse e-mail | Terminé (démonstration) | Aucun vrai serveur d'envoi |
+| Journal des actions sensibles | Terminé | Écriture seule depuis l'application, mais non protégé contre une modification directe de la base |
+| Historique des statuts de commande | Terminé | |
+| Corbeille et restauration | Terminé | Clients et produits seulement ; les catégories se suppriment définitivement ; pas de vidage automatique (choix assumé) |
+| Alertes du tableau de bord | Terminé | Seuil de stock fixe (10) et retard fixe (3 jours), pas de réglage par produit |
+| Préférences (langue, notifications) | Partiel | Français et anglais pour le menu, le tableau de bord, les alertes, les statuts et le profil ; le reste des pages et les messages d'erreur du serveur restent en français |
+| Perte de connexion | Terminé pour 3 formulaires | Création et modification de client et de produit, saisie de commande ; les autres formulaires gardent l'envoi normal |
+| Envoi réel d'e-mails | Non fait | Choix du binôme : envoi simulé dans `database/emails.log` |
+| Limite des tentatives par adresse IP | Non fait | La limite existe par session (connexion) et par adresse e-mail (mot de passe oublié) |
+| Test sur téléphone | À faire | Mise en page adaptable prévue (CSS), parcours non relus sur un vrai téléphone |
 
 ## Structure
 

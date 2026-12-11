@@ -4,7 +4,8 @@
 function connexion_base($fichier = null)
 {
     if ($fichier === null) {
-        $fichier = __DIR__ . '/../../database/papeterie.sqlite';
+        // PAPETERIE_BASE permet aux tests de viser une base jetable au lieu de la vraie.
+        $fichier = getenv('PAPETERIE_BASE') ?: __DIR__ . '/../../database/papeterie.sqlite';
     }
 
     $pdo = new PDO('sqlite:' . $fichier);

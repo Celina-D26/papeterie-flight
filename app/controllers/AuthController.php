@@ -175,14 +175,21 @@ class AuthController
     // Étape 1 : e-mail + bouton "Générer le code". Étape 2 : afficher le code, le saisir.
     // Étape 3 : nouveau mot de passe, seulement si le code est correct, non expiré et non utilisé.
 
-    const DUREE_CODE = 10;           // secondes (10 pour tester l'expiration ; 900 = 15 minutes en usage normal)
+    const DUREE_CODE = 900;          // secondes (15 minutes) ; PAPETERIE_DUREE_CODE dans .env la remplace (ex. 10 pour une démo)
     const DEMANDES_MAX = 3;          // demandes par adresse
     const ESSAIS_CODE_MAX = 5;       // saisies de code erronées
 
     // "10 secondes" ou "15 minutes", pour les messages.
+    public static function dureeCode()
+    {
+        $configuree = (int) getenv('PAPETERIE_DUREE_CODE');
+        return ($configuree >= 5 && $configuree <= 86400) ? $configuree : self::DUREE_CODE;
+    }
+
     public static function dureeCodeEnTexte()
     {
-        return self::DUREE_CODE < 60 ? self::DUREE_CODE . ' secondes' : intdiv(self::DUREE_CODE, 60) . ' minutes';
+        $duree = self::dureeCode();
+        return $duree < 60 ? $duree . ' secondes' : intdiv($duree, 60) . ' minutes';
     }
 
     public function motDePasseOublie()
@@ -210,7 +217,7 @@ class AuthController
             return;
         }
 
-        $demande = $this->utilisateurs->creerDemandeReinitialisation($email, self::DUREE_CODE);
+        $demande = $this->utilisateurs->creerDemandeReinitialisation($email, self::dureeCode());
         if ($demande['utilisateur']) {
             envoyer_email(
                 $demande['utilisateur']['email'],

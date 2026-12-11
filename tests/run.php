@@ -441,4 +441,29 @@ for ($i = 0; $i < 30; $i++) { memoriser_resultat_jeton('creation_client', 'j' . 
 verifier(count($_SESSION['resultats_jetons']['creation_client']) <= 20, 'la mémoire des résultats est limitée à 20 entrées');
 $_POST = []; $_SESSION = [];
 
+// ----- Partie 2, étape 5 : base recréée de zéro -----
+$fichierNeuf = tempnam(sys_get_temp_dir(), 'papeterie_neuf_');
+$pdoNeuf = connexion_base($fichierNeuf);
+initialiser_base($pdoNeuf);
+initialiser_base($pdoNeuf); // deuxième démarrage : ne doit rien casser ni dupliquer
+$tablesAttendues = ['categories', 'clients', 'commandes', 'historique_statuts_commande', 'journal_audit', 'lignes_commande', 'preferences_utilisateur', 'produits', 'reinitialisations_mot_de_passe', 'utilisateurs', 'verifications_email'];
+$tablesNeuves = $pdoNeuf->query("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name")->fetchAll(PDO::FETCH_COLUMN);
+verifier($tablesNeuves === $tablesAttendues, 'la base neuve contient exactement les 11 tables attendues');
+verifier($pdoNeuf->query('PRAGMA integrity_check')->fetchColumn() === 'ok' && $pdoNeuf->query('PRAGMA foreign_key_check')->fetchAll() === [], 'base neuve : intégrité et clés étrangères corrects');
+verifier($pdoNeuf->query('SELECT COUNT(*) FROM utilisateurs')->fetchColumn() == 3 && $pdoNeuf->query('SELECT COUNT(*) FROM utilisateurs WHERE email_verifie_le IS NULL')->fetchColumn() == 0, 'base neuve : 3 comptes de démonstration, tous vérifiés, sans doublon au 2e démarrage');
+verifier($pdoNeuf->query('SELECT COUNT(*) FROM commandes WHERE id NOT IN (SELECT commande_id FROM historique_statuts_commande)')->fetchColumn() == 0, 'base neuve : chaque commande de démonstration a son historique');
+
+// La base committée (database/papeterie.sqlite) a les mêmes colonnes que la base neuve : pas de dérive.
+$pdoCommitee = new PDO('sqlite:' . __DIR__ . '/../database/papeterie.sqlite');
+$ecarts = [];
+foreach ($tablesAttendues as $table) {
+    $neuve = array_column($pdoNeuf->query("PRAGMA table_info($table)")->fetchAll(PDO::FETCH_ASSOC), 'name');
+    $commitee = array_column($pdoCommitee->query("PRAGMA table_info($table)")->fetchAll(PDO::FETCH_ASSOC), 'name');
+    sort($neuve); sort($commitee);
+    if ($neuve !== $commitee) { $ecarts[] = $table; }
+}
+verifier($ecarts === [], 'la base committée a les mêmes colonnes que la base recréée' . ($ecarts ? ' (écart : ' . implode(', ', $ecarts) . ')' : ''));
+unset($pdoNeuf, $pdoCommitee);
+@unlink($fichierNeuf);
+
 echo "Tous les tests ont réussi.\n";
