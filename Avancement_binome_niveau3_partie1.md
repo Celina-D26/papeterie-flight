@@ -40,7 +40,7 @@
 | 2 | Vérification de l'adresse e-mail | Terminé | 11/12/2026 |
 | 3 | Journal des actions sensibles | Terminé | 11/12/2026 |
 | 4 | Historique des changements de statut des commandes | Terminé | 11/12/2026 |
-| 5 | Tests de sécurité de la partie 1 | À faire | … |
+| 5 | Tests de sécurité de la partie 1 | Terminé | 11/12/2026 |
 | 6 | Jalon de la partie 1 | À faire | … |
 
 ---
@@ -165,16 +165,25 @@ Règles et choix :
 
 ## Étape 5 : Tests de sécurité de la partie 1
 
+Tests réalisés le 11/12/2026 par ETU 1, en envoyant de vraies requêtes HTTP (`curl`) au serveur local, avec les comptes de démonstration.
+
 | Test | Résultat attendu | Résultat constaté |
 |---|---|---|
-| Jeton de réinitialisation expiré | Refusé avec un message clair | … |
-| Jeton de réinitialisation déjà utilisé | Refusé | … |
-| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | … |
-| Plusieurs demandes rapprochées | Limite appliquée | … |
-| Accès au journal avec un compte non administrateur | Refus (403) | … |
-| Changement de statut non autorisé par un utilisateur | Refus | … |
+| Jeton de réinitialisation expiré | Refusé avec un message clair | **OK.** Après dépassement de `expire_le`, la vérification affiche « ✕ Ce code a expiré. Génère-en un nouveau. » et le champ du nouveau mot de passe n'apparaît pas. |
+| Jeton de réinitialisation déjà utilisé | Refusé | **OK.** Le même code rejoué après un changement de mot de passe réussi est refusé : « ✕ Ce code a déjà été utilisé ou remplacé. Génère-en un nouveau. » Un nouveau code annule aussi l'ancien. |
+| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | **OK.** `inconnu@exemple.mg` obtient le même écran (« Code généré pour … », même champ « Entrer le code », code de 32 caractères). Le faux code est refusé (« Code incorrect. »), sans rien révéler sur l'existence du compte. |
+| Plusieurs demandes rapprochées | Limite appliquée | **OK.** La 4e demande pour une même adresse en 15 minutes est refusée : « ✕ Trop de demandes pour cette adresse. Réessaie dans 15 minutes. », avec un compte existant comme avec une adresse inconnue. Après 5 codes faux : « ✕ Trop d'essais. Recommence avec un nouveau code. » |
+| Accès au journal avec un compte non administrateur | Refus (403) | **OK.** `/admin/journal` renvoie 403 pour le gestionnaire et pour l'utilisateur, une redirection vers `/connexion` sans connexion, 200 pour l'administrateur. Le lien « Journal » n'est visible que dans le menu de l'administrateur. |
+| Changement de statut non autorisé par un utilisateur | Refus | **OK.** L'utilisateur reçoit 403 sur `POST /commandes/{id}/statut`. Le gestionnaire reçoit 409 pour une transition interdite (`payee` vers `annulee`, statut inventé), et l'administrateur 403. L'historique n'est pas modifié dans ces cas. |
 
-**Autres tests réalisés :** …
+**Autres tests réalisés :**
+
+- Vérification de l'e-mail : lien invalide, déjà utilisé et expiré refusés ; compte non vérifié en lecture seule (création et modification redirigées vers `/verification-email`) ; renvoi du lien limité à une fois par minute ; changement d'adresse : l'ancienne adresse reste active jusqu'au clic sur le lien envoyé à la nouvelle.
+- Jetons stockés hachés (SHA-256, 64 caractères) : aucun code ni lien en clair dans la base.
+- Journal : connexion échouée, suppression logique d'un client et d'un produit, suppression définitive d'une catégorie, changement de rôle, changement de mot de passe : chaque action écrit une ligne avec le bon utilisateur ; aucun mot de passe tapé n'apparaît dans la base.
+- Filtres du journal (action, utilisateur, période) et pagination ; valeurs invalides ignorées (`utilisateur=1 OR 1=1` est lu comme `1`, requêtes préparées).
+- Protection CSRF : les formulaires de réinitialisation, de vérification et de changement de statut envoient et contrôlent le jeton `_csrf`.
+- Limite de ces tests : réalisés par requêtes HTTP, pas à la main dans le navigateur. Le changement de la durée du code à 10 secondes (pour la démonstration) est à remettre à 900 secondes (15 minutes) avant la remise.
 
 ---
 
