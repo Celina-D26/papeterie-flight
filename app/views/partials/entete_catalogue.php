@@ -1,10 +1,6 @@
-<<<<<<< HEAD
-$cheminCatalogue = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
-=======
 <?php 
 $cheminCatalogue = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
 ?>
->>>>>>> origin/feature/Frontend
 <!DOCTYPE html>
 <html lang="fr">
 <head>

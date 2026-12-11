@@ -36,8 +36,8 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Mot de passe oublié | À faire | … |
-| 2 | Vérification de l'adresse e-mail | À faire | … |
+| 1 | Mot de passe oublié | Terminé | 11/12/2026 |
+| 2 | Vérification de l'adresse e-mail | Terminé | 11/12/2026 |
 | 3 | Journal des actions sensibles | À faire | … |
 | 4 | Historique des changements de statut des commandes | À faire | … |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
@@ -49,23 +49,31 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Page de demande de réinitialisation | [ ] | … | … |
-| Jeton aléatoire stocké avec une date d'expiration | [ ] | … | … |
-| Lien de réinitialisation envoyé (envoi réel ou simulé) | [ ] | … | … |
-| Page de saisie du nouveau mot de passe | [ ] | … | … |
-| Jeton à usage unique, invalidé après emploi | [ ] | … | … |
-| Message identique que le compte existe ou non | [ ] | … | … |
-| Limite du nombre de demandes par adresse ou par période | [ ] | … | … |
+| Page de demande de réinitialisation | [x] | 11/12/2026 | ETU 1 (`/mot-de-passe-oublie`, lien rouge « Mot de passe oublié ? » après une connexion refusée) |
+| Jeton aléatoire stocké avec une date d'expiration | [x] | 11/12/2026 | ETU 1 (table `reinitialisations_mot_de_passe`, colonne `expire_le`) |
+| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | 11/12/2026 | ETU 1 (envoi simulé : `database/emails.log`, code affiché à l'écran avec bouton « copier » en mode démonstration) |
+| Page de saisie du nouveau mot de passe | [x] | 11/12/2026 | ETU 1 (affichée seulement après vérification du code) |
+| Jeton à usage unique, invalidé après emploi | [x] | 11/12/2026 | ETU 1 (`utilise_le` renseigné dans la même transaction que le changement de mot de passe) |
+| Message identique que le compte existe ou non | [x] | 11/12/2026 | ETU 1 |
+| Limite du nombre de demandes par adresse ou par période | [x] | 11/12/2026 | ETU 1 (3 demandes par adresse et par période de 10s ; 5 codes faux maximum) |
 
 **Choix à justifier :**
 
-- Durée de validité du jeton et raison de ce choix : …
-- Jeton stocké en clair ou haché, avec la raison : …
-- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : …
+- Durée de validité du jeton et raison de ce choix : **15 minutes**. Le code sert tout de suite après la demande ; plus la durée est longue, plus une personne qui verrait le code (écran partagé, boîte mail ouverte) a de temps pour s'en servir. Si le délai est dépassé, on génère simplement un nouveau code.
+- Jeton stocké en clair ou haché, avec la raison : **haché (SHA-256)**. Le code (32 caractères aléatoires, `random_bytes(16)`) n'est jamais écrit en clair dans la base : une fuite de la base ne permet pas de réinitialiser un compte. Un simple SHA-256 suffit ici car le jeton est long et aléatoire (contrairement à un mot de passe choisi par une personne).
+- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : **simulé**. Le message est écrit dans `database/emails.log`, et en mode démonstration le code est affiché sur la page avec une icône de copie. Avec `PAPETERIE_ENV=production`, le code n'est plus affiché à l'écran.
+
+Autres décisions :
+
+- Même réponse pour une adresse inconnue : une demande est enregistrée sans jeton utilisable et un faux code est affiché ; la limite de demandes s'applique de la même façon.
+- Un nouveau code annule les précédents (un seul code valable à la fois).
+- Après 5 codes erronés, il faut redemander un code.
 
 **Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**
 
-…
+Un jeton qui n'expire jamais reste utilisable si quelqu'un le retrouve plus tard (ancien e-mail, historique, capture d'écran) ; l'expiration réduit cette fenêtre à quelques minutes.
+S'il pouvait servir plusieurs fois, une personne qui l'a copié pourrait changer à nouveau le mot de passe après la vraie propriétaire du compte.
+Avec une durée courte et un usage unique, le jeton ne prouve qu'une chose : « la personne qui a demandé la réinitialisation est celle qui change le mot de passe, maintenant ».
 
 ---
 
@@ -73,12 +81,12 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 11/12/2026 | ETU004372 |
-| Lien de vérification envoyé à l'inscription | [x] | 11/12/2026 | ETU004372 |
-| Renvoi possible du lien | [x] | 11/12/2026 | ETU004372 |
-| Accès limité tant que l'adresse n'est pas vérifiée | [x] | 11/12/2026 | ETU004372 |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 11/12/2026 | ETU004372 |
-| Ancienne adresse conservée jusqu'à la confirmation | [x] | 11/12/2026 | ETU004372 |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 11/12/2026 | ETU2 |
+| Lien de vérification envoyé à l'inscription | [x] | 11/12/2026 | ETU2 |
+| Renvoi possible du lien | [x] | 11/12/2026 | ETU2 |
+| Accès limité tant que l'adresse n'est pas vérifiée | [x] | 11/12/2026 | ETU2 |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 11/12/2026 | ETU2 |
+| Ancienne adresse conservée jusqu'à la confirmation | [x] | 11/12/2026 | ETU2 |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 

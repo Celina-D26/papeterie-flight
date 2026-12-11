@@ -487,3 +487,32 @@ h1 { letter-spacing: -.02em; }
     .filtre-periode { flex-wrap: wrap; }
     .filtre-periode select { min-width: 0; flex: 1; }
 }
+
+/* ---------- Mot de passe oublié ---------- */
+.lien-oublie { margin: -8px 0 16px; font-size: 14px; }
+.lien-oublie a { color: var(--terre); font-weight: 700; }
+
+.etapes { display: flex; gap: 8px; list-style: none; padding: 0; margin: 0 0 18px; font-size: 12px; }
+.etapes li {
+    flex: 1; text-align: center; padding: 6px 4px;
+    border-bottom: 3px solid var(--bordure); color: var(--gris);
+}
+.etapes li.en-cours { border-color: var(--vert); color: var(--vert); font-weight: 700; }
+.etapes li.faite { border-color: var(--vert); color: var(--encre); }
+
+.code-jeton {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--fond); border: 1px dashed var(--vert);
+    border-radius: var(--rayon); padding: 10px 12px;
+}
+.code-jeton code { flex: 1; font-size: 15px; word-break: break-all; user-select: all; }
+.copier {
+    flex-shrink: 0; width: 40px; height: 40px;
+    display: grid; place-items: center;
+    background: var(--surface); border: 1px solid var(--bordure); border-radius: 8px;
+    color: var(--encre); cursor: pointer;
+}
+.copier:hover { background: var(--vert-clair); color: var(--vert); }
+.copier .icone-ok { display: none; color: var(--vert); }
+.copier.copie .icone-copie { display: none; }
+.copier.copie .icone-ok { display: block; }
