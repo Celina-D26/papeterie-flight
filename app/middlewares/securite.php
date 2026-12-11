@@ -75,7 +75,7 @@ function exiger_connexion($retour = null)
     }
 
     $pdo = Flight::get('pdo');
-    $requete = $pdo->prepare('SELECT id, nom, email, role FROM utilisateurs WHERE id = :id');
+    $requete = $pdo->prepare('SELECT id, nom, email, role, email_verifie_le, email_en_attente FROM utilisateurs WHERE id = :id');
     $requete->execute(['id' => $_SESSION['utilisateur']['id']]);
     $utilisateur = $requete->fetch();
 
@@ -95,5 +95,27 @@ function exiger_roles($roles, $retour = null)
 
     if (!in_array($_SESSION['utilisateur']['role'], $roles)) {
         Flight::halt(403, 'Accès interdit : ton rôle ne permet pas d’ouvrir cette page.');
+    }
+
+    exiger_email_verifie();
+}
+
+// Tant que l'adresse e-mail n'est pas vérifiée, la personne peut se connecter et CONSULTER
+// (listes, fiches, tableau de bord, profil), mais pas créer, modifier ni supprimer :
+// tout envoi de formulaire et les pages "nouveau / nouvelle / modifier" sont refusés.
+function exiger_email_verifie()
+{
+    if (!empty($_SESSION['utilisateur']['email_verifie_le'])) {
+        return;
+    }
+
+    $chemin = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH);
+    $ecriture = ($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET'
+        || preg_match('#/(nouveau|nouvelle|modifier)$#', $chemin);
+
+    if ($ecriture) {
+        $_SESSION['flash_verification'] = 'Vérifie ton adresse e-mail pour créer ou modifier des données.';
+        Flight::redirect('/verification-email');
+        exit;
     }
 }

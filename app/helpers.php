@@ -110,3 +110,9 @@ function page_demandee($pages)
     $page = (int) ($_GET['page'] ?? 1);
     return min(max(1, $page), $pages);
 }
+
+// Vrai si l'adresse e-mail de la personne connectée est vérifiée.
+function email_verifie()
+{
+    return !empty($_SESSION['utilisateur']['email_verifie_le']);
+}

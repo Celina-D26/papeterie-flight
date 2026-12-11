@@ -27,9 +27,24 @@ class ProfilController
             return;
         }
 
-        $erreur = $this->utilisateurs->changerInfos($_SESSION['utilisateur']['id'], $nom, $email);
-        if ($erreur !== null) {
-            $this->afficher(['infos' => $erreur], null, $nom, $email);
+        $id = $_SESSION['utilisateur']['id'];
+        $this->utilisateurs->changerNom($id, $nom);
+
+        // Nouvelle adresse : elle doit être vérifiée avant de remplacer l'ancienne.
+        if (strtolower($email) !== strtolower($_SESSION['utilisateur']['email'])) {
+            if (($attente = attente_renvoi($this->utilisateurs, $id)) > 0) {
+                $this->afficher(['infos' => 'Patiente ' . $attente . ' secondes avant de demander un nouveau lien.'], null, $nom, $email);
+                return;
+            }
+            $erreur = $this->utilisateurs->demanderChangementEmail($id, $email);
+            if ($erreur !== null) {
+                $this->afficher(['infos' => $erreur], null, $nom, $email);
+                return;
+            }
+            envoyer_lien_verification($this->utilisateurs, $_SESSION['utilisateur'], strtolower($email));
+            $_SESSION['flash'] = 'Nom enregistré. Un lien a été envoyé à ' . strtolower($email)
+                . ' : ton ancienne adresse reste utilisée jusqu’à la confirmation.';
+            Flight::redirect('/profil');
             return;
         }
 

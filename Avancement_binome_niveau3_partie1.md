@@ -73,16 +73,25 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [ ] | … | … |
-| Lien de vérification envoyé à l'inscription | [ ] | … | … |
-| Renvoi possible du lien | [ ] | … | … |
-| Accès limité tant que l'adresse n'est pas vérifiée | [ ] | … | … |
-| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [ ] | … | … |
-| Ancienne adresse conservée jusqu'à la confirmation | [ ] | … | … |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [x] | 11/12/2026 | ETU004372 |
+| Lien de vérification envoyé à l'inscription | [x] | 11/12/2026 | ETU004372 |
+| Renvoi possible du lien | [x] | 11/12/2026 | ETU004372 |
+| Accès limité tant que l'adresse n'est pas vérifiée | [x] | 11/12/2026 | ETU004372 |
+| Changement d'adresse : nouvelle adresse vérifiée avant remplacement | [x] | 11/12/2026 | ETU004372 |
+| Ancienne adresse conservée jusqu'à la confirmation | [x] | 11/12/2026 | ETU004372 |
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
-…
+Une personne non vérifiée peut se connecter et **consulter** (tableau de bord, listes, fiches, profil), mais elle ne peut **ni créer, ni modifier, ni supprimer** : tout envoi de formulaire et les pages « nouveau / nouvelle / modifier » sont refusés côté serveur (`exiger_email_verifie()` dans `app/middlewares/securite.php`) et redirigés vers `/verification-email`. Un bandeau lui rappelle de vérifier son adresse.
+
+Justification : bloquer totalement la connexion empêcherait de renvoyer le lien depuis l'application, alors que la lecture seule ne présente aucun risque. Les écritures, elles, engagent l'entreprise : on veut qu'elles viennent d'une adresse que la personne contrôle réellement. Les comptes existants avant cette fonction et les comptes de démonstration sont considérés comme vérifiés.
+
+**Choix techniques :**
+
+- Jeton de 64 caractères hexadécimaux aléatoires (`random_bytes(32)`), stocké **haché en SHA-256** : une fuite de la base ne donne aucun lien utilisable.
+- Validité de 24 heures, usage unique (`utilise_le`), un seul lien valable à la fois par personne (les anciens sont supprimés à chaque nouvel envoi).
+- Changement d'adresse : la nouvelle adresse est stockée dans `email_en_attente`, le lien est envoyé à cette adresse, et `email` ne change qu'au clic. L'ancienne reste utilisée pour se connecter jusqu'à là ; le changement peut être annulé depuis le profil.
+- Envoi **simulé** : chaque e-mail est écrit dans `database/emails.log` (ignoré par Git) et affiché sur la page `/boite-mail` pour la démonstration.
 
 ---
 

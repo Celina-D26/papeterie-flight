@@ -152,9 +152,11 @@ class AuthController
         }
 
         // Le compte est créé : on connecte directement la personne, sans repasser par la connexion.
-        $this->connecter($this->utilisateurs->parEmail($email));
+        $nouveau = $this->utilisateurs->parEmail($email);
+        envoyer_lien_verification($this->utilisateurs, $nouveau);
+        $this->connecter($nouveau);
         unset($_SESSION['inscription_autorisee']);
-        $_SESSION['flash'] = 'Compte créé. Bienvenue dans la papeterie !';
+        $_SESSION['flash'] = 'Compte créé. Bienvenue dans la papeterie ! Un lien de vérification a été envoyé à ' . $nouveau['email'] . '.';
         Flight::redirect($this->destinationApresConnexion());
     }
 

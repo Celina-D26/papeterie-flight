@@ -14,6 +14,7 @@ require __DIR__ . '/../app/config/environnement.php';
 require __DIR__ . '/../app/config/database.php';
 require __DIR__ . '/../app/helpers.php';
 require __DIR__ . '/../app/middlewares/securite.php';
+require __DIR__ . '/../app/mail.php';
 require __DIR__ . '/../app/models/Utilisateur.php';
 require __DIR__ . '/../app/models/Client.php';
 require __DIR__ . '/../app/models/Produit.php';
@@ -26,6 +27,7 @@ require __DIR__ . '/../app/controllers/CategorieController.php';
 require __DIR__ . '/../app/controllers/CommandeController.php';
 require __DIR__ . '/../app/controllers/ProfilController.php';
 require __DIR__ . '/../app/controllers/AdministrationController.php';
+require __DIR__ . '/../app/controllers/VerificationEmailController.php';
 
 // Base de données
 $pdo = connexion_base();
@@ -48,6 +50,7 @@ $categories = new CategorieController($modeleProduit);
 $commandes = new CommandeController($modeleCommande);
 $profil = new ProfilController($modeleUtilisateur);
 $administration = new AdministrationController($modeleUtilisateur);
+$verificationEmail = new VerificationEmailController($modeleUtilisateur);
 
 // Routes (adresses du site)
 require __DIR__ . '/../app/config/routes.php';

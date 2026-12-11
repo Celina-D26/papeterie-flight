@@ -81,6 +81,12 @@ $icones = [
 
     <div class="zone">
         <main class="contenu">
+            <?php if (!email_verifie() && strpos($chemin, '/verification-email') !== 0): ?>
+                <p class="alerte alerte-info" role="status">
+                    ! Ton adresse e-mail n’est pas vérifiée : tu peux consulter les données, mais pas les modifier.
+                    <a href="/verification-email"><strong>Vérifier maintenant</strong></a>
+                </p>
+            <?php endif; ?>
             <?php if (!empty($fil)): ?>
                 <nav class="fil" aria-label="Fil d’Ariane">
                     <?php foreach ($fil as $i => $element): ?>
