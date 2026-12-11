@@ -377,4 +377,22 @@ verifier($produits->restaurer($produitLie) && $produits->trouver($produitLie) !=
 verifier(is_string($produits->supprimerDefinitivement($produitLie)), 'un produit actif ne peut pas être effacé définitivement');
 verifier(isset(actions_journal()['client_restaure'], actions_journal()['produit_supprime_definitif']), 'les actions de la corbeille ont un libellé dans le journal');
 
+// ----- Partie 2, étape 2 : alertes du tableau de bord -----
+$retardAttendu = $pdo->query("SELECT COUNT(*) FROM commandes WHERE statut = 'en_cours' AND julianday('now') - julianday(cree_le) > " . Commande::JOURS_RETARD)->fetchColumn();
+verifier($commandes->nombreEnRetard() >= $retardAttendu - 1 && $commandes->nombreEnRetard() <= $retardAttendu, 'le nombre de commandes en retard vient de la base (statut en cours + ancienneté)');
+verifier($commandes->page(1, 100, '', '', 0, '', null, true)['total'] === $commandes->nombreEnRetard(), 'la liste filtrée « en retard » a le même nombre de lignes que l’alerte');
+verifier($commandes->page(1, 100, '', '', 0, '', null, true)['total'] <= $commandes->nombreEnCours(), 'une commande en retard est forcément en cours');
+$recente = $commandes->creer($pdo->query('SELECT id FROM clients WHERE supprime_le IS NULL LIMIT 1')->fetchColumn(), 1, [['produit_id' => $pdo->query('SELECT id FROM produits WHERE supprime_le IS NULL AND stock > 5 LIMIT 1')->fetchColumn(), 'quantite' => 1]]);
+verifier(!in_array($recente, array_column($commandes->page(1, 100, '', '', 0, '', null, true)['elements'], 'id')), 'une commande toute neuve n’est pas en retard');
+$ancienne = $pdo->query("SELECT id FROM commandes WHERE statut = 'en_cours' ORDER BY id LIMIT 1")->fetchColumn();
+$pdo->exec("UPDATE commandes SET cree_le = datetime('now', '-10 days') WHERE id = $ancienne");
+$avantPaiement = $commandes->nombreEnRetard();
+verifier(in_array($ancienne, array_column($commandes->page(1, 100, '', '', 0, '', null, true)['elements'], 'id')), 'une commande en cours vieille de 10 jours est en retard');
+$commandes->changerStatut($ancienne, 'payee', 1);
+verifier($commandes->nombreEnRetard() === $avantPaiement - 1, 'une commande payée n’est plus en retard');
+$utilisateurSimple = $pdo->query("SELECT utilisateur_id FROM commandes GROUP BY utilisateur_id ORDER BY COUNT(*) DESC LIMIT 1")->fetchColumn();
+verifier($commandes->nombreEnRetard($utilisateurSimple) <= $commandes->nombreEnRetard(), 'un utilisateur ne compte que ses propres commandes en retard');
+verifier($produits->nombreStockBas() === (int) $pdo->query('SELECT COUNT(*) FROM produits WHERE supprime_le IS NULL AND stock < ' . Produit::STOCK_BAS)->fetchColumn(), 'l’alerte de stock bas utilise le seuil de ' . Produit::STOCK_BAS . ' unités');
+verifier($produits->page(1, 100, '', 0, 'bas', 'nom', 'ASC')['total'] === $produits->nombreStockBas(), 'la liste « stock bas » a le même nombre de lignes que l’alerte');
+
 echo "Tous les tests ont réussi.\n";

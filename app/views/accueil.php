@@ -35,6 +35,46 @@ $role = role_connecte();
         </form>
     </div>
 
+    <?php
+    // Alertes : chaque ligne a une icône ET un texte (la couleur n'est jamais seule) et un lien vers la liste filtrée.
+    $alertes = [];
+    if ($stockBas > 0) {
+        $alertes[] = [
+            'classe' => 'alerte-ligne-rouge',
+            'icone' => '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+            'type' => 'Stock bas',
+            'texte' => (int) $stockBas . ' produit(s) ont moins de ' . Produit::STOCK_BAS . ' unités en stock.',
+            'lien' => '/produits?stock=bas',
+            'action' => 'Voir les produits',
+        ];
+    }
+    if ($enRetard > 0) {
+        $alertes[] = [
+            'classe' => 'alerte-ligne-orange',
+            'icone' => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+            'type' => 'Commandes en retard',
+            'texte' => (int) $enRetard . ' commande(s) en cours depuis plus de ' . Commande::JOURS_RETARD . ' jours.',
+            'lien' => '/commandes?retard=1',
+            'action' => 'Voir les commandes',
+        ];
+    }
+    ?>
+    <section class="alertes" aria-label="Alertes">
+        <?php if (!$alertes): ?>
+            <p class="alerte-ligne alerte-ligne-vert">
+                <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span><strong>Aucune alerte.</strong> Les stocks et les commandes en cours sont à jour.</span>
+            </p>
+        <?php endif; ?>
+        <?php foreach ($alertes as $alerte): ?>
+            <p class="alerte-ligne <?= $alerte['classe'] ?>" role="status">
+                <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><?= $alerte['icone'] ?></svg>
+                <span><strong><?= e($alerte['type']) ?> :</strong> <?= e($alerte['texte']) ?></span>
+                <a href="<?= e($alerte['lien']) ?>"><strong><?= e($alerte['action']) ?> ›</strong></a>
+            </p>
+        <?php endforeach; ?>
+    </section>
+
     <div class="grille-4">
         <div class="carte indicateur">
             <span class="indicateur-icone ind-vert"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>

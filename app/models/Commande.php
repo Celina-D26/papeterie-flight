@@ -3,6 +3,9 @@
 
 class Commande
 {
+    // Une commande « en cours » depuis plus de ce nombre de jours est en retard.
+    const JOURS_RETARD = 3;
+
     // Transitions de statut autorisées : statut de départ => [statut suivant => rôles autorisés].
     // "payee" et "annulee" sont des statuts finaux : aucune sortie possible.
     const TRANSITIONS = [
@@ -53,6 +56,20 @@ class Commande
         return ' AND commandes.utilisateur_id = ' . (int) $utilisateurId;
     }
 
+    // Condition SQL d'une commande en retard (la même pour le compteur et pour la liste filtrée).
+    // $alias : nom ou alias de la table commandes dans la requête.
+    private function conditionRetard($alias)
+    {
+        return "$alias.statut = 'en_cours' AND date($alias.cree_le) <= date('now', '-" . (int) self::JOURS_RETARD . " days')";
+    }
+
+    // Nombre de commandes en retard, calculé par la base de données.
+    public function nombreEnRetard($utilisateurId = null)
+    {
+        $sql = 'SELECT COUNT(*) FROM commandes WHERE ' . $this->conditionRetard('commandes') . $this->seulementLesMiennes($utilisateurId);
+        return (int) $this->pdo->query($sql)->fetchColumn();
+    }
+
     public function nombreEnCours($utilisateurId = null)
     {
         $sql = "SELECT COUNT(*) FROM commandes WHERE statut = 'en_cours'" . $this->seulementLesMiennes($utilisateurId);
@@ -91,7 +108,7 @@ class Commande
 
     // Retourne une page de commandes : ['elements' => [...], 'total' => nombre].
     // $utilisateurId : si on le donne, on ne voit que les commandes de cette personne.
-    public function page($page, $taillePage, $recherche, $statut, $clientId, $dateDebut, $utilisateurId = null)
+    public function page($page, $taillePage, $recherche, $statut, $clientId, $dateDebut, $utilisateurId = null, $enRetard = false)
     {
         $conditions = '1 = 1';
         $parametres = [];
@@ -111,6 +128,9 @@ class Commande
         if ($dateDebut !== '') {
             $conditions .= ' AND date(c.cree_le) >= :debut';
             $parametres['debut'] = $dateDebut;
+        }
+        if ($enRetard) {
+            $conditions .= ' AND ' . $this->conditionRetard('c');
         }
         if ($utilisateurId !== null) {
             $conditions .= ' AND c.utilisateur_id = :utilisateur';

@@ -528,3 +528,18 @@ h1 { letter-spacing: -.02em; }
     border-radius: 50%; background: var(--vert); border: 2px solid var(--surface);
 }
 .historique-date { font-size: 13px; color: var(--gris); min-width: 120px; }
+
+/* ---------- Alertes du tableau de bord ---------- */
+.alertes { display: grid; gap: 10px; margin-bottom: 20px; }
+.alerte-ligne {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    margin: 0; padding: 12px 16px;
+    border: 1px solid; border-left-width: 5px; border-radius: 12px;
+    background: var(--surface);
+}
+.alerte-ligne .icone { width: 22px; height: 22px; }
+.alerte-ligne span { flex: 1; min-width: 200px; }
+.alerte-ligne a { white-space: nowrap; color: inherit; }
+.alerte-ligne-rouge { border-color: #e6bfb5; border-left-color: var(--terre); color: #8f3a22; background: var(--terre-clair); }
+.alerte-ligne-orange { border-color: #ecd9a0; border-left-color: #c58a00; color: var(--orange); background: var(--orange-clair); }
+.alerte-ligne-vert { border-color: #b9d6c6; border-left-color: var(--vert); color: var(--vert); background: var(--vert-clair); }

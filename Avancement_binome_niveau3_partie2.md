@@ -37,7 +37,7 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Corbeille et restauration | Terminé | 11/12/2026 |
-| 2 | Alertes du tableau de bord | À faire | … |
+| 2 | Alertes du tableau de bord | Terminé | 11/12/2026 |
 | 3 | Préférences de l'utilisateur | À faire | … |
 | 4 | Gestion de la perte de connexion | À faire | … |
 | 5 | Contrôle qualité final | À faire | … |
@@ -83,21 +83,36 @@ Choix retenu : seul l'administrateur vide la corbeille, élément par élément,
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Alerte de stock bas, avec un seuil défini | [ ] | … | … |
-| Alerte de commandes en retard | [ ] | … | … |
-| Alertes affichées avec un texte et une icône, pas la couleur seule | [ ] | … | … |
-| Lien de chaque alerte vers la liste filtrée correspondante | [ ] | … | … |
-| Calcul des alertes réalisé côté base de données | [ ] | … | … |
+| Alerte de stock bas, avec un seuil défini | [x] | 11/12/2026 | ETU 2 (seuil fixe de 10 unités, constante `Produit::STOCK_BAS`) |
+| Alerte de commandes en retard | [x] | 11/12/2026 | ETU 2 (constante `Commande::JOURS_RETARD` = 3 jours) |
+| Alertes affichées avec un texte et une icône, pas la couleur seule | [x] | 11/12/2026 | ETU 2 (bloc « Alertes » en haut du tableau de bord : icône + type en gras + phrase ; la couleur n'est qu'un renfort) |
+| Lien de chaque alerte vers la liste filtrée correspondante | [x] | 11/12/2026 | ETU 2 (`/produits?stock=bas` et `/commandes?retard=1`, le filtre est conservé dans la pagination) |
+| Calcul des alertes réalisé côté base de données | [x] | 11/12/2026 | ETU 2 (deux `SELECT COUNT(*)` ; aucun tri ni comptage en PHP) |
 
 **Définitions retenues :**
 
-- Seuil de stock bas (valeur fixe ou propre à chaque produit) : …
-- Critère d'une commande en retard : …
+- Seuil de stock bas (valeur fixe ou propre à chaque produit) : **valeur fixe de 10 unités pour tous les produits** (constante `Produit::STOCK_BAS`). Un produit est en stock bas si `stock < 10`. Valeur fixe choisie car la table `produits` n'a pas de colonne « seuil » et qu'un seul chiffre est simple à expliquer et à changer en un seul endroit. Limite : un produit vendu en grande quantité et un produit rare ont le même seuil ; un seuil par produit serait une amélioration possible.
+- Critère d'une commande en retard : **une commande au statut `en_cours` créée il y a plus de 3 jours** (constante `Commande::JOURS_RETARD`). Une commande payée ou annulée n'est jamais en retard. L'utilisateur ne voit que le retard de ses propres commandes, le gestionnaire voit celui de toutes les commandes.
+
+Le même texte SQL sert à compter l'alerte et à filtrer la liste (`Commande::conditionRetard()`), donc le nombre affiché dans l'alerte est toujours égal au nombre de lignes de la liste ouverte par le lien.
 
 **Requête SQL de l'alerte de stock bas (à coller) :**
 
 ```sql
-…
+SELECT COUNT(*)
+FROM produits
+WHERE supprime_le IS NULL   -- on ignore les produits à la corbeille
+  AND stock < :limite;      -- :limite = 10 (Produit::STOCK_BAS)
+```
+
+Requête de l'alerte de commandes en retard (pour information) :
+
+```sql
+SELECT COUNT(*)
+FROM commandes
+WHERE statut = 'en_cours'
+  AND date(cree_le) <= date('now', '-3 days');
+-- pour un utilisateur simple : AND utilisateur_id = :utilisateur
 ```
 
 ---

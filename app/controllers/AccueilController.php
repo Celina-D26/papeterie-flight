@@ -34,6 +34,7 @@ class AccueilController
             $donnees['stockBas'] = $this->produits->nombreStockBas();
             $donnees['clientsCeMois'] = $this->clients->nombreCeMois();
             $donnees['enCours'] = $this->commandes->nombreEnCours($utilisateurId);
+            $donnees['enRetard'] = $this->commandes->nombreEnRetard($utilisateurId);
             $donnees['aPreparer'] = $this->commandes->nombreEnCoursAujourdhui($utilisateurId);
             $dateDebut = date('Y-m-d', strtotime('-' . ($semaines * 7 - 1) . ' days'));
             $donnees['chiffreAffaires'] = $this->commandes->chiffreAffaires($dateDebut, $utilisateurId);

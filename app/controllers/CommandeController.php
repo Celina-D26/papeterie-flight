@@ -31,13 +31,14 @@ class CommandeController
             $periode = 0;
         }
         $dateDebut = $periode > 0 ? date('Y-m-d', strtotime('-' . $periode . ' days')) : '';
+        $enRetard = ($_GET['retard'] ?? '') === '1';
         $utilisateurId = $this->filtreUtilisateur();
 
-        $resultat = $this->commandes->page(1, self::PAR_PAGE, $recherche, $statut, $clientId, $dateDebut, $utilisateurId);
+        $resultat = $this->commandes->page(1, self::PAR_PAGE, $recherche, $statut, $clientId, $dateDebut, $utilisateurId, $enRetard);
         $pages = nombre_de_pages($resultat['total'], self::PAR_PAGE);
         $page = page_demandee($pages);
         if ($page > 1) {
-            $resultat = $this->commandes->page($page, self::PAR_PAGE, $recherche, $statut, $clientId, $dateDebut, $utilisateurId);
+            $resultat = $this->commandes->page($page, self::PAR_PAGE, $recherche, $statut, $clientId, $dateDebut, $utilisateurId, $enRetard);
         }
 
         Flight::render('commandes/index.php', [
@@ -51,6 +52,7 @@ class CommandeController
             'statut' => $statut,
             'client' => $clientId,
             'periode' => $periode,
+            'enRetard' => $enRetard,
             'clients' => $this->commandes->clients(),
             'enCours' => $this->commandes->nombreEnCours(),
             'message' => lire_message(),

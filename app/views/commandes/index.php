@@ -1,7 +1,7 @@
 <?php
 $fil = [['Accueil', '/'], ['Commandes', null]];
 require __DIR__ . '/../partials/entete.php';
-$filtres = ['q' => $q, 'periode' => $periode, 'statut' => $statut, 'client' => $client];
+$filtres = ['q' => $q, 'periode' => $periode, 'statut' => $statut, 'client' => $client, 'retard' => $enRetard ? '1' : ''];
 ?>
 
 <div class="entete-page">
@@ -16,7 +16,15 @@ $filtres = ['q' => $q, 'periode' => $periode, 'statut' => $statut, 'client' => $
     <p class="alerte alerte-succes" role="status">✓ <?= e($message) ?></p>
 <?php endif; ?>
 
+<?php if ($enRetard): ?>
+    <p class="alerte alerte-info" role="status">
+        ⏱ Filtre actif : commandes en cours depuis plus de <?= (int) Commande::JOURS_RETARD ?> jours.
+        <a href="/commandes"><strong>Voir toutes les commandes</strong></a>
+    </p>
+<?php endif; ?>
+
 <form class="filtres" method="get" action="/commandes">
+    <?php if ($enRetard): ?><input type="hidden" name="retard" value="1"><?php endif; ?>
     <label for="q" class="cache">Rechercher</label>
     <input type="search" id="q" name="q" data-recherche-auto value="<?= e($q) ?>" placeholder="Référence ou client…">
 
