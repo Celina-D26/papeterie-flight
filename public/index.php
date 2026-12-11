@@ -30,6 +30,7 @@ require __DIR__ . '/../app/controllers/ProfilController.php';
 require __DIR__ . '/../app/controllers/AdministrationController.php';
 require __DIR__ . '/../app/controllers/VerificationEmailController.php';
 require __DIR__ . '/../app/controllers/JournalController.php';
+require __DIR__ . '/../app/controllers/CorbeilleController.php';
 
 // Base de données
 $pdo = connexion_base();
@@ -54,6 +55,7 @@ $profil = new ProfilController($modeleUtilisateur);
 $administration = new AdministrationController($modeleUtilisateur);
 $verificationEmail = new VerificationEmailController($modeleUtilisateur);
 $journalAdmin = new JournalController($modeleUtilisateur);
+$corbeille = new CorbeilleController($modeleClient, $modeleProduit);
 
 // Routes (adresses du site)
 require __DIR__ . '/../app/config/routes.php';

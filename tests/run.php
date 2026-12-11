@@ -350,4 +350,31 @@ verifier(count($histo) === 2 && $histo[0]['ancien_statut'] === null && $histo[0]
 verifier(!$commandes->changerStatut($idHisto, 'annulee', 1) && count($commandes->historique($idHisto)) === 2, 'un changement refusé n’ajoute rien à l’historique');
 verifier($pdo->query('SELECT COUNT(*) FROM commandes WHERE id NOT IN (SELECT commande_id FROM historique_statuts_commande)')->fetchColumn() == 0, 'chaque commande a au moins une ligne d’historique');
 
+// ----- Partie 2, étape 1 : corbeille et restauration -----
+$clientCorbeille = $pdo->query('SELECT id FROM clients WHERE supprime_le IS NULL AND id NOT IN (SELECT client_id FROM commandes) LIMIT 1')->fetchColumn();
+if (!$clientCorbeille) {
+    $clients->creer(['nom' => 'Sans commande', 'telephone' => '', 'email' => '', 'adresse' => '']);
+    $clientCorbeille = $pdo->query('SELECT MAX(id) FROM clients')->fetchColumn();
+}
+$clientAvecCommande = $pdo->query('SELECT client_id FROM commandes WHERE client_id IN (SELECT id FROM clients WHERE supprime_le IS NULL) LIMIT 1')->fetchColumn();
+verifier(is_string($clients->supprimerDefinitivement($clientCorbeille)), 'un client actif ne peut pas être effacé définitivement (il faut d’abord la corbeille)');
+$clients->supprimer($clientCorbeille);
+verifier(in_array($clientCorbeille, array_column($clients->corbeille(), 'id')), 'un client supprimé apparaît dans la corbeille');
+verifier($clients->restaurer($clientCorbeille) && $clients->trouver($clientCorbeille) !== null, 'restaurer remet le client dans la liste');
+verifier(!$clients->restaurer($clientCorbeille), 'restaurer un client déjà restauré ne fait rien');
+$clients->supprimer($clientCorbeille);
+verifier($clients->supprimerDefinitivement($clientCorbeille) === true && $pdo->query("SELECT COUNT(*) FROM clients WHERE id = $clientCorbeille")->fetchColumn() == 0, 'un client sans commande peut être effacé pour de bon depuis la corbeille');
+$nombreCommandes = $pdo->query("SELECT COUNT(*) FROM commandes WHERE client_id = $clientAvecCommande")->fetchColumn();
+$clients->supprimer($clientAvecCommande);
+verifier(is_string($clients->supprimerDefinitivement($clientAvecCommande)), 'un client qui a des commandes ne peut pas être effacé pour de bon');
+$clients->restaurer($clientAvecCommande);
+verifier($pdo->query("SELECT COUNT(*) FROM commandes WHERE client_id = $clientAvecCommande")->fetchColumn() == $nombreCommandes, 'supprimer puis restaurer un client ne touche pas à ses commandes');
+
+$produitLie = $pdo->query('SELECT produit_id FROM lignes_commande LIMIT 1')->fetchColumn();
+$produits->supprimer($produitLie);
+verifier(in_array($produitLie, array_column($produits->corbeille(), 'id')) && is_string($produits->supprimerDefinitivement($produitLie)), 'un produit présent dans des commandes reste dans la corbeille');
+verifier($produits->restaurer($produitLie) && $produits->trouver($produitLie) !== null, 'restaurer remet le produit au catalogue');
+verifier(is_string($produits->supprimerDefinitivement($produitLie)), 'un produit actif ne peut pas être effacé définitivement');
+verifier(isset(actions_journal()['client_restaure'], actions_journal()['produit_supprime_definitif']), 'les actions de la corbeille ont un libellé dans le journal');
+
 echo "Tous les tests ont réussi.\n";

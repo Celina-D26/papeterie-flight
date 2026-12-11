@@ -165,4 +165,43 @@ class Produit
         $requete->execute(['id' => $id]);
         return $requete->rowCount() > 0;
     }
+
+    // ----- Corbeille -----
+
+    public function corbeille()
+    {
+        return $this->pdo->query(
+            'SELECT p.id, p.nom, p.prix, p.stock, p.supprime_le, c.nom AS categorie,
+                    (SELECT COUNT(*) FROM lignes_commande WHERE produit_id = p.id) AS nombre_lignes
+             FROM produits p LEFT JOIN categories c ON c.id = p.categorie_id
+             WHERE p.supprime_le IS NOT NULL ORDER BY p.supprime_le DESC, p.id DESC'
+        )->fetchAll();
+    }
+
+    // Remet un produit au catalogue (même prix, même stock). Sa catégorie existe toujours :
+    // une catégorie qui contient des produits, même retirés, ne peut pas être supprimée.
+    public function restaurer($id)
+    {
+        $requete = $this->pdo->prepare('UPDATE produits SET supprime_le = NULL WHERE id = :id AND supprime_le IS NOT NULL');
+        $requete->execute(['id' => $id]);
+        return $requete->rowCount() > 0;
+    }
+
+    // Efface la ligne pour de bon, depuis la corbeille et seulement si aucune commande ne l'utilise.
+    // Retourne true, ou un message d'erreur.
+    public function supprimerDefinitivement($id)
+    {
+        $requete = $this->pdo->prepare('SELECT COUNT(*) FROM produits WHERE id = :id AND supprime_le IS NOT NULL');
+        $requete->execute(['id' => $id]);
+        if ($requete->fetchColumn() == 0) {
+            return 'Ce produit n’est pas dans la corbeille.';
+        }
+        $requete = $this->pdo->prepare('SELECT COUNT(*) FROM lignes_commande WHERE produit_id = :id');
+        $requete->execute(['id' => $id]);
+        if ($requete->fetchColumn() > 0) {
+            return 'Ce produit figure dans des commandes : il reste dans la corbeille pour conserver l’historique des ventes.';
+        }
+        $this->pdo->prepare('DELETE FROM produits WHERE id = :id')->execute(['id' => $id]);
+        return true;
+    }
 }

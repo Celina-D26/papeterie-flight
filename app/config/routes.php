@@ -207,6 +207,20 @@ Flight::route('GET /admin/journal', function () use ($journalAdmin, $admin) {
     $journalAdmin->index();
 });
 
+// ----- Corbeille : voir et restaurer (gestionnaire, administrateur) ; supprimer pour de bon (administrateur) -----
+Flight::route('GET /corbeille', function () use ($corbeille) {
+    exiger_roles(['gestionnaire', 'administrateur']);
+    $corbeille->index();
+});
+Flight::route('POST /corbeille/@type/@id/restaurer', function ($type, $id) use ($corbeille) {
+    exiger_roles(['gestionnaire', 'administrateur']);
+    $corbeille->restaurer($type, (int) $id);
+});
+Flight::route('POST /corbeille/@type/@id/supprimer', function ($type, $id) use ($corbeille, $admin) {
+    exiger_roles($admin);
+    $corbeille->supprimer($type, (int) $id);
+});
+
 // ----- Page introuvable -----
 Flight::map('notFound', function () {
     repondre_404();

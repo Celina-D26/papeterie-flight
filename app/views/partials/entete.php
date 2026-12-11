@@ -20,9 +20,11 @@ if ($role === 'gestionnaire' || $role === 'utilisateur') {
 }
 if ($role === 'gestionnaire') {
     $liens[] = ['/categories', 'Catégories'];
+    $liens[] = ['/corbeille', 'Corbeille'];
 }
 if ($role === 'administrateur') {
     $liens[] = ['/administration/comptes', 'Comptes'];
+    $liens[] = ['/corbeille', 'Corbeille'];
     $liens[] = ['/admin/journal', 'Journal'];
 }
 
@@ -33,6 +35,7 @@ $icones = [
     '/produits' => '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/>',
     '/commandes' => '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/>',
     '/categories' => '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/>',
+    '/corbeille' => '<path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/>',
     '/admin/journal' => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h8"/>',
     '/administration/comptes' => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
 ];

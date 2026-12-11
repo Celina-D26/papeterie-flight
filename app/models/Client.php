@@ -103,6 +103,46 @@ class Client
         return $requete->rowCount() > 0;
     }
 
+    // ----- Corbeille -----
+
+    // Clients supprimés (logiquement), du plus récemment supprimé au plus ancien.
+    public function corbeille()
+    {
+        return $this->pdo->query(
+            'SELECT c.id, c.nom, c.email, c.telephone, c.supprime_le,
+                    (SELECT COUNT(*) FROM commandes WHERE client_id = c.id) AS nombre_commandes
+             FROM clients c WHERE c.supprime_le IS NOT NULL ORDER BY c.supprime_le DESC, c.id DESC'
+        )->fetchAll();
+    }
+
+    // Remet un client supprimé dans la liste. Ses commandes n'ont jamais été touchées :
+    // la suppression logique les garde intactes, il n'y a donc rien d'autre à restaurer.
+    public function restaurer($id)
+    {
+        $requete = $this->pdo->prepare('UPDATE clients SET supprime_le = NULL WHERE id = :id AND supprime_le IS NOT NULL');
+        $requete->execute(['id' => $id]);
+        return $requete->rowCount() > 0;
+    }
+
+    // Efface la ligne pour de bon, seulement depuis la corbeille et seulement si aucune commande
+    // ne s'y rattache (sinon l'historique des ventes perdrait son client).
+    // Retourne true, ou un message d'erreur.
+    public function supprimerDefinitivement($id)
+    {
+        $requete = $this->pdo->prepare('SELECT COUNT(*) FROM clients WHERE id = :id AND supprime_le IS NOT NULL');
+        $requete->execute(['id' => $id]);
+        if ($requete->fetchColumn() == 0) {
+            return 'Ce client n’est pas dans la corbeille.';
+        }
+        $requete = $this->pdo->prepare('SELECT COUNT(*) FROM commandes WHERE client_id = :id');
+        $requete->execute(['id' => $id]);
+        if ($requete->fetchColumn() > 0) {
+            return 'Ce client a des commandes : il reste dans la corbeille pour conserver l’historique des ventes.';
+        }
+        $this->pdo->prepare('DELETE FROM clients WHERE id = :id')->execute(['id' => $id]);
+        return true;
+    }
+
     // Clients ajoutés pendant le mois en cours.
     public function nombreCeMois()
     {
