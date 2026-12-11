@@ -66,7 +66,7 @@ $filtres = ['q' => $q, 'categorie' => $categorie, 'stock' => $stock, 'tri' => $t
         <option value="ASC" <?= $sens == 'ASC' ? 'selected' : '' ?>>Croissant ↑</option>
         <option value="DESC" <?= $sens == 'DESC' ? 'selected' : '' ?>>Décroissant ↓</option>
     </select>
-    <button type="submit" class="bouton bouton-clair">Appliquer</button>
+    <button type="submit" class="bouton bouton-clair">Rechercher</button>
 </form>
 
 <?php if (!$produits): ?>

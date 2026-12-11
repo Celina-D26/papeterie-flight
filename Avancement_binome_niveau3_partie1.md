@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (user git) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (user git) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (user git) | tiavinax |
+| ETU 1 (numéro étudiant du membre 1) | 3955 |
+| Membre 2 (user git) | Celina-26 |
+| ETU 2 (numéro étudiant du membre 2) | 4372 |
+| Contexte choisi (gargote, papeterie, autre) | papeterie |
+| Nom du projet | papeterie-flight |
+| Adresse du dépôt Git | https://github.com/tiavinax/papeterie-flight.git |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
