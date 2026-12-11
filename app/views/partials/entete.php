@@ -24,7 +24,16 @@ if ($role === 'gestionnaire') {
 if ($role === 'administrateur') {
     $liens[] = ['/administration/comptes', 'Comptes'];
 }
-$liens[] = ['/profil', 'Profil'];
+
+// Icônes du menu (SVG en ligne, style trait) : une par adresse.
+$icones = [
+    '/tableau-de-bord' => '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+    '/clients' => '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+    '/produits' => '<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/>',
+    '/commandes' => '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/>',
+    '/categories' => '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2"/>',
+    '/administration/comptes' => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>',
+];
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -44,25 +53,33 @@ $liens[] = ['/profil', 'Profil'];
                 // Le lien est actif si on est sur sa page (ou une page qui en dépend).
                 $actif = strpos($chemin, $lien[0]) === 0;
                 ?>
-                <a href="<?= $lien[0] ?>" class="<?= $actif ? 'actif' : '' ?>"<?= $actif ? ' aria-current="page"' : '' ?>><?= e($lien[1]) ?></a>
+                <a href="<?= $lien[0] ?>" class="<?= $actif ? 'actif' : '' ?>"<?= $actif ? ' aria-current="page"' : '' ?>>
+                    <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><?= $icones[$lien[0]] ?? '' ?></svg>
+                    <span><?= e($lien[1]) ?></span>
+                </a>
             <?php endforeach; ?>
         </nav>
-        <p class="menu-role">Rôle : <?= e(ucfirst($role)) ?></p>
+
+        <div class="menu-bas">
+            <?php $profilActif = strpos($chemin, '/profil') === 0; ?>
+            <a href="/profil" class="menu-profil<?= $profilActif ? ' actif' : '' ?>" title="Mon profil"<?= $profilActif ? ' aria-current="page"' : '' ?>>
+                <span class="avatar"><?= e($initiales) ?></span>
+                <span class="menu-profil-texte">
+                    <strong><?= e($nomUtilisateur) ?></strong>
+                    <small><?= e(ucfirst($role)) ?></small>
+                </span>
+            </a>
+            <form method="post" action="/deconnexion">
+                <input type="hidden" name="_csrf" value="<?= e(jeton_csrf()) ?>">
+                <button type="submit" class="menu-deconnexion">
+                    <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+                    <span>Déconnexion</span>
+                </button>
+            </form>
+        </div>
     </aside>
 
     <div class="zone">
-        <header class="barre">
-            <span>Papeterie Antananarivo</span>
-            <div class="barre-utilisateur">
-                <span><?= e($nomUtilisateur) ?></span>
-                <span class="avatar"><?= e($initiales) ?></span>
-                <form method="post" action="/deconnexion">
-                    <input type="hidden" name="_csrf" value="<?= e(jeton_csrf()) ?>">
-                    <button type="submit" class="bouton bouton-petit bouton-clair">Déconnexion</button>
-                </form>
-            </div>
-        </header>
-
         <main class="contenu">
             <?php if (!empty($fil)): ?>
                 <nav class="fil" aria-label="Fil d’Ariane">
