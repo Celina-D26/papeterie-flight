@@ -58,6 +58,16 @@ CREATE INDEX IF NOT EXISTS idx_journal_audit_cree_le ON journal_audit(cree_le);
 CREATE INDEX IF NOT EXISTS idx_journal_audit_action ON journal_audit(action);
 CREATE INDEX IF NOT EXISTS idx_journal_audit_utilisateur_id ON journal_audit(utilisateur_id);
 
+-- Préférences de chaque personne (langue de l'interface, notifications par e-mail).
+-- Une ligne par personne, créée à la première sauvegarde : sans ligne, valeurs par défaut (fr, notifications activées).
+CREATE TABLE IF NOT EXISTS preferences_utilisateur (
+    utilisateur_id INTEGER PRIMARY KEY,
+    langue TEXT NOT NULL DEFAULT 'fr' CHECK (langue IN ('fr', 'en')),
+    notifications INTEGER NOT NULL DEFAULT 1 CHECK (notifications IN (0, 1)),
+    modifie_le TEXT NOT NULL,
+    FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS clients (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom TEXT NOT NULL,

@@ -17,20 +17,20 @@ $role = role_connecte();
     ?>
     <div class="entete-page">
         <div>
-            <h1>Tableau de bord</h1>
-            <p class="discret">Vue d’ensemble de l’activité de la papeterie.</p>
+            <h1><?= e(t('menu.tableau_de_bord')) ?></h1>
+            <p class="discret"><?= e(t('accueil.sous_titre')) ?></p>
         </div>
 
         <form method="get" action="/tableau-de-bord" class="filtre-periode">
-            <label for="semaines" class="cache">Période</label>
+            <label for="semaines" class="cache"><?= e(t('accueil.periode')) ?></label>
             <select id="semaines" name="semaines" data-envoi-auto>
-                <option value="4" <?= $semaines == 4 ? 'selected' : '' ?>>Période : 4 dernières semaines</option>
-                <option value="6" <?= $semaines == 6 ? 'selected' : '' ?>>Période : 6 dernières semaines</option>
-                <option value="12" <?= $semaines == 12 ? 'selected' : '' ?>>Période : 12 dernières semaines</option>
+                <option value="4" <?= $semaines == 4 ? 'selected' : '' ?>><?= e(t('accueil.periode_n', ['n' => 4])) ?></option>
+                <option value="6" <?= $semaines == 6 ? 'selected' : '' ?>><?= e(t('accueil.periode_n', ['n' => 6])) ?></option>
+                <option value="12" <?= $semaines == 12 ? 'selected' : '' ?>><?= e(t('accueil.periode_n', ['n' => 12])) ?></option>
             </select>
             <button type="submit" class="bouton">
                 <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-                Rechercher
+                <?= e(t('accueil.rechercher')) ?>
             </button>
         </form>
     </div>
@@ -42,28 +42,28 @@ $role = role_connecte();
         $alertes[] = [
             'classe' => 'alerte-ligne-rouge',
             'icone' => '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
-            'type' => 'Stock bas',
-            'texte' => (int) $stockBas . ' produit(s) ont moins de ' . Produit::STOCK_BAS . ' unités en stock.',
+            'type' => t('alerte.stock_bas'),
+            'texte' => t('alerte.stock_bas_texte', ['n' => (int) $stockBas, 'seuil' => Produit::STOCK_BAS]),
             'lien' => '/produits?stock=bas',
-            'action' => 'Voir les produits',
+            'action' => t('alerte.voir_produits'),
         ];
     }
     if ($enRetard > 0) {
         $alertes[] = [
             'classe' => 'alerte-ligne-orange',
             'icone' => '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-            'type' => 'Commandes en retard',
-            'texte' => (int) $enRetard . ' commande(s) en cours depuis plus de ' . Commande::JOURS_RETARD . ' jours.',
+            'type' => t('alerte.retard'),
+            'texte' => t('alerte.retard_texte', ['n' => (int) $enRetard, 'jours' => Commande::JOURS_RETARD]),
             'lien' => '/commandes?retard=1',
-            'action' => 'Voir les commandes',
+            'action' => t('alerte.voir_commandes'),
         ];
     }
     ?>
-    <section class="alertes" aria-label="Alertes">
+    <section class="alertes" aria-label="<?= e(t('alerte.titre')) ?>">
         <?php if (!$alertes): ?>
             <p class="alerte-ligne alerte-ligne-vert">
                 <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                <span><strong>Aucune alerte.</strong> Les stocks et les commandes en cours sont à jour.</span>
+                <span><strong><?= e(t('alerte.aucune')) ?></strong> <?= e(t('alerte.aucune_detail')) ?></span>
             </p>
         <?php endif; ?>
         <?php foreach ($alertes as $alerte): ?>
@@ -78,34 +78,34 @@ $role = role_connecte();
     <div class="grille-4">
         <div class="carte indicateur">
             <span class="indicateur-icone ind-vert"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
-            <span class="discret">Clients actifs</span>
+            <span class="discret"><?= e(t('accueil.clients_actifs')) ?></span>
             <strong><?= (int) $nombreClients ?></strong>
-            <small class="discret">+<?= (int) $clientsCeMois ?> ce mois-ci</small>
+            <small class="discret"><?= e(t('accueil.ce_mois', ['n' => (int) $clientsCeMois])) ?></small>
         </div>
         <div class="carte indicateur">
             <span class="indicateur-icone ind-orange"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></svg></span>
-            <span class="discret">Produits actifs</span>
+            <span class="discret"><?= e(t('accueil.produits_actifs')) ?></span>
             <strong><?= (int) $nombreProduits ?></strong>
-            <small class="discret"><?= (int) $stockBas ?> en stock bas</small>
+            <small class="discret"><?= e(t('accueil.en_stock_bas', ['n' => (int) $stockBas])) ?></small>
         </div>
         <div class="carte indicateur">
             <span class="indicateur-icone ind-bleu"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/></svg></span>
-            <span class="discret">Commandes en cours</span>
+            <span class="discret"><?= e(t('accueil.commandes_en_cours')) ?></span>
             <strong><?= (int) $enCours ?></strong>
-            <small class="discret"><?= (int) $aPreparer ?> à préparer aujourd’hui</small>
+            <small class="discret"><?= e(t('accueil.a_preparer', ['n' => (int) $aPreparer])) ?></small>
         </div>
         <div class="carte indicateur">
 
             <span class="indicateur-icone ind-terre"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20"/><path d="M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
-            <span class="discret">Chiffre d’affaires payé</span>
+            <span class="discret"><?= e(t('accueil.chiffre_affaires')) ?></span>
             <strong><?= prix($chiffreAffaires) ?></strong>
-            <small class="discret">Sur la période sélectionnée</small>
+            <small class="discret"><?= e(t('accueil.sur_la_periode')) ?></small>
         </div>
     </div>
 
     <div class="grille-2">
         <section class="carte">
-            <h2>Commandes par semaine</h2>
+            <h2><?= e(t('accueil.commandes_par_semaine')) ?></h2>
             <div class="graphique" role="img" aria-label="Graphique du nombre de commandes">
                 <?php foreach ($barres as $i => $barre): ?>
                     <div class="barre-colonne">
@@ -123,17 +123,17 @@ $role = role_connecte();
 
         <section class="carte">
             <div class="entete-carte">
-                <h2>Commandes récentes</h2>
-                <a href="/commandes"><strong>Tout voir</strong></a>
+                <h2><?= e(t('accueil.commandes_recentes')) ?></h2>
+                <a href="/commandes"><strong><?= e(t('accueil.tout_voir')) ?></strong></a>
             </div>
             <?php if (!$recentes): ?>
-                <p class="vide">Aucune commande pour le moment.</p>
+                <p class="vide"><?= e(t('accueil.aucune_commande')) ?></p>
             <?php else: ?>
                 <table>
                     <thead>
                         <tr>
-                            <th>Réf.</th><th>Client</th><th>Date</th>
-                            <th class="droite">Total</th><th>Statut</th>
+                            <th><?= e(t('accueil.col_ref')) ?></th><th><?= e(t('accueil.col_client')) ?></th><th><?= e(t('accueil.col_date')) ?></th>
+                            <th class="droite"><?= e(t('accueil.col_total')) ?></th><th><?= e(t('accueil.col_statut')) ?></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -153,20 +153,20 @@ $role = role_connecte();
     </div>
 
     <p class="raccourcis">
-        <span class="discret"><strong>Raccourcis</strong></span>
-        <a class="bouton" href="/commandes/nouvelle">+ Nouvelle commande</a>
-        <a class="bouton bouton-clair" href="/clients/nouveau">+ Nouveau client</a>
-        <a class="bouton bouton-clair" href="/produits?stock=bas">Voir le stock bas</a>
+        <span class="discret"><strong><?= e(t('accueil.raccourcis')) ?></strong></span>
+        <a class="bouton" href="/commandes/nouvelle"><?= e(t('accueil.nouvelle_commande')) ?></a>
+        <a class="bouton bouton-clair" href="/clients/nouveau"><?= e(t('accueil.nouveau_client')) ?></a>
+        <a class="bouton bouton-clair" href="/produits?stock=bas"><?= e(t('accueil.voir_stock_bas')) ?></a>
     </p>
 
 <?php elseif ($role === 'administrateur'): ?>
     <div class="entete-page">
         <div>
-            <h1>Bonjour <?= e($_SESSION['utilisateur']['nom']) ?></h1>
-            <p class="discret">Gérez les comptes et les rôles de l’application.</p>
+            <h1><?= e(t('accueil.bonjour', ['nom' => $_SESSION['utilisateur']['nom']])) ?></h1>
+            <p class="discret"><?= e(t('accueil.admin_sous_titre')) ?></p>
         </div>
     </div>
-    <a class="bouton" href="/administration/comptes">Gérer les comptes</a>
+    <a class="bouton" href="/administration/comptes"><?= e(t('accueil.gerer_comptes')) ?></a>
 
 <?php endif; ?>
 

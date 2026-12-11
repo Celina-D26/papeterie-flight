@@ -59,6 +59,10 @@ Flight::route('POST /profil', function () use ($profil) {
     exiger_connexion();
     $profil->enregistrer();
 });
+Flight::route('POST /profil/preferences', function () use ($profil) {
+    exiger_connexion();
+    $profil->enregistrerPreferences();
+});
 Flight::route('POST /profil/mot-de-passe', function () use ($profil) {
     exiger_connexion();
     $profil->changerMotDePasse();

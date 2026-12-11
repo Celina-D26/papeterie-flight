@@ -543,3 +543,7 @@ h1 { letter-spacing: -.02em; }
 .alerte-ligne-rouge { border-color: #e6bfb5; border-left-color: var(--terre); color: #8f3a22; background: var(--terre-clair); }
 .alerte-ligne-orange { border-color: #ecd9a0; border-left-color: #c58a00; color: var(--orange); background: var(--orange-clair); }
 .alerte-ligne-vert { border-color: #b9d6c6; border-left-color: var(--vert); color: var(--vert); background: var(--vert-clair); }
+
+/* ---------- Préférences ---------- */
+.champ label.case { display: flex; align-items: flex-start; gap: 10px; font-weight: 400; cursor: pointer; }
+.champ label.case input { width: 20px; height: 20px; min-height: 0; margin-top: 2px; flex-shrink: 0; accent-color: var(--vert); }

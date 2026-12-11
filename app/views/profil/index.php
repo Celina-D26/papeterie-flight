@@ -5,8 +5,8 @@ require __DIR__ . '/../partials/entete.php';
 
 <div class="entete-page">
     <div>
-        <h1>Mon profil</h1>
-        <p class="discret">Gérez vos informations et votre mot de passe.</p>
+        <h1><?= e(t('profil.titre')) ?></h1>
+        <p class="discret"><?= e(t('profil.sous_titre')) ?></p>
     </div>
 </div>
 
@@ -16,27 +16,27 @@ require __DIR__ . '/../partials/entete.php';
     <?php endif; ?>
 
     <section class="carte">
-        <h2>Informations personnelles</h2>
+        <h2><?= e(t('profil.infos')) ?></h2>
         <?php if (isset($erreurs['infos'])): ?>
             <p class="alerte alerte-erreur" id="erreur-infos" role="alert" tabindex="-1" data-focus-erreur>✕ <?= e($erreurs['infos']) ?></p>
         <?php endif; ?>
         <form method="post" action="/profil">
             <input type="hidden" name="_csrf" value="<?= e(jeton_csrf()) ?>">
             <div class="champ">
-                <label for="nom">Nom</label>
+                <label for="nom"><?= e(t('profil.nom')) ?></label>
                 <input type="text" id="nom" name="nom" value="<?= e($nom) ?>" maxlength="200" required <?= isset($erreurs['infos']) ? 'aria-invalid="true" aria-describedby="erreur-infos"' : '' ?>>
             </div>
             <div class="champ">
-                <label for="email">Adresse e-mail</label>
+                <label for="email"><?= e(t('profil.email')) ?></label>
                 <input type="email" id="email" name="email" value="<?= e($email) ?>" required <?= isset($erreurs['infos']) ? 'aria-invalid="true" aria-describedby="erreur-infos"' : '' ?>>
             </div>
             <p class="aide">Si tu changes l’adresse, un lien est envoyé à la nouvelle : l’ancienne reste utilisée jusqu’à la confirmation.</p>
             <div class="champ">
-                <label for="role">Rôle</label>
-                <input type="text" id="role" value="<?= e(ucfirst(role_connecte())) ?>" readonly>
-                <p class="aide">Le rôle est géré par l’administrateur et ne peut pas être modifié ici.</p>
+                <label for="role"><?= e(t('profil.role')) ?></label>
+                <input type="text" id="role" value="<?= e(t('role.' . role_connecte())) ?>" readonly>
+                <p class="aide"><?= e(t('profil.role_aide')) ?></p>
             </div>
-            <button type="submit" class="bouton" data-attente="Enregistrement…">Enregistrer mon profil</button>
+            <button type="submit" class="bouton" data-attente="…"><?= e(t('profil.enregistrer')) ?></button>
         </form>
     </section>
 
@@ -69,8 +69,34 @@ require __DIR__ . '/../partials/entete.php';
     </section>
 
     <section class="carte espace-haut">
-        <h2>Changer le mot de passe</h2>
-        <p class="discret">Utilisez au moins 8 caractères, avec une lettre et un chiffre.</p>
+        <h2><?= e(t('prefs.titre')) ?></h2>
+        <p class="discret"><?= e(t('prefs.aide')) ?></p>
+        <?php if (isset($erreurs['prefs'])): ?>
+            <p class="alerte alerte-erreur" role="alert" tabindex="-1" data-focus-erreur>✕ <?= e($erreurs['prefs']) ?></p>
+        <?php endif; ?>
+        <form method="post" action="/profil/preferences">
+            <input type="hidden" name="_csrf" value="<?= e(jeton_csrf()) ?>">
+            <div class="champ">
+                <label for="langue"><?= e(t('prefs.langue')) ?></label>
+                <select id="langue" name="langue">
+                    <?php foreach (langues_disponibles() as $code => $nomLangue): ?>
+                        <option value="<?= e($code) ?>" <?= langue_courante() === $code ? 'selected' : '' ?>><?= e($nomLangue) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="champ">
+                <label class="case">
+                    <input type="checkbox" name="notifications" value="1" <?= !empty($_SESSION['utilisateur']['notifications']) ? 'checked' : '' ?>>
+                    <span><?= e(t('prefs.notifications')) ?></span>
+                </label>
+            </div>
+            <button type="submit" class="bouton" data-attente="…"><?= e(t('prefs.enregistrer')) ?></button>
+        </form>
+    </section>
+
+    <section class="carte espace-haut">
+        <h2><?= e(t('profil.mot_de_passe')) ?></h2>
+        <p class="discret"><?= e(t('profil.mot_de_passe_aide')) ?></p>
         <?php if (isset($erreurs['motdepasse'])): ?>
             <p class="alerte alerte-erreur" role="alert" tabindex="-1" data-focus-erreur>✕ <?= e($erreurs['motdepasse']) ?></p>
         <?php endif; ?>
@@ -79,7 +105,7 @@ require __DIR__ . '/../partials/entete.php';
             <?php
             $id = 'ancien';
             $nom = 'ancien_mot_de_passe';
-            $libelle = 'Mot de passe actuel';
+            $libelle = t('profil.mdp_actuel');
             $autocomplete = 'current-password';
             $aide = null;
             $minimum = null;
@@ -87,12 +113,12 @@ require __DIR__ . '/../partials/entete.php';
 
             $id = 'nouveau';
             $nom = 'nouveau_mot_de_passe';
-            $libelle = 'Nouveau mot de passe';
+            $libelle = t('profil.mdp_nouveau');
             $autocomplete = 'new-password';
             $minimum = 8;
             require __DIR__ . '/../partials/champ_mot_de_passe.php';
             ?>
-            <button type="submit" class="bouton" data-attente="Modification…">Changer mon mot de passe</button>
+            <button type="submit" class="bouton" data-attente="…"><?= e(t('profil.changer_mdp')) ?></button>
         </form>
     </section>
 </div>

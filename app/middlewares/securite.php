@@ -75,7 +75,14 @@ function exiger_connexion($retour = null)
     }
 
     $pdo = Flight::get('pdo');
-    $requete = $pdo->prepare('SELECT id, nom, email, role, email_verifie_le, email_en_attente FROM utilisateurs WHERE id = :id');
+    // Les préférences (langue, notifications) sont relues dans la base à chaque page :
+    // un changement fait depuis un autre navigateur s'applique tout de suite.
+    $requete = $pdo->prepare(
+        'SELECT u.id, u.nom, u.email, u.role, u.email_verifie_le, u.email_en_attente,
+                COALESCE(p.langue, \'fr\') AS langue, COALESCE(p.notifications, 1) AS notifications
+         FROM utilisateurs u LEFT JOIN preferences_utilisateur p ON p.utilisateur_id = u.id
+         WHERE u.id = :id'
+    );
     $requete->execute(['id' => $_SESSION['utilisateur']['id']]);
     $utilisateur = $requete->fetch();
 

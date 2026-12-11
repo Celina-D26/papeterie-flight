@@ -7,6 +7,41 @@ function e($texte)
     return htmlspecialchars((string) $texte, ENT_QUOTES, 'UTF-8');
 }
 
+// Langues disponibles (code => nom affiché dans son propre alphabet) ; 'fr' est la langue par défaut.
+function langues_disponibles()
+{
+    return ['fr' => 'Français', 'en' => 'English'];
+}
+
+// Langue de la personne connectée (préférence lue dans la base à chaque page), sinon le français.
+function langue_courante()
+{
+    $langue = $_SESSION['utilisateur']['langue'] ?? 'fr';
+    return isset(langues_disponibles()[$langue]) ? $langue : 'fr';
+}
+
+// Traduit un texte : t('menu.clients') ou t('alerte.stock_bas_texte', ['n' => 3, 'seuil' => 10]).
+// Une clé absente de la langue choisie retombe sur le français, puis sur la clé elle-même.
+function t($cle, $valeurs = [], $langue = null)
+{
+    static $fichiers = [];
+    $langue = $langue ?? langue_courante();
+    foreach ([$langue, 'fr'] as $code) {
+        if (!isset($fichiers[$code])) {
+            $fichier = __DIR__ . '/lang/' . $code . '.php';
+            $fichiers[$code] = is_file($fichier) ? require $fichier : [];
+        }
+        if (isset($fichiers[$code][$cle])) {
+            $texte = $fichiers[$code][$cle];
+            foreach ($valeurs as $nom => $valeur) {
+                $texte = str_replace('{' . $nom . '}', (string) $valeur, $texte);
+            }
+            return $texte;
+        }
+    }
+    return $cle;
+}
+
 // 245000 devient "245 000 Ar".
 function prix($montant)
 {
@@ -50,10 +85,9 @@ function reference_commande($id)
 }
 
 // Texte du statut d'une commande.
-function libelle_statut($statut)
+function libelle_statut($statut, $langue = null)
 {
-    $libelles = ['en_cours' => 'En cours', 'payee' => 'Payée', 'annulee' => 'Annulée'];
-    return $libelles[$statut] ?? $statut;
+    return in_array($statut, ['en_cours', 'payee', 'annulee']) ? t('statut.' . $statut, [], $langue) : $statut;
 }
 
 // Petit badge coloré avec une icône (la couleur n'est jamais seule).

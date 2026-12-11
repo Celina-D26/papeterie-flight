@@ -162,12 +162,44 @@ class CommandeController
         if (!$this->commandes->changerStatut($id, $statut, $_SESSION['utilisateur']['id'])) {
             Flight::halt(409, 'Cette commande est introuvable ou son statut a déjà changé.');
         }
+        $this->notifierAuteur($commande, $statut);
         journaliser('statut_commande_modifie', libelle_statut($commande['statut']) . ' → ' . libelle_statut($statut), 'commande', $id);
 
         $_SESSION['flash'] = ($statut === 'annulee')
             ? 'Commande annulée : les articles sont remis en stock.'
             : 'Commande marquée comme payée.';
         Flight::redirect('/commandes/' . $id);
+    }
+
+    // Notification (simulée, voir app/mail.php) : si la personne qui a saisi la commande a activé les
+    // notifications dans ses préférences, qu'elle n'est pas celle qui change le statut et que son
+    // adresse est vérifiée, elle reçoit un e-mail dans SA langue.
+    private function notifierAuteur($commande, $nouveauStatut)
+    {
+        $auteurId = (int) $commande['utilisateur_id'];
+        if ($auteurId === (int) $_SESSION['utilisateur']['id']) {
+            return;
+        }
+        $pdo = Flight::get('pdo');
+        $modeleUtilisateur = new Utilisateur($pdo);
+        $auteur = $modeleUtilisateur->parId($auteurId);
+        if (!$auteur || empty($auteur['email_verifie_le'])) {
+            return;
+        }
+        $preferences = $modeleUtilisateur->preferences($auteurId);
+        if (!$preferences['notifications']) {
+            return;
+        }
+
+        $langue = $preferences['langue'];
+        $valeurs = [
+            'nom' => $auteur['nom'],
+            'ref' => reference_commande($commande['id']),
+            'ancien' => libelle_statut($commande['statut'], $langue),
+            'nouveau' => libelle_statut($nouveauStatut, $langue),
+            'statut' => libelle_statut($nouveauStatut, $langue),
+        ];
+        envoyer_email($auteur['email'], t('notif.sujet', $valeurs, $langue), t('notif.corps', $valeurs, $langue));
     }
 
     private function afficherFormulaire($erreur, $ancien)

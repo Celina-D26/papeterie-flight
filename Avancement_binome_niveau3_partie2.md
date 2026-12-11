@@ -38,7 +38,7 @@
 |---|---|---|---|
 | 1 | Corbeille et restauration | Terminé | 11/12/2026 |
 | 2 | Alertes du tableau de bord | Terminé | 11/12/2026 |
-| 3 | Préférences de l'utilisateur | À faire | … |
+| 3 | Préférences de l'utilisateur | Terminé | 11/12/2026 |
 | 4 | Gestion de la perte de connexion | À faire | … |
 | 5 | Contrôle qualité final | À faire | … |
 | 6 | Jalon final du niveau 3 et démonstration | À faire | … |
@@ -121,15 +121,33 @@ WHERE statut = 'en_cours'
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [ ] | … | … |
-| Choix de la langue (au moins deux langues pour les libellés principaux) | [ ] | … | … |
-| Activation et désactivation des notifications | [ ] | … | … |
-| Préférences enregistrées côté serveur | [ ] | … | … |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [ ] | … | … |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | 11/12/2026 | ETU 1 (table `preferences_utilisateur` : une ligne par personne, avec `langue`, `notifications`, `modifie_le`) |
+| Choix de la langue (au moins deux langues pour les libellés principaux) | [x] | 11/12/2026 | ETU 1 (français et anglais : menu, tableau de bord, alertes, statuts, profil) |
+| Activation et désactivation des notifications | [x] | 11/12/2026 | ETU 1 (case à cocher ; effet réel : e-mail simulé quand le statut d'une de ses commandes change) |
+| Préférences enregistrées côté serveur | [x] | 11/12/2026 | ETU 1 (base de données, aucun cookie ; langue vérifiée contre une liste autorisée) |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | 11/12/2026 | ETU 1 (relues dans la base à chaque page) |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
-…
+**En bref :** un fichier par langue (`app/lang/fr.php` et `app/lang/en.php`), qui contiennent chacun une liste « clé → texte », et une petite fonction `t('clé')` pour afficher le bon texte.
+
+Exemple : `t('menu.deconnexion')` affiche « Déconnexion » en français et « Log out » en anglais. Les textes avec des valeurs utilisent des trous : `t('accueil.ce_mois', ['n' => 3])` donne « +3 ce mois-ci » ou « +3 this month ».
+
+Pourquoi ce choix :
+
+- **Un seul endroit par langue :** pour corriger ou ajouter une traduction, on ouvre un fichier, on ne cherche pas dans toutes les pages.
+- **Ajouter une langue = ajouter un fichier** (par exemple `mg.php`) et une ligne dans `langues_disponibles()`. Le reste du code ne change pas.
+- **Sans erreur possible :** si une clé manque dans une langue, la fonction retombe sur le français, puis sur le nom de la clé ; la page ne plante jamais. Un test automatique vérifie que chaque texte français a sa traduction anglaise.
+- **Pas de bibliothèque :** une fonction de 15 lignes suffit pour deux langues, c'est facile à expliquer.
+
+Autres choix :
+
+- **Où est lue la langue :** à chaque page, depuis la base (jointure dans `exiger_connexion()`), pas depuis un cookie. C'est ce qui permet de retrouver ses préférences sur un autre navigateur, et un changement s'applique tout de suite.
+- **Langue des e-mails :** la notification est écrite dans la langue du destinataire, pas dans celle de la personne qui change le statut.
+- **Valeurs par défaut :** sans ligne en base, la personne est en français avec les notifications activées.
+- **Sécurité :** la langue reçue du formulaire est comparée à la liste autorisée (une valeur inconnue ou piégée est refusée et rien n'est enregistré) ; le formulaire a un jeton CSRF.
+- **Notification, règles :** l'e-mail part seulement si les notifications sont activées, si la personne n'est pas celle qui fait le changement et si son adresse e-mail est vérifiée.
+- **Limite connue :** seuls les libellés principaux sont traduits. Les autres pages (clients, produits, commandes, formulaires) et les messages d'erreur du serveur restent en français.
 
 ---
 

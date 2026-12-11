@@ -13,19 +13,19 @@ if (strpos($nomUtilisateur, ' ') !== false) {
 // Liste des liens du menu selon le rôle : [adresse, texte].
 $liens = [];
 if ($role === 'gestionnaire' || $role === 'utilisateur') {
-    $liens[] = ['/tableau-de-bord', 'Tableau de bord'];
-    $liens[] = ['/clients', 'Clients'];
-    $liens[] = ['/produits', 'Produits'];
-    $liens[] = ['/commandes', 'Commandes'];
+    $liens[] = ['/tableau-de-bord', 'menu.tableau_de_bord'];
+    $liens[] = ['/clients', 'menu.clients'];
+    $liens[] = ['/produits', 'menu.produits'];
+    $liens[] = ['/commandes', 'menu.commandes'];
 }
 if ($role === 'gestionnaire') {
-    $liens[] = ['/categories', 'Catégories'];
-    $liens[] = ['/corbeille', 'Corbeille'];
+    $liens[] = ['/categories', 'menu.categories'];
+    $liens[] = ['/corbeille', 'menu.corbeille'];
 }
 if ($role === 'administrateur') {
-    $liens[] = ['/administration/comptes', 'Comptes'];
-    $liens[] = ['/corbeille', 'Corbeille'];
-    $liens[] = ['/admin/journal', 'Journal'];
+    $liens[] = ['/administration/comptes', 'menu.comptes'];
+    $liens[] = ['/corbeille', 'menu.corbeille'];
+    $liens[] = ['/admin/journal', 'menu.journal'];
 }
 
 // Icônes du menu (SVG en ligne, style trait) : une par adresse.
@@ -41,7 +41,7 @@ $icones = [
 ];
 ?>
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= e(langue_courante()) ?>">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -52,7 +52,7 @@ $icones = [
 <div class="appli">
     <aside class="menu">
         <a class="logo" href="/"><span class="logo-icone"></span>Papeterie</a>
-        <nav aria-label="Navigation principale">
+        <nav aria-label="<?= e(t('menu.navigation')) ?>">
             <?php foreach ($liens as $lien): ?>
                 <?php
                 // Le lien est actif si on est sur sa page (ou une page qui en dépend).
@@ -60,25 +60,25 @@ $icones = [
                 ?>
                 <a href="<?= $lien[0] ?>" class="<?= $actif ? 'actif' : '' ?>"<?= $actif ? ' aria-current="page"' : '' ?>>
                     <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><?= $icones[$lien[0]] ?? '' ?></svg>
-                    <span><?= e($lien[1]) ?></span>
+                    <span><?= e(t($lien[1])) ?></span>
                 </a>
             <?php endforeach; ?>
         </nav>
 
         <div class="menu-bas">
             <?php $profilActif = strpos($chemin, '/profil') === 0; ?>
-            <a href="/profil" class="menu-profil<?= $profilActif ? ' actif' : '' ?>" title="Mon profil"<?= $profilActif ? ' aria-current="page"' : '' ?>>
+            <a href="/profil" class="menu-profil<?= $profilActif ? ' actif' : '' ?>" title="<?= e(t('menu.mon_profil')) ?>"<?= $profilActif ? ' aria-current="page"' : '' ?>>
                 <span class="avatar"><?= e($initiales) ?></span>
                 <span class="menu-profil-texte">
                     <strong><?= e($nomUtilisateur) ?></strong>
-                    <small><?= e(ucfirst($role)) ?></small>
+                    <small><?= e(t('role.' . $role)) ?></small>
                 </span>
             </a>
             <form method="post" action="/deconnexion">
                 <input type="hidden" name="_csrf" value="<?= e(jeton_csrf()) ?>">
                 <button type="submit" class="menu-deconnexion">
                     <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
-                    <span>Déconnexion</span>
+                    <span><?= e(t('menu.deconnexion')) ?></span>
                 </button>
             </form>
         </div>
@@ -88,8 +88,8 @@ $icones = [
         <main class="contenu">
             <?php if (!email_verifie() && strpos($chemin, '/verification-email') !== 0): ?>
                 <p class="alerte alerte-info" role="status">
-                    ! Ton adresse e-mail n’est pas vérifiée : tu peux consulter les données, mais pas les modifier.
-                    <a href="/verification-email"><strong>Vérifier maintenant</strong></a>
+                    ! <?= e(t('bandeau.email_non_verifie')) ?>
+                    <a href="/verification-email"><strong><?= e(t('bandeau.verifier')) ?></strong></a>
                 </p>
             <?php endif; ?>
             <?php if (!empty($fil)): ?>

@@ -234,7 +234,7 @@ class Commande
     // Retourne une commande avec ses lignes et son total (null si introuvable).
     public function trouver($id, $utilisateurId = null)
     {
-        $sql = 'SELECT c.id, c.statut, c.cree_le, cl.id AS client_id, cl.nom AS client, u.nom AS utilisateur
+        $sql = 'SELECT c.id, c.statut, c.cree_le, c.utilisateur_id, cl.id AS client_id, cl.nom AS client, u.nom AS utilisateur
                 FROM commandes c
                 JOIN clients cl ON cl.id = c.client_id
                 JOIN utilisateurs u ON u.id = c.utilisateur_id

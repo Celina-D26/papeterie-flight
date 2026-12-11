@@ -52,6 +52,23 @@ class ProfilController
         Flight::redirect('/profil');
     }
 
+    // Formulaire "Préférences" : langue et notifications, enregistrées dans la base (pas dans un cookie).
+    public function enregistrerPreferences()
+    {
+        exiger_csrf();
+        $langue = $_POST['langue'] ?? '';
+        $notifications = !empty($_POST['notifications']);
+
+        if (!$this->utilisateurs->enregistrerPreferences($_SESSION['utilisateur']['id'], $langue, $notifications)) {
+            $this->afficher(['prefs' => t('prefs.invalide')], null, $_SESSION['utilisateur']['nom'], $_SESSION['utilisateur']['email']);
+            return;
+        }
+
+        // Le message s'affiche dans la nouvelle langue.
+        $_SESSION['flash'] = t('prefs.enregistrees', [], $langue);
+        Flight::redirect('/profil');
+    }
+
     // Formulaire "Changer le mot de passe".
     public function changerMotDePasse()
     {
@@ -74,7 +91,7 @@ class ProfilController
     private function afficher($erreurs, $succes, $nom, $email)
     {
         Flight::render('profil/index.php', [
-            'titre' => 'Mon profil',
+            'titre' => t('profil.titre'),
             'erreurs' => $erreurs ?? [],
             'succes' => $succes,
             'nom' => $nom,

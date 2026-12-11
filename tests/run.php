@@ -395,4 +395,25 @@ verifier($commandes->nombreEnRetard($utilisateurSimple) <= $commandes->nombreEnR
 verifier($produits->nombreStockBas() === (int) $pdo->query('SELECT COUNT(*) FROM produits WHERE supprime_le IS NULL AND stock < ' . Produit::STOCK_BAS)->fetchColumn(), 'l’alerte de stock bas utilise le seuil de ' . Produit::STOCK_BAS . ' unités');
 verifier($produits->page(1, 100, '', 0, 'bas', 'nom', 'ASC')['total'] === $produits->nombreStockBas(), 'la liste « stock bas » a le même nombre de lignes que l’alerte');
 
+// ----- Partie 2, étape 3 : préférences de l'utilisateur -----
+$prefId = $utilisateurs->parEmail('utilisateur@papeterie.test')['id'];
+verifier($utilisateurs->preferences($prefId) === ['langue' => 'fr', 'notifications' => 1], 'sans ligne enregistrée : français et notifications activées');
+verifier($utilisateurs->enregistrerPreferences($prefId, 'en', false) === true, 'enregistrer une préférence valide');
+verifier($utilisateurs->preferences($prefId) === ['langue' => 'en', 'notifications' => 0], 'les préférences sont relues depuis la base');
+verifier($utilisateurs->enregistrerPreferences($prefId, 'en', true) && $pdo->query("SELECT COUNT(*) FROM preferences_utilisateur WHERE utilisateur_id = $prefId")->fetchColumn() == 1, 'enregistrer deux fois met à jour la même ligne');
+verifier($utilisateurs->enregistrerPreferences($prefId, 'xx', true) === false && $utilisateurs->preferences($prefId)['langue'] === 'en', 'une langue inconnue est refusée sans rien changer');
+verifier($utilisateurs->enregistrerPreferences($prefId, "fr'; DROP TABLE utilisateurs;--", true) === false, 'une langue piégée est refusée');
+
+$_SESSION = ['utilisateur' => ['langue' => 'fr']];
+verifier(t('menu.clients') === 'Clients' && t('menu.deconnexion') === 'Déconnexion', 'textes français');
+$_SESSION = ['utilisateur' => ['langue' => 'en']];
+verifier(t('menu.deconnexion') === 'Log out' && t('accueil.ce_mois', ['n' => 3]) === '+3 this month', 'textes anglais avec valeur insérée');
+verifier(t('menu.deconnexion', [], 'fr') === 'Déconnexion' && libelle_statut('payee', 'fr') === 'Payée' && libelle_statut('payee') === 'Paid', 'langue forcée et statuts traduits');
+verifier(t('cle.inexistante') === 'cle.inexistante', 'une clé inconnue s’affiche telle quelle (jamais d’erreur)');
+$_SESSION = ['utilisateur' => ['langue' => 'zz']];
+verifier(langue_courante() === 'fr', 'langue inconnue en session : retour au français');
+$manquantes = array_diff_key(require __DIR__ . '/../app/lang/fr.php', require __DIR__ . '/../app/lang/en.php');
+verifier($manquantes === [], 'chaque texte français a sa traduction anglaise' . ($manquantes ? ' (manque : ' . implode(', ', array_keys($manquantes)) . ')' : ''));
+$_SESSION = [];
+
 echo "Tous les tests ont réussi.\n";

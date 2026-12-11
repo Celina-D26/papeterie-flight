@@ -64,6 +64,7 @@ erDiagram
 | OrderLine | `lignes_commande` |
 | AuditLog | `journal_audit` |
 | OrderStatusHistory | `historique_statuts_commande` |
+| UserPreference | `preferences_utilisateur` |
 
 ## Contraintes
 - Obligatoires : tous les champs sauf `telephone`, `email` et `adresse` du client, et `supprime_le`

@@ -294,4 +294,36 @@ class Utilisateur
         $this->pdo->commit();
         return null;
     }
+
+    // ---------- Préférences ----------
+
+    // Préférences d'une personne ; sans ligne enregistrée : français, notifications activées.
+    public function preferences($id)
+    {
+        $requete = $this->pdo->prepare('SELECT langue, notifications FROM preferences_utilisateur WHERE utilisateur_id = :id');
+        $requete->execute(['id' => $id]);
+        $ligne = $requete->fetch();
+        return $ligne ? ['langue' => $ligne['langue'], 'notifications' => (int) $ligne['notifications']]
+                      : ['langue' => 'fr', 'notifications' => 1];
+    }
+
+    // Crée ou met à jour la ligne. Retourne false si la langue n'est pas dans la liste autorisée.
+    public function enregistrerPreferences($id, $langue, $notifications)
+    {
+        if (!isset(langues_disponibles()[$langue])) {
+            return false;
+        }
+        $this->pdo->prepare(
+            'INSERT INTO preferences_utilisateur (utilisateur_id, langue, notifications, modifie_le)
+             VALUES (:id, :langue, :notifications, :date)
+             ON CONFLICT(utilisateur_id) DO UPDATE SET langue = excluded.langue,
+                 notifications = excluded.notifications, modifie_le = excluded.modifie_le'
+        )->execute([
+            'id' => $id,
+            'langue' => $langue,
+            'notifications' => $notifications ? 1 : 0,
+            'date' => date('Y-m-d H:i:s'),
+        ]);
+        return true;
+    }
 }
