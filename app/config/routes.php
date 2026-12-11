@@ -201,6 +201,12 @@ Flight::route('POST /administration/comptes/@id/role', function ($id) use ($admi
     $administration->role((int) $id);
 });
 
+// Journal des actions sensibles : réservé à l'administrateur (403 pour les autres rôles).
+Flight::route('GET /admin/journal', function () use ($journalAdmin, $admin) {
+    exiger_roles($admin);
+    $journalAdmin->index();
+});
+
 // ----- Page introuvable -----
 Flight::map('notFound', function () {
     repondre_404();

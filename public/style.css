@@ -516,3 +516,6 @@ h1 { letter-spacing: -.02em; }
 .copier .icone-ok { display: none; color: var(--vert); }
 .copier.copie .icone-copie { display: none; }
 .copier.copie .icone-ok { display: block; }
+
+/* ---------- Journal ---------- */
+.filtres input[type=date] { width: auto; background: var(--surface); }

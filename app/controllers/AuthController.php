@@ -33,6 +33,7 @@ class AuthController
             $_SESSION['auth_echecs'] = 0;
         }
         if ($_SESSION['auth_echecs'] >= 5) {
+            journaliser('connexion_bloquee', 'E-mail saisi : ' . $email);
             $this->afficherErreur($email, 'Trop de tentatives. Attends 15 minutes avant de réessayer.');
             return;
         }
@@ -43,6 +44,8 @@ class AuthController
         // on ne dit pas à un inconnu quels e-mails existent.
         if (!$utilisateur || !password_verify($motDePasse, $utilisateur['mot_de_passe_hash'])) {
             $_SESSION['auth_echecs']++;
+            // On note l'e-mail saisi (jamais le mot de passe) et le compte visé s'il existe.
+            journaliser('connexion_echouee', 'E-mail saisi : ' . $email, $utilisateur ? 'utilisateur' : null, $utilisateur['id'] ?? null, null);
             $this->afficherErreur($email, 'Adresse e-mail ou mot de passe incorrect.');
             return;
         }
@@ -275,7 +278,9 @@ class AuthController
             return;
         }
 
+        $compte = $this->utilisateurs->parEmail($_SESSION['reinit_email']);
         $this->oublierReinitialisation();
+        journaliser('mot_de_passe_reinitialise', 'Via le code de réinitialisation', 'utilisateur', $compte['id'] ?? null, null);
         $_SESSION['flash_auth'] = 'Mot de passe modifié. Tu peux te connecter avec le nouveau.';
         Flight::redirect('/connexion');
     }

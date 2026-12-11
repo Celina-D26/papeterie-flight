@@ -62,6 +62,7 @@ erDiagram
 | Product | `produits` |
 | Order | `commandes` |
 | OrderLine | `lignes_commande` |
+| AuditLog | `journal_audit` |
 
 ## Contraintes
 - Obligatoires : tous les champs sauf `telephone`, `email` et `adresse` du client, et `supprime_le`

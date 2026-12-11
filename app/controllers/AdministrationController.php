@@ -24,12 +24,14 @@ class AdministrationController
     {
         exiger_csrf();
         $role = $_POST['role'] ?? '';
+        $ancien = $this->utilisateurs->parId($id)['role'] ?? null;
 
         if ($id == $_SESSION['utilisateur']['id']) {
             $_SESSION['erreur'] = 'Tu ne peux pas modifier ton propre rôle.';
         } elseif (!$this->utilisateurs->changerRole($id, $role)) {
             $_SESSION['erreur'] = 'Le rôle n’a pas été modifié. Vérifie le compte et le rôle choisi.';
         } else {
+            journaliser('role_modifie', ($ancien ?? '?') . ' → ' . $role, 'utilisateur', $id);
             $_SESSION['flash'] = 'Rôle du compte mis à jour.';
         }
         Flight::redirect('/administration/comptes');

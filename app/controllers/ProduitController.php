@@ -123,6 +123,7 @@ class ProduitController
             repondre_404('Ce produit est introuvable ou déjà retiré du catalogue.');
             return;
         }
+        journaliser('produit_supprime_logique', 'Produit retiré du catalogue (supprime_le renseigné)', 'produit', $id);
         $_SESSION['flash'] = 'Produit retiré du catalogue.';
         Flight::redirect('/produits');
     }

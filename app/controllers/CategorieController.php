@@ -57,6 +57,7 @@ class CategorieController
         if (!$this->produits->supprimerCategorie($id)) {
             $_SESSION['erreur'] = 'Catégorie introuvable, ou elle contient encore des produits.';
         } else {
+            journaliser('categorie_supprimee_definitive', 'Ligne supprimée de la table categories', 'categorie', $id);
             $_SESSION['flash'] = 'Catégorie supprimée.';
         }
         Flight::redirect('/categories');

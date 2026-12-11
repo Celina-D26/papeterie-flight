@@ -139,6 +139,7 @@ class ClientController
             return;
         }
 
+        journaliser('client_supprime_logique', 'Client masqué (supprime_le renseigné)', 'client', $id);
         $_SESSION['flash'] = 'Client supprimé.';
         Flight::redirect('/clients');
     }

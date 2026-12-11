@@ -66,6 +66,7 @@ class ProfilController
         }
 
         session_regenerate_id(true);
+        journaliser('mot_de_passe_modifie', 'Depuis le profil', 'utilisateur', $_SESSION['utilisateur']['id']);
         $_SESSION['flash'] = 'Mot de passe modifié.';
         Flight::redirect('/profil');
     }

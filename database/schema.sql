@@ -40,6 +40,24 @@ CREATE TABLE IF NOT EXISTS reinitialisations_mot_de_passe (
     FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE CASCADE
 );
 
+-- Journal des actions sensibles (AuditLog du sujet). On n'y écrit JAMAIS de mot de passe ni de jeton.
+-- utilisateur_id = qui a agi (NULL pour une connexion échouée ou un visiteur).
+-- cible_type / cible_id = ce qui a été touché (client, produit, catégorie, compte).
+CREATE TABLE IF NOT EXISTS journal_audit (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    cree_le TEXT NOT NULL,
+    action TEXT NOT NULL,
+    utilisateur_id INTEGER,
+    cible_type TEXT,
+    cible_id INTEGER,
+    details TEXT,
+    adresse_ip TEXT,
+    FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE SET NULL
+);
+CREATE INDEX IF NOT EXISTS idx_journal_audit_cree_le ON journal_audit(cree_le);
+CREATE INDEX IF NOT EXISTS idx_journal_audit_action ON journal_audit(action);
+CREATE INDEX IF NOT EXISTS idx_journal_audit_utilisateur_id ON journal_audit(utilisateur_id);
+
 CREATE TABLE IF NOT EXISTS clients (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom TEXT NOT NULL,

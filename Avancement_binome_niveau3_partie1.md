@@ -38,7 +38,7 @@
 |---|---|---|---|
 | 1 | Mot de passe oublié | Terminé | 11/12/2026 |
 | 2 | Vérification de l'adresse e-mail | Terminé | 11/12/2026 |
-| 3 | Journal des actions sensibles | À faire | … |
+| 3 | Journal des actions sensibles | Terminé | 11/12/2026 |
 | 4 | Historique des changements de statut des commandes | À faire | … |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
 | 6 | Jalon de la partie 1 | À faire | … |
@@ -107,19 +107,33 @@ Justification : bloquer totalement la connexion empêcherait de renvoyer le lien
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table `AuditLog` ajoutée au schéma | [ ] | … | … |
-| Connexions échouées enregistrées | [ ] | … | … |
-| Suppressions (logiques et définitives) enregistrées | [ ] | … | … |
-| Changements de rôle enregistrés | [ ] | … | … |
-| Écran `/admin/journal` réservé à l'administrateur | [ ] | … | … |
-| Liste paginée avec filtre par action, utilisateur et date | [ ] | … | … |
-| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [ ] | … | … |
+| Table `AuditLog` ajoutée au schéma | [x] | 11/12/2026 | ETU 1 (table `journal_audit`, nom français selon `docs/modele.md`) |
+| Connexions échouées enregistrées | [x] | 11/12/2026 | ETU 1 (e-mail saisi + compte visé s'il existe ; jamais le mot de passe) |
+| Suppressions (logiques et définitives) enregistrées | [x] | 11/12/2026 | ETU 1 (client et produit : logique ; catégorie : définitive) |
+| Changements de rôle enregistrés | [x] | 11/12/2026 | ETU 1 (ancien rôle → nouveau rôle) |
+| Écran `/admin/journal` réservé à l'administrateur | [x] | 11/12/2026 | ETU 1 (403 pour les autres rôles, redirection vers la connexion si anonyme) |
+| Liste paginée avec filtre par action, utilisateur et date | [x] | 11/12/2026 | ETU 1 (15 lignes par page, filtres conservés dans les liens de pagination) |
+| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 11/12/2026 | ETU 1 (la fonction `journaliser()` ne reçoit jamais de mot de passe ni de code ; détails limités à 200 caractères sans caractère de contrôle) |
 
 **Liste des actions journalisées et justification de chacune :**
 
 | Action | Raison de la journaliser |
 |---|---|
-| … | … |
+| `connexion_echouee` | Repérer une attaque par essais successifs sur un compte ou sur des adresses inconnues. |
+| `connexion_bloquee` | Voir quand la limite de 5 essais est atteinte : signe d'une attaque en cours. |
+| `client_supprime_logique` | Savoir qui a masqué un client (la ligne reste en base mais disparaît des écrans). |
+| `produit_supprime_logique` | Même raison pour un produit retiré du catalogue. |
+| `categorie_supprimee_definitive` | La ligne est effacée de la base : le journal est alors la seule trace de l'opération. |
+| `role_modifie` | Un changement de rôle donne ou retire des droits : il doit être attribuable à un administrateur. |
+| `mot_de_passe_modifie` | Changement depuis le profil : à vérifier si un compte est piraté. |
+| `mot_de_passe_reinitialise` | Reprise d'un compte via le code « mot de passe oublié » : action très sensible. |
+
+Choix de conception :
+
+- Le journal est en écriture seule depuis l'application (aucun écran ne modifie ni ne supprime une ligne).
+- Pour un visiteur (connexion échouée), `utilisateur_id` reste vide ; l'adresse IP est conservée.
+- Une panne du journal ne bloque pas l'action métier : l'erreur est écrite dans les logs PHP.
+- Les dates du journal sont à l'heure du serveur.
 
 ---
 
