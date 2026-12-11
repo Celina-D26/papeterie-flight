@@ -1,10 +1,10 @@
 -- Données de démonstration, ajoutées une seule fois quand la base est vide.
 -- Mot de passe des trois comptes : PapeterieDemo!2026
 
-INSERT INTO utilisateurs (id, nom, email, mot_de_passe_hash, role) VALUES
-    (1, 'Hery Rakoto', 'gestionnaire@papeterie.test', '$2y$10$J7XkqYwe6Dxh9q8fusDJ3eS9eMr4r3yuh4g3D6213pwzZr.4A.khe', 'gestionnaire'),
-    (2, 'Voahangy Rasoanaivo', 'utilisateur@papeterie.test', '$2y$10$J7XkqYwe6Dxh9q8fusDJ3eS9eMr4r3yuh4g3D6213pwzZr.4A.khe', 'utilisateur'),
-    (3, 'Administrateur Démo', 'admin@papeterie.test', '$2y$10$J7XkqYwe6Dxh9q8fusDJ3eS9eMr4r3yuh4g3D6213pwzZr.4A.khe', 'administrateur');
+INSERT INTO utilisateurs (id, nom, email, mot_de_passe_hash, role, email_verifie_le) VALUES
+    (1, 'Hery Rakoto', 'gestionnaire@papeterie.test', '$2y$10$J7XkqYwe6Dxh9q8fusDJ3eS9eMr4r3yuh4g3D6213pwzZr.4A.khe', 'gestionnaire', CURRENT_TIMESTAMP),
+    (2, 'Voahangy Rasoanaivo', 'utilisateur@papeterie.test', '$2y$10$J7XkqYwe6Dxh9q8fusDJ3eS9eMr4r3yuh4g3D6213pwzZr.4A.khe', 'utilisateur', CURRENT_TIMESTAMP),
+    (3, 'Administrateur Démo', 'admin@papeterie.test', '$2y$10$J7XkqYwe6Dxh9q8fusDJ3eS9eMr4r3yuh4g3D6213pwzZr.4A.khe', 'administrateur', CURRENT_TIMESTAMP);
 
 INSERT INTO categories (id, nom) VALUES
     (1, 'Cahiers'),

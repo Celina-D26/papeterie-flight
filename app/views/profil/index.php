@@ -30,6 +30,7 @@ require __DIR__ . '/../partials/entete.php';
                 <label for="email">Adresse e-mail</label>
                 <input type="email" id="email" name="email" value="<?= e($email) ?>" required <?= isset($erreurs['infos']) ? 'aria-invalid="true" aria-describedby="erreur-infos"' : '' ?>>
             </div>
+            <p class="aide">Si tu changes l’adresse, un lien est envoyé à la nouvelle : l’ancienne reste utilisée jusqu’à la confirmation.</p>
             <div class="champ">
                 <label for="role">Rôle</label>
                 <input type="text" id="role" value="<?= e(ucfirst(role_connecte())) ?>" readonly>
@@ -37,6 +38,34 @@ require __DIR__ . '/../partials/entete.php';
             </div>
             <button type="submit" class="bouton" data-attente="Enregistrement…">Enregistrer mon profil</button>
         </form>
+    </section>
+
+    <section class="carte espace-haut">
+        <h2>Adresse e-mail</h2>
+        <?php $u = $_SESSION['utilisateur']; ?>
+        <p>
+            <?= e($u['email']) ?> ·
+            <?= !empty($u['email_verifie_le']) ? '<span class="badge badge-vert">✓ Vérifiée</span>' : '<span class="badge badge-orange">! Non vérifiée</span>' ?>
+        </p>
+        <?php if (!empty($u['email_en_attente'])): ?>
+            <p class="alerte alerte-info">En attente de confirmation : <strong><?= e($u['email_en_attente']) ?></strong>. Ton adresse actuelle reste utilisée jusqu’au clic sur le lien reçu.</p>
+        <?php endif; ?>
+        <?php if (empty($u['email_verifie_le']) || !empty($u['email_en_attente'])): ?>
+            <div class="actions">
+                <form method="post" action="/verification-email/renvoyer">
+                    <input type="hidden" name="_csrf" value="<?= e(jeton_csrf()) ?>">
+                    <input type="hidden" name="retour" value="/profil">
+                    <button type="submit" class="bouton bouton-clair">Renvoyer le lien</button>
+                </form>
+                <?php if (!empty($u['email_en_attente'])): ?>
+                    <form method="post" action="/verification-email/annuler">
+                        <input type="hidden" name="_csrf" value="<?= e(jeton_csrf()) ?>">
+                        <button type="submit" class="bouton bouton-danger-clair">Annuler le changement</button>
+                    </form>
+                <?php endif; ?>
+                <a href="/boite-mail">Boîte mail (démo)</a>
+            </div>
+        <?php endif; ?>
     </section>
 
     <section class="carte espace-haut">

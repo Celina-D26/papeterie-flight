@@ -5,3 +5,5 @@
 /database/*.sqlite-journal
 /database/*.sqlite-wal
 /database/*.sqlite-shm
+# E-mails simulés (liens de vérification) : fichier local
+/database/emails.log

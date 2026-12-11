@@ -7,7 +7,23 @@ CREATE TABLE IF NOT EXISTS utilisateurs (
     mot_de_passe_hash TEXT NOT NULL,
     role TEXT NOT NULL DEFAULT 'utilisateur'
         CHECK (role IN ('utilisateur', 'gestionnaire', 'administrateur')),
-    cree_le TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    cree_le TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    -- Vérification de l'adresse e-mail : date de vérification (NULL = pas vérifiée)
+    -- et nouvelle adresse en attente de confirmation (l'ancienne reste utilisée).
+    email_verifie_le TEXT,
+    email_en_attente TEXT
+);
+
+-- Liens de vérification d'e-mail : le jeton n'est jamais stocké en clair (SHA-256).
+CREATE TABLE IF NOT EXISTS verifications_email (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    utilisateur_id INTEGER NOT NULL,
+    nouvel_email TEXT,
+    jeton_hash TEXT NOT NULL UNIQUE,
+    expire_le TEXT NOT NULL,
+    utilise_le TEXT,
+    cree_le TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS clients (

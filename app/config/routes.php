@@ -55,6 +55,28 @@ Flight::route('POST /profil/mot-de-passe', function () use ($profil) {
     $profil->changerMotDePasse();
 });
 
+// ----- Vérification de l'adresse e-mail -----
+// Le lien reçu par e-mail est public : le jeton fait foi, même depuis un autre navigateur.
+Flight::route('GET /verification-email', function () use ($verificationEmail) {
+    exiger_connexion();
+    $verificationEmail->index();
+});
+Flight::route('POST /verification-email/renvoyer', function () use ($verificationEmail) {
+    exiger_connexion();
+    $verificationEmail->renvoyer();
+});
+Flight::route('POST /verification-email/annuler', function () use ($verificationEmail) {
+    exiger_connexion();
+    $verificationEmail->annulerChangement();
+});
+Flight::route('GET /verification-email/@jeton', function ($jeton) use ($verificationEmail) {
+    $verificationEmail->confirmer($jeton);
+});
+Flight::route('GET /boite-mail', function () use ($verificationEmail) {
+    exiger_connexion();
+    $verificationEmail->boiteMail();
+});
+
 // ----- Clients -----
 // Attention : "/clients/nouveau" doit être déclaré avant "/clients/@id".
 Flight::route('GET /clients', function () use ($clients, $employes) {

@@ -22,8 +22,25 @@ function initialiser_base($pdo)
     $dossier = __DIR__ . '/../../database';
     $pdo->exec(file_get_contents($dossier . '/schema.sql'));
 
+    migrer_verification_email($pdo);
+
     $nombre = $pdo->query('SELECT COUNT(*) FROM utilisateurs')->fetchColumn();
     if ($nombre == 0) {
         $pdo->exec(file_get_contents($dossier . '/seed.sql'));
+    }
+}
+
+// Bases créées avant la vérification d'e-mail : on ajoute les colonnes manquantes.
+// Les comptes déjà existants sont considérés comme vérifiés (on ne les bloque pas).
+function migrer_verification_email($pdo)
+{
+    $colonnes = array_column($pdo->query('PRAGMA table_info(utilisateurs)')->fetchAll(), 'name');
+
+    if (!in_array('email_en_attente', $colonnes)) {
+        $pdo->exec('ALTER TABLE utilisateurs ADD COLUMN email_en_attente TEXT');
+    }
+    if (!in_array('email_verifie_le', $colonnes)) {
+        $pdo->exec('ALTER TABLE utilisateurs ADD COLUMN email_verifie_le TEXT');
+        $pdo->exec('UPDATE utilisateurs SET email_verifie_le = cree_le');
     }
 }

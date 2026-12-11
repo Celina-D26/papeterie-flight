@@ -36,7 +36,9 @@ Comptes locaux de démonstration (mot de passe `PapeterieDemo!2026`) :
 | Gestionnaire | `gestionnaire@papeterie.test` |
 | Administrateur | `admin@papeterie.test` |
 
-Code l'entreprise : PT2026! 
+Code l'entreprise : PT2026!
+
+**Vérification de l'adresse e-mail** : à l'inscription, un lien valable 24 h (usage unique) est « envoyé » à la personne. L'envoi est simulé : les e-mails sont écrits dans `database/emails.log` (ignoré par Git) et lisibles dans l'application sur `/boite-mail`. Tant que l'adresse n'est pas vérifiée, la personne peut consulter mais pas créer, modifier ni supprimer. Les comptes de démonstration sont déjà vérifiés. Variable facultative `PAPETERIE_URL` dans `.env` pour fixer l'adresse du site dans les liens. 
 
 ## Écrans et routes
 
