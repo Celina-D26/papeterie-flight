@@ -104,6 +104,19 @@ CREATE TABLE IF NOT EXISTS lignes_commande (
     FOREIGN KEY (produit_id) REFERENCES produits(id) ON DELETE RESTRICT
 );
 
+-- Historique des changements de statut d'une commande (ancien_statut NULL = création).
+CREATE TABLE IF NOT EXISTS historique_statuts_commande (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    commande_id INTEGER NOT NULL,
+    ancien_statut TEXT CHECK (ancien_statut IS NULL OR ancien_statut IN ('en_cours', 'payee', 'annulee')),
+    nouveau_statut TEXT NOT NULL CHECK (nouveau_statut IN ('en_cours', 'payee', 'annulee')),
+    utilisateur_id INTEGER NOT NULL,
+    cree_le TEXT NOT NULL,
+    FOREIGN KEY (commande_id) REFERENCES commandes(id) ON DELETE RESTRICT,
+    FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE RESTRICT
+);
+CREATE INDEX IF NOT EXISTS idx_historique_statuts_commande_id ON historique_statuts_commande(commande_id);
+
 CREATE INDEX IF NOT EXISTS idx_produits_categorie_id ON produits(categorie_id);
 CREATE INDEX IF NOT EXISTS idx_commandes_client_id ON commandes(client_id);
 CREATE INDEX IF NOT EXISTS idx_commandes_utilisateur_id ON commandes(utilisateur_id);

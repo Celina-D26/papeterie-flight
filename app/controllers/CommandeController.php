@@ -145,9 +145,22 @@ class CommandeController
         exiger_csrf();
         $statut = $_POST['statut'] ?? '';
 
-        if (!$this->commandes->changerStatut($id, $statut)) {
+        $commande = $this->commandes->trouver($id);
+        if (!$commande) {
+            repondre_404('Cette commande est introuvable.');
+            return;
+        }
+        // Transition contrôlée côté serveur : le formulaire HTML ne fait pas foi.
+        if (!Commande::transitionPossible($commande['statut'], $statut)) {
+            Flight::halt(409, 'Ce changement de statut n’est pas autorisé (« ' . libelle_statut($commande['statut']) . ' » vers « ' . e($statut) . ' »).');
+        }
+        if (!Commande::transitionAutorisee($commande['statut'], $statut, role_connecte())) {
+            Flight::halt(403, 'Ton rôle ne permet pas ce changement de statut.');
+        }
+        if (!$this->commandes->changerStatut($id, $statut, $_SESSION['utilisateur']['id'])) {
             Flight::halt(409, 'Cette commande est introuvable ou son statut a déjà changé.');
         }
+        journaliser('statut_commande_modifie', libelle_statut($commande['statut']) . ' → ' . libelle_statut($statut), 'commande', $id);
 
         $_SESSION['flash'] = ($statut === 'annulee')
             ? 'Commande annulée : les articles sont remis en stock.'

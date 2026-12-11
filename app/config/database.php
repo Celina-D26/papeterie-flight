@@ -23,6 +23,7 @@ function initialiser_base($pdo)
     $pdo->exec(file_get_contents($dossier . '/schema.sql'));
 
     migrer_verification_email($pdo);
+    rattraper_historique_statuts($pdo);
 
     $nombre = $pdo->query('SELECT COUNT(*) FROM utilisateurs')->fetchColumn();
     if ($nombre == 0) {
@@ -43,4 +44,15 @@ function migrer_verification_email($pdo)
         $pdo->exec('ALTER TABLE utilisateurs ADD COLUMN email_verifie_le TEXT');
         $pdo->exec('UPDATE utilisateurs SET email_verifie_le = cree_le');
     }
+}
+
+// Commandes créées avant l'historique : une ligne « état connu » (ancien statut vide) par commande,
+// pour que chaque commande ait au moins une ligne dans son historique. Sans effet ensuite.
+function rattraper_historique_statuts($pdo)
+{
+    $pdo->exec(
+        'INSERT INTO historique_statuts_commande (commande_id, ancien_statut, nouveau_statut, utilisateur_id, cree_le)
+         SELECT id, NULL, statut, utilisateur_id, cree_le FROM commandes
+         WHERE id NOT IN (SELECT commande_id FROM historique_statuts_commande)'
+    );
 }

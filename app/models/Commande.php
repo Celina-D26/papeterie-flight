@@ -3,7 +3,27 @@
 
 class Commande
 {
+    // Transitions de statut autorisées : statut de départ => [statut suivant => rôles autorisés].
+    // "payee" et "annulee" sont des statuts finaux : aucune sortie possible.
+    const TRANSITIONS = [
+        'en_cours' => ['payee' => ['gestionnaire'], 'annulee' => ['gestionnaire']],
+        'payee' => [],
+        'annulee' => [],
+    ];
+
     private $pdo;
+
+    // La transition existe-t-elle (quel que soit le rôle) ?
+    public static function transitionPossible($de, $vers)
+    {
+        return isset(self::TRANSITIONS[$de][$vers]);
+    }
+
+    // Ce rôle a-t-il le droit de faire cette transition ?
+    public static function transitionAutorisee($de, $vers, $role)
+    {
+        return self::transitionPossible($de, $vers) && in_array($role, self::TRANSITIONS[$de][$vers], true);
+    }
 
     public function __construct($pdo)
     {
@@ -164,6 +184,33 @@ class Commande
         return array_values($barres);
     }
 
+    // Ajoute une ligne à l'historique des statuts (ancien = null à la création).
+    private function noterStatut($commandeId, $ancien, $nouveau, $utilisateurId)
+    {
+        $this->pdo->prepare(
+            'INSERT INTO historique_statuts_commande (commande_id, ancien_statut, nouveau_statut, utilisateur_id, cree_le)
+             VALUES (:commande, :ancien, :nouveau, :utilisateur, :date)'
+        )->execute([
+            'commande' => $commandeId,
+            'ancien' => $ancien,
+            'nouveau' => $nouveau,
+            'utilisateur' => $utilisateurId,
+            'date' => date('Y-m-d H:i:s'),
+        ]);
+    }
+
+    // Historique d'une commande, du plus ancien au plus récent.
+    public function historique($commandeId)
+    {
+        $requete = $this->pdo->prepare(
+            'SELECT h.ancien_statut, h.nouveau_statut, h.cree_le, u.nom AS utilisateur
+             FROM historique_statuts_commande h JOIN utilisateurs u ON u.id = h.utilisateur_id
+             WHERE h.commande_id = :id ORDER BY h.cree_le, h.id'
+        );
+        $requete->execute(['id' => $commandeId]);
+        return $requete->fetchAll();
+    }
+
     // Retourne une commande avec ses lignes et son total (null si introuvable).
     public function trouver($id, $utilisateurId = null)
     {
@@ -195,6 +242,7 @@ class Commande
         $requete->execute(['id' => $id]);
         $commande['lignes'] = $requete->fetchAll();
         $commande['total'] = array_sum(array_column($commande['lignes'], 'total'));
+        $commande['historique'] = $this->historique($id);
 
         return $commande;
     }
@@ -223,6 +271,7 @@ class Commande
             );
             $requete->execute(['client' => $clientId, 'utilisateur' => $utilisateurId]);
             $commandeId = (int) $this->pdo->lastInsertId();
+            $this->noterStatut($commandeId, null, 'en_cours', $utilisateurId);
 
             foreach ($lignes as $ligne) {
                 $requete = $this->pdo->prepare('SELECT nom, prix, stock FROM produits WHERE id = :id AND supprime_le IS NULL');
@@ -262,7 +311,8 @@ class Commande
 
     // Marque une commande "en cours" comme payée ou annulée.
     // Une commande annulée remet ses articles en stock.
-    public function changerStatut($id, $nouveauStatut)
+    // La transition est contrôlée ici, puis le changement et la ligne d'historique sont écrits ensemble.
+    public function changerStatut($id, $nouveauStatut, $utilisateurId)
     {
         if (!in_array($nouveauStatut, ['payee', 'annulee'])) {
             return false;
@@ -280,6 +330,8 @@ class Commande
                 $this->pdo->rollBack();
                 return false;
             }
+            // Le statut de départ est forcément "en_cours" (condition du UPDATE ci-dessus).
+            $this->noterStatut($id, 'en_cours', $nouveauStatut, $utilisateurId);
 
             if ($nouveauStatut === 'annulee') {
                 $requete = $this->pdo->prepare('SELECT produit_id, quantite FROM lignes_commande WHERE commande_id = :id');

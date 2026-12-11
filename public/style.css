@@ -519,3 +519,12 @@ h1 { letter-spacing: -.02em; }
 
 /* ---------- Journal ---------- */
 .filtres input[type=date] { width: auto; background: var(--surface); }
+
+/* ---------- Historique des statuts d'une commande ---------- */
+.historique { list-style: none; margin: 0; padding: 0 0 0 18px; border-left: 2px solid var(--bordure); }
+.historique li { position: relative; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 8px 0 8px 14px; }
+.historique li::before {
+    content: ""; position: absolute; left: -25px; top: 50%; width: 12px; height: 12px; margin-top: -6px;
+    border-radius: 50%; background: var(--vert); border: 2px solid var(--surface);
+}
+.historique-date { font-size: 13px; color: var(--gris); min-width: 120px; }

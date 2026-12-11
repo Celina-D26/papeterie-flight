@@ -39,7 +39,7 @@
 | 1 | Mot de passe oublié | Terminé | 11/12/2026 |
 | 2 | Vérification de l'adresse e-mail | Terminé | 11/12/2026 |
 | 3 | Journal des actions sensibles | Terminé | 11/12/2026 |
-| 4 | Historique des changements de statut des commandes | À faire | … |
+| 4 | Historique des changements de statut des commandes | Terminé | 11/12/2026 |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
 | 6 | Jalon de la partie 1 | À faire | … |
 
@@ -141,16 +141,25 @@ Choix de conception :
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [ ] | … | … |
-| Enregistrement automatique à chaque changement de statut | [ ] | … | … |
-| Affichage chronologique dans le détail d'une commande | [ ] | … | … |
-| Transitions de statut autorisées définies et contrôlées côté serveur | [ ] | … | … |
+| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [x] | 11/12/2026 | ETU 2 (table `historique_statuts_commande`) |
+| Enregistrement automatique à chaque changement de statut | [x] | 11/12/2026 | ETU 2 (dans la même transaction que le changement ; une ligne « création » est aussi écrite à la création de la commande) |
+| Affichage chronologique dans le détail d'une commande | [x] | 11/12/2026 | ETU 2 (section « Historique des statuts » de `/commandes/{id}`, du plus ancien au plus récent) |
+| Transitions de statut autorisées définies et contrôlées côté serveur | [x] | 11/12/2026 | ETU 2 (constante `Commande::TRANSITIONS`, contrôle dans `CommandeController::updateStatus`) |
 
 **Transitions autorisées (à compléter) :**
 
 | Statut de départ | Statuts possibles ensuite | Rôle autorisé |
 |---|---|---|
-| … | … | … |
+| `en_cours` | `payee`, `annulee` | gestionnaire |
+| `payee` | aucun (statut final) | — |
+| `annulee` | aucun (statut final) | — |
+
+Règles et choix :
+
+- Le contrôle est fait côté serveur, dans cet ordre : commande inexistante → 404 ; transition qui n'existe pas dans le tableau (y compris une valeur inventée ou un retour en arrière) → 409 ; rôle non autorisé → 403 ; changement déjà fait par une autre personne entre-temps → 409 (le `UPDATE` ne modifie que les commandes encore `en_cours`).
+- Une commande annulée remet ses articles en stock (comportement existant, conservé). Comme une commande payée ou annulée ne peut plus changer, le stock ne peut être remis qu'une fois.
+- Les commandes créées avant cette fonction reçoivent automatiquement une ligne « état connu » (ancien statut vide) au démarrage, avec leur date de création et leur auteur.
+- Chaque changement est aussi enregistré dans le journal de l'étape 3 (`statut_commande_modifie`).
 
 ---
 

@@ -45,6 +45,25 @@ require __DIR__ . '/../partials/entete.php';
     </div>
 </section>
 
+<section class="carte espace-haut">
+    <h2>Historique des statuts</h2>
+    <ol class="historique">
+        <?php foreach ($commande['historique'] as $etape): ?>
+            <li>
+                <span class="historique-date"><?= e(date('d/m/Y H:i', strtotime($etape['cree_le']))) ?></span>
+                <span>
+                    <?php if ($etape['ancien_statut'] === null): ?>
+                        Création : <?= badge_statut($etape['nouveau_statut']) ?>
+                    <?php else: ?>
+                        <?= badge_statut($etape['ancien_statut']) ?> → <?= badge_statut($etape['nouveau_statut']) ?>
+                    <?php endif; ?>
+                </span>
+                <span class="discret">par <?= e($etape['utilisateur']) ?></span>
+            </li>
+        <?php endforeach; ?>
+    </ol>
+</section>
+
 <?php if ($commande['statut'] === 'en_cours' && role_connecte() === 'gestionnaire'): ?>
     <form method="post" action="/commandes/<?= (int) $commande['id'] ?>/statut" class="actions espace-haut">
         <input type="hidden" name="_csrf" value="<?= e(jeton_csrf()) ?>">

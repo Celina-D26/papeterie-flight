@@ -12,6 +12,7 @@ function actions_journal()
         'produit_supprime_logique' => 'Produit retiré (logique)',
         'categorie_supprimee_definitive' => 'Catégorie supprimée (définitive)',
         'role_modifie' => 'Rôle modifié',
+        'statut_commande_modifie' => 'Statut de commande modifié',
         'mot_de_passe_modifie' => 'Mot de passe modifié',
         'mot_de_passe_reinitialise' => 'Mot de passe réinitialisé',
     ];
