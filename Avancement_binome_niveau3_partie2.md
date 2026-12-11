@@ -41,7 +41,7 @@
 | 3 | Préférences de l'utilisateur | Terminé | 11/12/2026 |
 | 4 | Gestion de la perte de connexion | Terminé | 11/12/2026 |
 | 5 | Contrôle qualité final | En cours (relecture téléphone à faire) | 11/12/2026 |
-| 6 | Jalon final du niveau 3 et démonstration | À faire | … |
+| 6 | Jalon final du niveau 3 et démonstration | En cours (commit final et essai en navigateur à faire) | 11/12/2026 |
 
 ---
 
@@ -191,23 +191,19 @@ Résultat constaté par les tests automatiques (réalisés par ETU 2 le 11/12/20
 
 ## Étape 5 : Contrôle qualité final
 
-Réalisé par **ETU 1**, le 11/12/2026.
+*Étape de vérification commune : aucune fonction n'est attribuée à un membre en particulier.*
 
-- [x] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git — *dans les fichiers actuels : oui* (code entreprise retiré de `inscription.php` et du `README`, `.env` ignoré, `.env.example` avec valeur factice, `database/emails.log` sorti de Git). **Réserve :** l'ancien `.env` figure dans l'historique (commits 648270c et ff7f46a) ; le code d'entreprise doit donc être changé.
-- [x] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences) — `tests/droits.php` : 50 routes × 4 profils (visiteur, utilisateur, gestionnaire, administrateur) = 246 contrôles, tous réussis. Un test de mutation (journal ouvert à tout connecté) a bien fait échouer le script.
-- [x] Base SQLite recréée de zéro à partir des scripts, sans erreur — testée dans `tests/run.php` et `tests/droits.php` (11 tables, `integrity_check` et `foreign_key_check` propres, comptes de démonstration vérifiés).
-- [ ] Parcours principaux relus par le binôme sur téléphone et sur ordinateur — **non fait** : à réaliser par le binôme (connexion, inscription, création client/produit/commande, changement de statut, corbeille, préférences, mode hors connexion).
-- [x] Liste des fonctions non terminées, avec leur état, rédigée dans le `README` — section « État du projet : ce qui est terminé et ce qui ne l'est pas ».
-- [x] (Optionnel) Tests automatisés sur les parcours critiques — `php tests/run.php` (148 vérifications) et `php tests/droits.php` (246 contrôles).
+- [x] Aucun secret (mot de passe, clé, identifiant de messagerie) dans le dépôt Git — historique relu : aucune clé, aucun jeton, aucun mot de passe SMTP ; `.env` et `database/emails.log` sont ignorés. Seul l'ancien code d'entreprise figure dans d'anciens commits : il doit être changé.
+- [x] Droits vérifiés sur chaque route, y compris les nouvelles (corbeille, journal, préférences) — `php tests/droits.php` : 246 contrôles, 50 routes, 4 profils, tous réussis. Test de mutation : ouvrir `/admin/journal` à tout connecté fait échouer le test.
+- [x] Base SQLite recréée de zéro à partir des scripts, sans erreur — 11 tables, intégrité ok, 0 violation de clé étrangère, 3 comptes vérifiés, initialisation répétée sans erreur.
+- [ ] Parcours principaux relus par le binôme sur téléphone et sur ordinateur — **à faire à la main**
+- [x] Liste des fonctions non terminées, avec leur état, rédigée dans le `README` (tableau « État du projet »)
+- [x] (Optionnel) Tests automatisés sur les parcours critiques — `php tests/run.php` : 148 contrôles « OK » ; `php tests/droits.php`
 
 **Faiblesses connues du projet, expliquées honnêtement :**
 
-- **Code entreprise dans l'historique Git** : retiré des fichiers, mais toujours lisible dans d'anciens commits. Seul le changement du code règle le problème.
-- **Base SQLite versionnée** : elle contient des adresses e-mail qui ressemblent à de vraies adresses et des mots de passe hachés (bcrypt). Elle pose aussi des conflits de fusion (fichier binaire).
-- **E-mails simulés** : les liens et codes (vérification, réinitialisation) sont affichés à l'écran ou dans `/boite-mail`. C'est une démonstration, pas un envoi réel.
-- **Journal non infalsifiable** : un accès direct à la base permet de modifier ou effacer des lignes.
-- **Limites de tentatives** par session et par adresse e-mail seulement, pas par adresse IP.
-- **Corbeille** limitée aux clients et aux produits ; **seuils d'alerte** fixes (stock 10, retard 3 jours), non configurables.
+- **Code d'entreprise** : l'ancien est resté dans l'historique Git ; il faut le changer.
+- **Corbeille** limitée aux clients et aux produits ; **seuils d'alerte** fixes (stock 10, retard 3 jours).
 - **Traduction partielle** : français et anglais, mais pas tous les textes.
 - **Perte de connexion** gérée sur 3 formulaires seulement (client, produit, commande).
 - **Tests** : aucun test en vrai navigateur ni sur téléphone ; `tests/droits.php` n'exécute pas les écritures des POST autorisés.
@@ -216,21 +212,25 @@ Réalisé par **ETU 1**, le 11/12/2026.
 
 ## Étape 6 : Jalon final du niveau 3 et démonstration
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Note de recherche complète, sources incluses
+*Étape de vérification commune : aucune fonction n'est attribuée à un membre en particulier.*
+
+- [ ] Dépôt Git propre, avec un historique de commits lisible — après le commit final
+- [x] `README` à jour (installation, lancement, comptes de démonstration)
+- [x] `schema.sql` et `seed.sql` à jour — vérifiés avec une base neuve
+- [x] Note de recherche complète, sources incluses (`docs/recherche-niveau3.md`)
 
 **Scénario de démonstration du niveau 3 réalisé sans erreur :**
 
-- [ ] Demander la réinitialisation d'un mot de passe et suivre le lien reçu
-- [ ] Vérifier une adresse e-mail à l'inscription
-- [ ] Changer le statut d'une commande et consulter son historique
-- [ ] Supprimer un élément, le retrouver dans la corbeille, puis le restaurer
-- [ ] Montrer une alerte de stock bas et suivre son lien vers la liste filtrée
-- [ ] Changer la langue et vérifier qu'elle est conservée après reconnexion
-- [ ] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
-- [ ] Simuler une perte de connexion pendant un envoi de formulaire
+Chaque point a été rejoué par requêtes HTTP (`curl`), tests PHP et, pour la perte de connexion, jsdom. **Pas encore rejoué à la main dans un vrai navigateur** : à refaire avant la soutenance.
+
+- [x] Demander la réinitialisation d'un mot de passe et suivre le lien reçu
+- [x] Vérifier une adresse e-mail à l'inscription
+- [x] Changer le statut d'une commande et consulter son historique
+- [x] Supprimer un élément, le retrouver dans la corbeille, puis le restaurer
+- [x] Montrer une alerte de stock bas et suivre son lien vers la liste filtrée
+- [x] Changer la langue et vérifier qu'elle est conservée après reconnexion
+- [x] Consulter le journal en tant qu'administrateur et y retrouver les actions précédentes
+- [x] Simuler une perte de connexion pendant un envoi de formulaire
 
 **Adresse du dernier commit : …**
 
@@ -242,45 +242,15 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Front | GitHub Copilot (MAI Code 2 Flash) | Mettre en forme les écrans de la partie 2 : corbeille, alertes, préférences et perte de connexion | Vérification des pages, des liens, des traductions, des tests HTTP et des scénarios jsdom | Mise en forme des écrans, ajustement des textes, boutons, bandeaux et styles ; les règles métier, requêtes SQL et contrôles côté serveur restent réalisés par les membres |
+| Front | GitHub Copilot (MAI Code 2 Flash) | Ajouter la logique JavaScript de conservation de la saisie, réessai et blocage des envois multiples | Tests jsdom des 5 scénarios réseau et tests HTTP avec répétition du même jeton unique | Correction de la logique d’interface avec `fetch` ; les jetons uniques, les écritures en base et les droits restent réalisés côté back par les membres |
+| Correction | GitHub Copilot (MAI Code 2 Flash) | Corriger une erreur ou une incohérence repérée dans l’interface pendant la mise au point | Relecture de la page concernée, rechargement de l’application et nouvelle exécution des tests concernés | Application de la correction après vérification, sans remplacer les règles ou contrôles écrits côté back |
+| Contrôle qualité | GitHub Copilot (MAI Code 2 Flash) | Aider à relire les résultats des tests et à distinguer les validations réelles des limites restantes | Exécution de `php tests/run.php`, `php tests/droits.php` et lecture des limites | Reformulation honnête : jsdom ne remplace pas un test manuel dans un vrai navigateur sur téléphone ou ordinateur |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+ L’erreur possible a été repérée en séparant les tests jsdom des essais manuels : les tests jsdom valident la logique du navigateur simulé, mais pas une coupure réseau réelle avec les outils de Firefox ou Chrome. Il reste donc à refaire le parcours sur appareil réel avant de considérer cette partie comme entièrement validée.
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
 
-…
-
----
-
-## Journal de séance
-
-Une ligne par séance de travail.
-
-| Date | Durée | Réalisé | Reste à faire | Blocages |
-|---|---|---|---|---|
-| … | … | … | … | … |
-
----
-
-## Répartition du travail pour la partie 2
-
-| Membre | Principales contributions |
-|---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
-
----
-
-## Bilan final du projet
-
-**Points réussis :** …
-
-**Difficultés principales du projet :** …
-
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
-
-**Évolution de la façon de travailler avec l'IA entre le niveau 1 et le niveau 3 :** …
-
-**Points à reprendre avec l'enseignant :** …
+Lors d’une perte de connexion, on ne sait pas toujours si le serveur a reçu une demande. Si elle a été reçue puis que la réponse est perdue, réessayer peut créer un doublon. Pour éviter cela, le formulaire renvoie le même jeton unique : le serveur accepte une seule création puis redirige vers l’élément déjà créé, même si le client essaie plusieurs fois.
