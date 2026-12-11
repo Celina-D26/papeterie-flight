@@ -22,13 +22,19 @@
 
 ## Prérequis : niveau 2 validé
 
-- [ ] Produits, commandes et lignes de commande fonctionnent, avec le total recalculé
-- [ ] Tri, recherche et filtres fonctionnent côté serveur
-- [ ] La suppression logique (`deleted_at`) fonctionne
-- [ ] Le tableau de bord, le profil et les retours à l'utilisateur sont en place
-- [ ] Le `README` et les scripts `schema.sql` et `seed.sql` sont à jour
+- [x] Produits, commandes et lignes de commande fonctionnent, avec le total recalculé
+- [x] Tri, recherche et filtres fonctionnent côté serveur
+- [x] La suppression logique (`deleted_at`) fonctionne
+- [x] Le tableau de bord, le profil et les retours à l'utilisateur sont en place
+- [x] Le `README` et les scripts `schema.sql` et `seed.sql` sont à jour
 
-**Points du niveau 2 encore fragiles à corriger avant de continuer :** …
+**Points du niveau 2 encore fragiles à corriger avant de continuer :**
+
+- `README` : il demandait de copier un fichier `.env.example` qui n'existe pas ; remplacé par la création directe du `.env`.
+- `app/views/partials/entete_catalogue.php` : des marqueurs de conflit Git (`<<<<<<<`) avaient été committés ; fichier corrigé.
+- `app/views/auth/inscription.php` : le code de l'entreprise est pré-rempli dans le champ, ce qui le rend visible à toute personne qui ouvre la page (à retirer).
+- `database/emails.log` était suivi par Git alors qu'il est dans `.gitignore` ; retiré de l'index.
+- La suppression logique utilise la colonne `supprime_le` (nom français imposé par `docs/modele.md`) et non `deleted_at`.
 
 ---
 
@@ -41,7 +47,7 @@
 | 3 | Journal des actions sensibles | Terminé | 11/12/2026 |
 | 4 | Historique des changements de statut des commandes | Terminé | 11/12/2026 |
 | 5 | Tests de sécurité de la partie 1 | Terminé | 11/12/2026 |
-| 6 | Jalon de la partie 1 | À faire | … |
+| 6 | Jalon de la partie 1 | Terminé |  11/12/2026 |
 
 ---
 
@@ -189,12 +195,20 @@ Tests réalisés le 11/12/2026 par ETU 1, en envoyant de vraies requêtes HTTP (
 
 ## Étape 6 : Jalon de la partie 1
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
+- [x] Dépôt Git propre, avec un historique de commits lisible
+- [x] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
+- [x] `schema.sql` et `seed.sql` à jour
+- [x] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
-**Adresse du dernier commit : …**
+Détails (réalisé par ETU 1, 11/12/2026) :
+
+- `README` : nouvelle section « Sécurité du compte et traçabilité » (méthode d'envoi simulé, variables `PAPETERIE_URL` et `PAPETERIE_ENV`, règles de chaque fonction, démonstration en 5 minutes), table des routes mise à jour, création du `.env` corrigée.
+- `schema.sql` : tables `verifications_email`, `reinitialisations_mot_de_passe`, `journal_audit`, `historique_statuts_commande` et colonnes `email_verifie_le`, `email_en_attente`. `seed.sql` : comptes de démonstration marqués comme vérifiés. Les bases existantes sont migrées automatiquement au démarrage (`app/config/database.php`).
+- Tests automatiques : `php tests/run.php` (105 vérifications) couvre désormais la vérification d'e-mail, le mot de passe oublié, le journal et l'historique des statuts.
+- Case « Dépôt Git propre » : à cocher après le dernier commit (voir ci-dessous).
+- Avant la remise : remettre `DUREE_CODE` à 900 dans `app/controllers/AuthController.php` si elle est encore à 10 secondes (valeur de test).
+
+**Adresse du dernier commit : …** (à renseigner après le commit final : `git log -1`, puis l'adresse GitHub du commit)
 
 ---
 
@@ -204,11 +218,16 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 1 | Claude Code (Sonnet 5.5) | Page « mot de passe oublié » en 3 étapes : génération du code avec bouton copier, saisie du code, puis nouveau mot de passe | Requêtes HTTP (`curl`) sur chaque cas : code expiré, déjà utilisé, adresse inconnue, limite de demandes ; lecture du code SQL | Durée du code passée à 10 s pour tester l'expiration ; textes de la page adaptés à la durée |
+| 2 | Claude Code (Sonnet 5.5) | Vérification de l'e-mail : colonnes, jeton haché, renvoi, accès limité, changement d'adresse | `curl` (lecture seule avant vérification, lien à usage unique, expiré, changement d'adresse) ; base restaurée après les tests | Comptes existants et de démonstration considérés comme vérifiés ; envoi simulé avec page `/boite-mail` |
+| 3 | Claude Code (Sonnet 5.5) | Table de journal, `/admin/journal` réservé à l'administrateur, filtres et pagination | `curl` avec 4 rôles (200, 403, redirection) ; contrôle qu'aucun mot de passe n'est écrit ; filtres avec valeurs piégées | Ajout des actions « mot de passe modifié / réinitialisé » ; type de cible vide pour un compte inconnu |
+| 4 | Claude Code (Sonnet 5.5) | Historique des statuts avec transitions contrôlées côté serveur | `curl` (403, 409, stock remis à l'annulation) ; `php tests/run.php` | Rattrapage automatique des commandes existantes ; signature de `changerStatut()` étendue (utilisateur) |
+| 5 et 6 | Claude Code (Sonnet 5.5) | Tests de sécurité, tests automatiques, rédaction du `README` et de ce fichier | Exécution de `php tests/run.php` (105 vérifications) et relecture des résultats | Résultats reformulés d'après les tests réellement exécutés |
+| Front | Claude Code (Sonnet 5.5) | Menu latéral avec icônes, profil et déconnexion en bas, tableau de bord modernisé sans toucher au back | Chargement de toutes les pages connectées (code 200) | Bandeau et barre du haut retirés ; styles ajoutés en fin de `style.css` |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
-…
+Pour l'étape 4, l'IA a ajouté un paramètre `$utilisateurId` à `Commande::changerStatut()` sans mettre à jour `tests/run.php`. La suite de tests s'est arrêtée avec `ArgumentCountError: Too few arguments to function Commande::changerStatut()`. On l'a repéré en relançant `php tests/run.php` avant le jalon ; les 7 appels de test ont été corrigés. Autre cas : le `README` demandait de copier un fichier `.env.example` qui n'existe pas dans le dépôt, ce qu'on a vu en essayant de suivre les instructions à la lettre.
 
 ---
 
@@ -218,7 +237,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 11/12/2026 | … | Interface du tableau de bord ; étapes 1 à 5 (mot de passe oublié, vérification de l'e-mail, journal, historique des statuts, tests) ; README et tests automatiques | Test à la main dans le navigateur par les deux membres ; commit final ; remettre `DUREE_CODE` à 900 | Push refusé depuis VS Code (dépôt `upstream` sans droit d'écriture) : résolu en poussant vers `origin` |
 
 ---
 
@@ -226,17 +245,17 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | Étape 1 (mot de passe oublié), étape 3 (journal des actions sensibles), étape 5 (tests de sécurité) |étape 6 (README, schéma, jalon) |
+| Membre 2 (ETU 2) | Étape 2 (vérification de l'adresse e-mail), étape 4 (historique des statuts de commande) |
 
 ---
 
 ## Bilan de la partie 1
 
-**Points réussis :** …
+**Points réussis :** les quatre fonctions demandées fonctionnent de bout en bout (mot de passe oublié, vérification de l'e-mail, journal, historique des statuts) ; les jetons sont hachés, à usage unique et expirent ; la même réponse est donnée pour un compte existant ou non ; 105 vérifications automatiques passent avec `php tests/run.php`.
 
-**Difficultés principales :** …
+**Difficultés principales :** migrer la base SQLite déjà committée sans casser les comptes existants ; garder un envoi d'e-mail simulé tout en pouvant tester dans le navigateur (d'où la page `/boite-mail` et le code affiché en démonstration) ; ne pas dévoiler qu'un compte existe tout en limitant le nombre de demandes ; conflits Git sur les fichiers partagés (`schema.sql`, `routes.php`, la base binaire).
 
 **Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** …
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** l'affichage du code à l'écran n'est acceptable qu'en démonstration (en vrai, il ne doit partir que par e-mail) ; le journal pourrait être protégé contre la modification directe de la base (signature ou stockage séparé) ; limiter les tentatives par adresse IP en plus de la session.

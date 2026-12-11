@@ -3,6 +3,8 @@
 // Lancer avec : php tests/run.php
 
 require __DIR__ . '/../app/helpers.php';
+require __DIR__ . '/../app/mail.php';
+require __DIR__ . '/../app/journal.php';
 require __DIR__ . '/../app/models/Utilisateur.php';
 require __DIR__ . '/../app/models/Client.php';
 require __DIR__ . '/../app/models/Produit.php';
@@ -172,9 +174,9 @@ $caUtilisateur2 = $commandes->chiffreAffaires('1900-01-01', 2);
 verifier($caTotal === $caUtilisateur1 + $caUtilisateur2, 'chiffre d’affaires payé réparti par utilisateur sans fuite entre rôles');
 verifier($commandes->chiffreAffaires('2999-01-01') === 0, 'chiffre d’affaires nul pour une période sans ventes payées');
 
-verifier($commandes->changerStatut($idCommande, 'annulee') && $produits->trouver($idStylo)['stock'] == $avant, 'annuler une commande remet le stock');
-verifier(!$commandes->changerStatut($idCommande, 'payee'), 'une commande annulée ne peut plus être payée');
-verifier($commandes->changerStatut(9, 'payee'), 'une commande en cours peut être payée');
+verifier($commandes->changerStatut($idCommande, 'annulee', 1) && $produits->trouver($idStylo)['stock'] == $avant, 'annuler une commande remet le stock');
+verifier(!$commandes->changerStatut($idCommande, 'payee', 1), 'une commande annulée ne peut plus être payée');
+verifier($commandes->changerStatut(9, 'payee', 1), 'une commande en cours peut être payée');
 
 // Transition répétée / concurrente : deux connexions sur la même base fichier
 // tentent d'annuler la même commande. Le stock ne doit remonter qu'une fois.
@@ -194,7 +196,7 @@ $pdoA->exec("UPDATE commandes SET statut = 'annulee' WHERE id = $idDouble AND st
 $pdoB->exec('PRAGMA busy_timeout = 0');
 $bloque = false;
 try {
-    $commandesB->changerStatut($idDouble, 'annulee');
+    $commandesB->changerStatut($idDouble, 'annulee', 1);
 } catch (Exception $e) {
     $bloque = true; // SQLite refuse : A tient le verrou d'écriture
 }
@@ -202,9 +204,9 @@ $pdoA->rollBack();
 verifier($bloque, 'une transition concurrente est bloquée pendant qu’une autre est en cours');
 verifier(!$pdoB->inTransaction(), 'la transition bloquée ne laisse pas de transaction ouverte');
 
-verifier($commandesA->changerStatut($idDouble, 'annulee'), 'première annulation acceptée');
-verifier(!$commandesB->changerStatut($idDouble, 'annulee'), 'deuxième annulation refusée');
-verifier(!$commandesA->changerStatut($idDouble, 'payee'), 'paiement après annulation refusé');
+verifier($commandesA->changerStatut($idDouble, 'annulee', 1), 'première annulation acceptée');
+verifier(!$commandesB->changerStatut($idDouble, 'annulee', 1), 'deuxième annulation refusée');
+verifier(!$commandesA->changerStatut($idDouble, 'payee', 1), 'paiement après annulation refusé');
 verifier($pdoA->query('SELECT stock FROM produits WHERE id = 1')->fetchColumn() == $stockInitial && $stockApres == $stockInitial - 3, 'le stock n’est remis qu’une seule fois');
 unset($pdoA, $pdoB, $commandesA, $commandesB);
 @unlink($fichierTest);
@@ -284,5 +286,68 @@ try { $controleurCommande->store(); } catch (RuntimeException $e) { verifier($e-
 $refuseRejeu = false;
 try { $controleurCommande->store(); } catch (RuntimeException $e) { $refuseRejeu = ($e->getCode() === 409); }
 verifier($fauxModele->creations === 1 && $refuseRejeu, 'un POST de commande rejoué est refusé sans seconde création');
+
+// ----- Partie 1 du niveau 3 : e-mail vérifié, mot de passe oublié, journal, historique -----
+$nouveau = $utilisateurs->parEmail('test@example.test');
+verifier($nouveau['email_verifie_le'] === null && $gestionnaire['email_verifie_le'] !== null, 'compte neuf non vérifié, comptes de démonstration vérifiés');
+
+$jeton = $utilisateurs->creerJetonVerification($nouveau['id']);
+verifier($pdo->query("SELECT COUNT(*) FROM verifications_email WHERE jeton_hash = '$jeton'")->fetchColumn() == 0, 'le jeton de vérification n’est pas stocké en clair');
+verifier($utilisateurs->confirmerVerification('pas-un-jeton')['ok'] === false, 'un jeton mal formé est refusé');
+verifier($utilisateurs->confirmerVerification($jeton)['ok'] === true && $utilisateurs->parEmail('test@example.test')['email_verifie_le'] !== null, 'le lien valide vérifie l’adresse');
+verifier($utilisateurs->confirmerVerification($jeton)['ok'] === false, 'un lien de vérification ne sert qu’une fois');
+$jeton = $utilisateurs->creerJetonVerification($nouveau['id']);
+$pdo->exec("UPDATE verifications_email SET expire_le = '2000-01-01 00:00:00'");
+verifier($utilisateurs->confirmerVerification($jeton)['ok'] === false, 'un lien de vérification expiré est refusé');
+
+// Changement d'adresse : l'ancienne reste jusqu'à la confirmation.
+verifier($utilisateurs->demanderChangementEmail($nouveau['id'], 'nouvelle@example.test') === null, 'demande de nouvelle adresse acceptée');
+$jeton = $utilisateurs->creerJetonVerification($nouveau['id'], 'nouvelle@example.test');
+verifier($utilisateurs->parId($nouveau['id'])['email'] === 'test@example.test', 'l’ancienne adresse est conservée avant la confirmation');
+verifier($utilisateurs->confirmerVerification($jeton)['ok'] && $utilisateurs->parId($nouveau['id'])['email'] === 'nouvelle@example.test' && $utilisateurs->parId($nouveau['id'])['email_en_attente'] === null, 'la nouvelle adresse remplace l’ancienne après confirmation');
+verifier($utilisateurs->demanderChangementEmail($nouveau['id'], 'gestionnaire@papeterie.test') !== null, 'une adresse déjà utilisée est refusée');
+
+// Mot de passe oublié
+$demande = $utilisateurs->creerDemandeReinitialisation('nouvelle@example.test', 900);
+$code = $demande['jeton'];
+verifier($pdo->query("SELECT COUNT(*) FROM reinitialisations_mot_de_passe WHERE jeton_hash = '$code'")->fetchColumn() == 0, 'le code de réinitialisation n’est pas stocké en clair');
+verifier($utilisateurs->verifierJetonReinitialisation('nouvelle@example.test', $code)['ok'] === true, 'un code valide est accepté');
+verifier($utilisateurs->verifierJetonReinitialisation('autre@example.test', $code)['ok'] === false, 'un code ne marche pas pour une autre adresse');
+verifier($utilisateurs->verifierJetonReinitialisation('nouvelle@example.test', 'abc')['ok'] === false, 'un faux code est refusé');
+$inconnu = $utilisateurs->creerDemandeReinitialisation('personne@example.test', 900);
+verifier(strlen($inconnu['jeton']) === strlen($code) && $utilisateurs->verifierJetonReinitialisation('personne@example.test', $inconnu['jeton'])['ok'] === false, 'adresse inconnue : faux code de même forme, jamais valide');
+verifier($utilisateurs->demandesRecentes('personne@example.test', 15) === 1, 'les demandes pour une adresse inconnue sont comptées');
+$idDemande = $utilisateurs->verifierJetonReinitialisation('nouvelle@example.test', $code)['id'];
+verifier($utilisateurs->reinitialiserMotDePasse($idDemande, 'nouvelle@example.test', $code, 'faible') !== null, 'un mot de passe trop faible est refusé à la réinitialisation');
+verifier($utilisateurs->reinitialiserMotDePasse($idDemande, 'nouvelle@example.test', $code, 'NouveauMdp2026') === null, 'la réinitialisation change le mot de passe');
+verifier(password_verify('NouveauMdp2026', $utilisateurs->parEmail('nouvelle@example.test')['mot_de_passe_hash']), 'le nouveau mot de passe est bien enregistré (haché)');
+verifier($utilisateurs->verifierJetonReinitialisation('nouvelle@example.test', $code)['ok'] === false, 'un code de réinitialisation ne sert qu’une fois');
+$code2 = $utilisateurs->creerDemandeReinitialisation('nouvelle@example.test', 900)['jeton'];
+$code3 = $utilisateurs->creerDemandeReinitialisation('nouvelle@example.test', 900)['jeton'];
+verifier($utilisateurs->verifierJetonReinitialisation('nouvelle@example.test', $code2)['ok'] === false && $utilisateurs->verifierJetonReinitialisation('nouvelle@example.test', $code3)['ok'], 'un nouveau code annule le précédent');
+$pdo->exec("UPDATE reinitialisations_mot_de_passe SET expire_le = '2000-01-01 00:00:00'");
+verifier($utilisateurs->verifierJetonReinitialisation('nouvelle@example.test', $code3)['ok'] === false, 'un code de réinitialisation expiré est refusé');
+
+// Journal : écriture, nettoyage, aucune donnée sensible
+$_SESSION = ['utilisateur' => ['id' => 1]];
+journaliser('role_modifie', "ancien\nnouveau " . str_repeat('x', 300), 'utilisateur', 2);
+journaliser('connexion_echouee', 'E-mail saisi : x@y.test', null, null, null);
+$ligne = $pdo->query("SELECT * FROM journal_audit WHERE action = 'role_modifie'")->fetch();
+verifier($ligne['utilisateur_id'] == 1 && $ligne['cible_id'] == 2 && mb_strlen($ligne['details']) <= 200 && strpos($ligne['details'], "\n") === false, 'le journal enregistre l’acteur, la cible et un texte nettoyé');
+verifier($pdo->query("SELECT utilisateur_id FROM journal_audit WHERE action = 'connexion_echouee'")->fetchColumn() === null, 'connexion échouée : aucun utilisateur connecté');
+verifier(isset(actions_journal()['connexion_echouee'], actions_journal()['statut_commande_modifie']), 'les actions journalisées ont un libellé');
+
+// Historique des statuts et transitions
+verifier(Commande::transitionAutorisee('en_cours', 'payee', 'gestionnaire') && Commande::transitionAutorisee('en_cours', 'annulee', 'gestionnaire'), 'en cours peut devenir payée ou annulée (gestionnaire)');
+verifier(!Commande::transitionAutorisee('en_cours', 'payee', 'utilisateur') && !Commande::transitionAutorisee('en_cours', 'payee', 'administrateur'), 'un utilisateur ou un administrateur ne change pas le statut');
+verifier(!Commande::transitionPossible('payee', 'annulee') && !Commande::transitionPossible('annulee', 'en_cours') && !Commande::transitionPossible('en_cours', 'nimporte'), 'payée et annulée sont finales, statut inconnu refusé');
+$clientHisto = $pdo->query('SELECT id FROM clients WHERE supprime_le IS NULL LIMIT 1')->fetchColumn();
+$produitHisto = $pdo->query('SELECT id FROM produits WHERE supprime_le IS NULL AND stock > 5 LIMIT 1')->fetchColumn();
+$idHisto = $commandes->creer($clientHisto, 1, [['produit_id' => $produitHisto, 'quantite' => 1]]);
+$commandes->changerStatut($idHisto, 'payee', 1);
+$histo = $commandes->historique($idHisto);
+verifier(count($histo) === 2 && $histo[0]['ancien_statut'] === null && $histo[0]['nouveau_statut'] === 'en_cours' && $histo[1]['ancien_statut'] === 'en_cours' && $histo[1]['nouveau_statut'] === 'payee', 'l’historique garde la création puis chaque changement, dans l’ordre');
+verifier(!$commandes->changerStatut($idHisto, 'annulee', 1) && count($commandes->historique($idHisto)) === 2, 'un changement refusé n’ajoute rien à l’historique');
+verifier($pdo->query('SELECT COUNT(*) FROM commandes WHERE id NOT IN (SELECT commande_id FROM historique_statuts_commande)')->fetchColumn() == 0, 'chaque commande a au moins une ligne d’historique');
 
 echo "Tous les tests ont réussi.\n";
