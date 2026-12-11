@@ -144,3 +144,31 @@ var erreurAFocaliser = document.querySelector('[data-focus-erreur]');
 if (erreurAFocaliser) {
     erreurAFocaliser.focus();
 }
+
+// 9. Bouton "copier" : <button data-copier="id-de-l-element"> copie le texte de l'élément.
+document.querySelectorAll('[data-copier]').forEach(function (bouton) {
+    bouton.addEventListener('click', function () {
+        var source = document.getElementById(bouton.dataset.copier);
+        var texte = source.textContent.trim();
+        var etat = document.getElementById('copie-etat');
+
+        function termine() {
+            bouton.classList.add('copie');
+            if (etat) { etat.textContent = '✓ Code copié dans le presse-papiers.'; }
+            setTimeout(function () { bouton.classList.remove('copie'); }, 2000);
+        }
+
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(texte).then(termine);
+        } else {
+            // Secours pour un site en http hors localhost : on sélectionne puis on copie.
+            var zone = document.createElement('textarea');
+            zone.value = texte;
+            document.body.appendChild(zone);
+            zone.select();
+            document.execCommand('copy');
+            zone.remove();
+            termine();
+        }
+    });
+});

@@ -214,4 +214,84 @@ class Utilisateur
         $this->pdo->prepare('DELETE FROM verifications_email WHERE utilisateur_id = :id AND utilise_le IS NULL AND nouvel_email IS NOT NULL')
             ->execute(['id' => $id]);
     }
+
+    // ---------- Mot de passe oublié ----------
+
+    // Nombre de demandes pour cette adresse pendant les $minutes dernières minutes (adresse connue ou non).
+    public function demandesRecentes($email, $minutes)
+    {
+        $requete = $this->pdo->prepare('SELECT COUNT(*) FROM reinitialisations_mot_de_passe WHERE email = :email AND cree_le > :depuis');
+        $requete->execute(['email' => strtolower(trim($email)), 'depuis' => gmdate('Y-m-d H:i:s', time() - $minutes * 60)]);
+        return (int) $requete->fetchColumn();
+    }
+
+    // Enregistre une demande et retourne le jeton EN CLAIR. Si l'adresse n'a pas de compte,
+    // la demande est enregistrée sans jeton utilisable : le jeton retourné ne marchera jamais.
+    // Les anciens jetons non utilisés du compte sont supprimés : un seul code valable à la fois.
+    public function creerDemandeReinitialisation($email, $duree)
+    {
+        $email = strtolower(trim($email));
+        $utilisateur = $this->parEmail($email);
+        $jeton = bin2hex(random_bytes(16));
+
+        if ($utilisateur) {
+            $this->pdo->prepare('UPDATE reinitialisations_mot_de_passe SET utilise_le = :date WHERE utilisateur_id = :id AND utilise_le IS NULL')
+                ->execute(['date' => gmdate('Y-m-d H:i:s'), 'id' => $utilisateur['id']]);
+        }
+        $this->pdo->prepare(
+            'INSERT INTO reinitialisations_mot_de_passe (email, utilisateur_id, jeton_hash, expire_le, cree_le)
+             VALUES (:email, :id, :hash, :expire, :cree)'
+        )->execute([
+            'email' => $email,
+            'id' => $utilisateur['id'] ?? null,
+            'hash' => $utilisateur ? hash('sha256', $jeton) : null,
+            'expire' => gmdate('Y-m-d H:i:s', time() + $duree),
+            'cree' => gmdate('Y-m-d H:i:s'),
+        ]);
+
+        return ['jeton' => $jeton, 'utilisateur' => $utilisateur];
+    }
+
+    // Contrôle un code. Retourne ['ok' => true, 'id' => id de la demande] ou ['ok' => false, 'erreur' => message].
+    public function verifierJetonReinitialisation($email, $jeton)
+    {
+        $jeton = strtolower(trim((string) $jeton));
+        $requete = $this->pdo->prepare('SELECT * FROM reinitialisations_mot_de_passe WHERE jeton_hash = :hash AND email = :email');
+        $requete->execute(['hash' => hash('sha256', $jeton), 'email' => strtolower(trim($email))]);
+        $ligne = $requete->fetch();
+
+        if (!$ligne) {
+            return ['ok' => false, 'erreur' => 'Code incorrect.'];
+        }
+        if ($ligne['utilise_le'] !== null) {
+            return ['ok' => false, 'erreur' => 'Ce code a déjà été utilisé ou remplacé. Génère-en un nouveau.'];
+        }
+        if ($ligne['expire_le'] < gmdate('Y-m-d H:i:s')) {
+            return ['ok' => false, 'erreur' => 'Ce code a expiré. Génère-en un nouveau.'];
+        }
+        return ['ok' => true, 'id' => (int) $ligne['id'], 'utilisateur_id' => (int) $ligne['utilisateur_id']];
+    }
+
+    // Change le mot de passe et brûle le jeton (usage unique) dans la même transaction.
+    // Retourne un message d'erreur, ou null si tout va bien.
+    public function reinitialiserMotDePasse($demandeId, $email, $jeton, $nouveau)
+    {
+        if (!mot_de_passe_valide($nouveau)) {
+            return 'Le mot de passe doit avoir au moins 8 caractères, avec une lettre et un chiffre.';
+        }
+
+        $this->pdo->beginTransaction();
+        $controle = $this->verifierJetonReinitialisation($email, $jeton);
+        if (!$controle['ok'] || $controle['id'] !== (int) $demandeId) {
+            $this->pdo->rollBack();
+            return $controle['erreur'] ?? 'Code incorrect.';
+        }
+
+        $this->pdo->prepare('UPDATE utilisateurs SET mot_de_passe_hash = :hash WHERE id = :id')
+            ->execute(['hash' => password_hash($nouveau, PASSWORD_DEFAULT), 'id' => $controle['utilisateur_id']]);
+        $this->pdo->prepare('UPDATE reinitialisations_mot_de_passe SET utilise_le = :date WHERE id = :id')
+            ->execute(['date' => gmdate('Y-m-d H:i:s'), 'id' => $demandeId]);
+        $this->pdo->commit();
+        return null;
+    }
 }

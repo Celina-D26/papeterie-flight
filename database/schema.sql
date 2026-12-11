@@ -26,6 +26,20 @@ CREATE TABLE IF NOT EXISTS verifications_email (
     FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE CASCADE
 );
 
+-- Demandes de réinitialisation du mot de passe. Une ligne par demande, même pour une adresse
+-- inconnue (utilisateur_id et jeton_hash NULL) : la réponse du site est identique dans les deux cas
+-- et la limite du nombre de demandes s'applique à toutes les adresses. Jeton stocké haché (SHA-256).
+CREATE TABLE IF NOT EXISTS reinitialisations_mot_de_passe (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email TEXT NOT NULL,
+    utilisateur_id INTEGER,
+    jeton_hash TEXT UNIQUE,
+    expire_le TEXT NOT NULL,
+    utilise_le TEXT,
+    cree_le TEXT NOT NULL,
+    FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS clients (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom TEXT NOT NULL,

@@ -27,6 +27,15 @@ Flight::route('POST /inscription', function () use ($auth) {
 Flight::route('GET /mot-de-passe-oublie', function () use ($auth) {
     $auth->motDePasseOublie();
 });
+Flight::route('POST /mot-de-passe-oublie', function () use ($auth) {
+    $auth->genererCodeReinitialisation();
+});
+Flight::route('POST /mot-de-passe-oublie/verifier', function () use ($auth) {
+    $auth->verifierCodeReinitialisation();
+});
+Flight::route('POST /mot-de-passe-oublie/nouveau', function () use ($auth) {
+    $auth->enregistrerNouveauMotDePasse();
+});
 Flight::route('POST /deconnexion', function () use ($auth) {
     $auth->deconnexion();
 });

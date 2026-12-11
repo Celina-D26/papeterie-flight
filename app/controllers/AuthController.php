@@ -168,8 +168,132 @@ class AuthController
         Flight::redirect('/');
     }
 
+    // ---------- Mot de passe oublié ----------
+    // Étape 1 : e-mail + bouton "Générer le code". Étape 2 : afficher le code, le saisir.
+    // Étape 3 : nouveau mot de passe, seulement si le code est correct, non expiré et non utilisé.
+
+    const DUREE_CODE = 10;           // secondes (10 pour tester l'expiration ; 900 = 15 minutes en usage normal)
+    const DEMANDES_MAX = 3;          // demandes par adresse
+    const ESSAIS_CODE_MAX = 5;       // saisies de code erronées
+
+    // "10 secondes" ou "15 minutes", pour les messages.
+    public static function dureeCodeEnTexte()
+    {
+        return self::DUREE_CODE < 60 ? self::DUREE_CODE . ' secondes' : intdiv(self::DUREE_CODE, 60) . ' minutes';
+    }
+
     public function motDePasseOublie()
     {
-        Flight::render('auth/mot-de-passe-oublie.php', ['titre' => 'Mot de passe oublié']);
+        if (isset($_GET['recommencer'])) {
+            $this->oublierReinitialisation();
+            Flight::redirect('/mot-de-passe-oublie');
+            return;
+        }
+        $this->afficherReinitialisation(null, trim($_GET['email'] ?? ''));
+    }
+
+    public function genererCodeReinitialisation()
+    {
+        exiger_csrf();
+        $email = trim($_POST['email'] ?? '');
+
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $this->afficherReinitialisation('Saisis une adresse e-mail valide.', $email);
+            return;
+        }
+        // Même limite et même message que l'adresse existe ou non.
+        if ($this->utilisateurs->demandesRecentes($email, 15) >= self::DEMANDES_MAX) {
+            $this->afficherReinitialisation('Trop de demandes pour cette adresse. Réessaie dans 15 minutes.', $email);
+            return;
+        }
+
+        $demande = $this->utilisateurs->creerDemandeReinitialisation($email, self::DUREE_CODE);
+        if ($demande['utilisateur']) {
+            envoyer_email(
+                $demande['utilisateur']['email'],
+                'Papeterie : code de réinitialisation du mot de passe',
+                "Bonjour " . $demande['utilisateur']['nom'] . ",\n\nTon code de réinitialisation : " . $demande['jeton']
+                . "\n\nIl est valable " . self::dureeCodeEnTexte() . " et ne sert qu'une fois.\nSi tu n'as rien demandé, ignore ce message."
+            );
+        }
+
+        $this->oublierReinitialisation();
+        $_SESSION['reinit_email'] = strtolower($email);
+        // Mode démonstration : le code est montré à l'écran (l'e-mail est simulé). En production il ne l'est pas.
+        if (getenv('PAPETERIE_ENV') !== 'production') {
+            $_SESSION['reinit_code_demo'] = $demande['jeton'];
+        }
+        Flight::redirect('/mot-de-passe-oublie');
+    }
+
+    public function verifierCodeReinitialisation()
+    {
+        exiger_csrf();
+        if (empty($_SESSION['reinit_email'])) {
+            Flight::redirect('/mot-de-passe-oublie');
+            return;
+        }
+
+        // Limite les essais : 5 codes faux, puis il faut redemander un code.
+        if (($_SESSION['reinit_echecs'] ?? 0) >= self::ESSAIS_CODE_MAX) {
+            $this->afficherReinitialisation('Trop d’essais. Recommence avec un nouveau code.');
+            return;
+        }
+
+        $resultat = $this->utilisateurs->verifierJetonReinitialisation($_SESSION['reinit_email'], $_POST['code'] ?? '');
+        if (!$resultat['ok']) {
+            $_SESSION['reinit_echecs'] = ($_SESSION['reinit_echecs'] ?? 0) + 1;
+            $this->afficherReinitialisation($resultat['erreur']);
+            return;
+        }
+
+        $_SESSION['reinit_valide'] = ['demande' => $resultat['id'], 'code' => trim($_POST['code'])];
+        unset($_SESSION['reinit_echecs']);
+        Flight::redirect('/mot-de-passe-oublie');
+    }
+
+    public function enregistrerNouveauMotDePasse()
+    {
+        exiger_csrf();
+        if (empty($_SESSION['reinit_email']) || empty($_SESSION['reinit_valide'])) {
+            Flight::redirect('/mot-de-passe-oublie');
+            return;
+        }
+
+        $erreur = $this->utilisateurs->reinitialiserMotDePasse(
+            $_SESSION['reinit_valide']['demande'],
+            $_SESSION['reinit_email'],
+            $_SESSION['reinit_valide']['code'],
+            $_POST['nouveau_mot_de_passe'] ?? ''
+        );
+        if ($erreur !== null) {
+            // Un code devenu invalide (expiré...) ramène à l'étape 1 ; un mot de passe trop faible reste à l'étape 3.
+            if (strpos($erreur, 'mot de passe') === false) {
+                $this->oublierReinitialisation();
+            }
+            $this->afficherReinitialisation($erreur);
+            return;
+        }
+
+        $this->oublierReinitialisation();
+        $_SESSION['flash_auth'] = 'Mot de passe modifié. Tu peux te connecter avec le nouveau.';
+        Flight::redirect('/connexion');
+    }
+
+    private function oublierReinitialisation()
+    {
+        unset($_SESSION['reinit_email'], $_SESSION['reinit_code_demo'], $_SESSION['reinit_valide'], $_SESSION['reinit_echecs']);
+    }
+
+    private function afficherReinitialisation($erreur, $email = '')
+    {
+        $etape = !empty($_SESSION['reinit_valide']) ? 3 : (!empty($_SESSION['reinit_email']) ? 2 : 1);
+        Flight::render('auth/mot-de-passe-oublie.php', [
+            'titre' => 'Mot de passe oublié',
+            'etape' => $etape,
+            'erreur' => $erreur,
+            'email' => $email !== '' ? $email : ($_SESSION['reinit_email'] ?? ''),
+            'codeDemo' => $_SESSION['reinit_code_demo'] ?? null,
+        ]);
     }
 }
