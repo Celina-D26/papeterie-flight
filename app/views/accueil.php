@@ -20,11 +20,8 @@ $role = role_connecte();
             <h1>Tableau de bord</h1>
             <p class="discret">Vue d’ensemble de l’activité de la papeterie.</p>
         </div>
-<<<<<<< HEAD
-        <form method="get" action="/tableau-de-bord">
-=======
+
         <form method="get" action="/tableau-de-bord" class="filtre-periode">
->>>>>>> origin/feature/Frontend
             <label for="semaines" class="cache">Période</label>
             <select id="semaines" name="semaines" data-envoi-auto>
                 <option value="4" <?= $semaines == 4 ? 'selected' : '' ?>>Période : 4 dernières semaines</option>
@@ -58,10 +55,8 @@ $role = role_connecte();
             <small class="discret"><?= (int) $aPreparer ?> à préparer aujourd’hui</small>
         </div>
         <div class="carte indicateur">
-<<<<<<< HEAD
-=======
+
             <span class="indicateur-icone ind-terre"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20"/><path d="M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
->>>>>>> origin/feature/Frontend
             <span class="discret">Chiffre d’affaires payé</span>
             <strong><?= prix($chiffreAffaires) ?></strong>
             <small class="discret">Sur la période sélectionnée</small>
