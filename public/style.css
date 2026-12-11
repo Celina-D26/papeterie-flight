@@ -382,3 +382,108 @@ input:focus, select:focus, textarea:focus {
 .oeil[aria-pressed=true] .oeil-barre { display: block; }  /* œil barré = mot de passe visible */
 .aide-lien { display: flex; gap: 6px; flex-wrap: wrap; margin: -6px 0 18px; }
 .aide-lien a { color: var(--gris); }
+
+/* =====================================================================
+   Look moderne : menu latéral avec icônes, profil en bas, tableau de bord
+   (ajouts uniquement : les règles plus haut restent valables)
+   ===================================================================== */
+
+:root {
+    --ombre: 0 1px 2px rgba(20, 33, 61, .05), 0 6px 20px rgba(20, 33, 61, .06);
+    --ombre-forte: 0 2px 4px rgba(20, 33, 61, .06), 0 12px 28px rgba(20, 33, 61, .10);
+}
+
+body { font-family: "Inter", system-ui, "Segoe UI", Roboto, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+h1 { letter-spacing: -.02em; }
+
+.icone {
+    width: 20px; height: 20px; flex-shrink: 0;
+    fill: none; stroke: currentColor; stroke-width: 1.8;
+    stroke-linecap: round; stroke-linejoin: round;
+}
+
+/* ---------- Menu latéral ---------- */
+.menu { padding: 22px 14px 16px; box-shadow: 1px 0 0 var(--bordure), 4px 0 24px rgba(20, 33, 61, .03); }
+.logo { padding: 0 8px; }
+.logo-icone { border-radius: 8px; box-shadow: 0 4px 10px rgba(31, 94, 74, .35); }
+.menu nav { margin-top: 28px; gap: 2px; }
+.menu nav a {
+    border-left: 0; padding: 11px 12px; font-weight: 500;
+    transition: background .15s, color .15s, transform .15s;
+}
+.menu nav a::before { content: none; }
+.menu nav a:hover { background: var(--vert-clair); color: var(--vert); }
+.menu nav a:hover .icone { transform: scale(1.08); }
+.menu nav a .icone { transition: transform .15s; }
+.menu nav a.actif {
+    background: var(--vert); color: #fff; font-weight: 600;
+    box-shadow: 0 6px 14px rgba(31, 94, 74, .28);
+}
+
+/* Bas du menu : profil + déconnexion */
+.menu-bas { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--bordure); display: flex; flex-direction: column; gap: 6px; }
+.menu-profil {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px; border-radius: 10px;
+    color: var(--encre); text-decoration: none;
+    transition: background .15s;
+}
+.menu-profil:hover, .menu-profil.actif { background: var(--vert-clair); }
+.menu-profil .avatar { flex-shrink: 0; background: linear-gradient(135deg, var(--vert), #2f8468); }
+.menu-profil-texte { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.menu-profil-texte strong { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.menu-profil-texte small { color: var(--gris); font-size: 12px; }
+.menu-deconnexion {
+    display: flex; align-items: center; gap: 12px; width: 100%;
+    padding: 10px 12px; border: 0; border-radius: var(--rayon);
+    background: none; color: var(--terre); font: inherit; font-weight: 500; cursor: pointer;
+    transition: background .15s;
+}
+.menu-deconnexion:hover { background: var(--terre-clair); }
+
+/* ---------- Zone de contenu ---------- */
+.contenu { padding-top: 34px; }
+
+.carte { border-radius: 16px; box-shadow: var(--ombre); border-color: transparent; }
+.tableau { border-radius: 16px; box-shadow: var(--ombre); border-color: transparent; }
+.bouton { border-radius: 10px; transition: filter .15s, transform .15s, box-shadow .15s; }
+.bouton:not(.bouton-clair):hover { box-shadow: 0 6px 14px rgba(31, 94, 74, .25); transform: translateY(-1px); filter: none; }
+.bouton .icone { width: 18px; height: 18px; margin-right: 8px; }
+.bouton-clair { border-color: var(--bordure); }
+.bouton-clair:hover { background: var(--fond); filter: none; }
+
+/* ---------- Tableau de bord ---------- */
+.entete-page h1 { font-size: 30px; }
+.filtre-periode { display: flex; align-items: center; gap: 10px; }
+.filtre-periode select { min-width: 250px; border-color: var(--bordure); background: var(--surface); box-shadow: var(--ombre); }
+
+.indicateur { position: relative; gap: 6px; padding: 22px; transition: transform .2s, box-shadow .2s; }
+.indicateur:hover { transform: translateY(-3px); box-shadow: var(--ombre-forte); }
+.indicateur strong { font-size: 34px; letter-spacing: -.02em; }
+.indicateur-icone {
+    width: 42px; height: 42px; border-radius: 12px;
+    display: grid; place-items: center; margin-bottom: 8px;
+}
+.indicateur-icone .icone { width: 22px; height: 22px; }
+.ind-vert { background: var(--vert-clair); color: var(--vert); }
+.ind-orange { background: var(--orange-clair); color: var(--orange); }
+.ind-bleu { background: #e4ebf7; color: #2f4f8f; }
+.ind-terre { background: var(--terre-clair); color: var(--terre); }
+
+.barre-graphique { background: linear-gradient(180deg, #2f8468, var(--vert)); border-radius: 8px 8px 0 0; transition: filter .15s; }
+.barre-colonne:hover .barre-graphique { filter: brightness(1.15); }
+.graphique { border-bottom-color: var(--bordure); }
+
+.carte > table th { background: transparent; border-bottom: 1px solid var(--bordure); text-transform: uppercase; font-size: 11px; letter-spacing: .06em; }
+.carte > table td { border-top: 0; border-bottom: 1px solid #f0ead9; }
+.carte > table tbody tr:last-child td { border-bottom: 0; }
+.carte > table tbody tr:hover td { background: var(--fond); }
+.raccourcis { padding: 16px 20px; background: var(--surface); border-radius: 16px; box-shadow: var(--ombre); }
+
+/* ---------- Petits écrans ---------- */
+@media (max-width: 900px) {
+    .menu-bas { margin-top: 12px; flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+    .menu-deconnexion { width: auto; }
+    .filtre-periode { flex-wrap: wrap; }
+    .filtre-periode select { min-width: 0; flex: 1; }
+}

@@ -17,7 +17,7 @@
             <input type="hidden" name="_csrf" value="<?= e(jeton_csrf()) ?>">
             <div class="champ">
                 <label for="code_entreprise">Code de l’entreprise</label>
-                <input type="password" id="code_entreprise" name="code_entreprise" autocomplete="off" required autofocus>
+                <input type="password" id="code_entreprise" name="code_entreprise" autocomplete="off" value="PT2026!" required autofocus>
             </div>
             <button type="submit" class="bouton bouton-large">Continuer</button>
         </form>

@@ -1,5 +1,5 @@
 <?php
-$fil = [['Tableau de bord', null]];
+$fil = []; // pas de fil d'Ariane sur le tableau de bord
 require __DIR__ . '/partials/entete.php';
 $role = role_connecte();
 ?>
@@ -20,34 +20,48 @@ $role = role_connecte();
             <h1>Tableau de bord</h1>
             <p class="discret">Vue d’ensemble de l’activité de la papeterie.</p>
         </div>
+<<<<<<< HEAD
         <form method="get" action="/tableau-de-bord">
+=======
+        <form method="get" action="/tableau-de-bord" class="filtre-periode">
+>>>>>>> origin/feature/Frontend
             <label for="semaines" class="cache">Période</label>
             <select id="semaines" name="semaines" data-envoi-auto>
                 <option value="4" <?= $semaines == 4 ? 'selected' : '' ?>>Période : 4 dernières semaines</option>
                 <option value="6" <?= $semaines == 6 ? 'selected' : '' ?>>Période : 6 dernières semaines</option>
                 <option value="12" <?= $semaines == 12 ? 'selected' : '' ?>>Période : 12 dernières semaines</option>
             </select>
-            <noscript><button type="submit" class="bouton bouton-petit">Afficher</button></noscript>
+            <button type="submit" class="bouton">
+                <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                Rechercher
+            </button>
         </form>
     </div>
 
     <div class="grille-4">
         <div class="carte indicateur">
+            <span class="indicateur-icone ind-vert"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
             <span class="discret">Clients actifs</span>
             <strong><?= (int) $nombreClients ?></strong>
             <small class="discret">+<?= (int) $clientsCeMois ?> ce mois-ci</small>
         </div>
         <div class="carte indicateur">
+            <span class="indicateur-icone ind-orange"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></svg></span>
             <span class="discret">Produits actifs</span>
             <strong><?= (int) $nombreProduits ?></strong>
             <small class="discret"><?= (int) $stockBas ?> en stock bas</small>
         </div>
         <div class="carte indicateur">
+            <span class="indicateur-icone ind-bleu"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/></svg></span>
             <span class="discret">Commandes en cours</span>
             <strong><?= (int) $enCours ?></strong>
             <small class="discret"><?= (int) $aPreparer ?> à préparer aujourd’hui</small>
         </div>
         <div class="carte indicateur">
+<<<<<<< HEAD
+=======
+            <span class="indicateur-icone ind-terre"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20"/><path d="M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+>>>>>>> origin/feature/Frontend
             <span class="discret">Chiffre d’affaires payé</span>
             <strong><?= prix($chiffreAffaires) ?></strong>
             <small class="discret">Sur la période sélectionnée</small>

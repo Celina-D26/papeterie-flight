@@ -43,7 +43,7 @@ $filtres = ['q' => $q, 'periode' => $periode, 'statut' => $statut, 'client' => $
             <option value="<?= (int) $c['id'] ?>" <?= $client == $c['id'] ? 'selected' : '' ?>>Client : <?= e($c['nom']) ?></option>
         <?php endforeach; ?>
     </select>
-    <button type="submit" class="bouton bouton-clair">Appliquer</button>
+    <button type="submit" class="bouton bouton-clair">Rechercher</button>
 </form>
 
 <?php if (!$commandes): ?>
